@@ -68,19 +68,19 @@ export function KioskTopbar({
   onOpenConfig,
 }: KioskTopbarProps) {
   return (
-    <header className="w-full px-3 sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:pb-4 flex items-center justify-between gap-2 border-b border-surface-200/80 dark:border-white/[0.06] bg-white/90 dark:bg-command-bg/70 backdrop-blur-xl z-30 transition-colors duration-500">
-      <div className="flex items-center gap-3 min-w-0 flex-1">
-        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+    <header className="w-full px-3 sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 border-b border-surface-200/80 dark:border-white/[0.06] bg-white/90 dark:bg-command-bg/70 backdrop-blur-xl z-30 transition-colors duration-500">
+      <div className="flex items-center justify-between gap-2 min-w-0 sm:flex-1">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
           <div className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-gradient-to-tr from-primary-600/20 to-primary-400/10 dark:from-primary-600/30 dark:to-primary-400/20 border border-primary-500/30 dark:border-primary-400/40 shadow-sm dark:shadow-[0_0_25px_-4px_rgba(0,166,80,0.35)]">
             <ScanLine className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500 dark:text-primary-400" aria-hidden="true" />
             <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-primary-400 rounded-full animate-ping motion-reduce:animate-none"></div>
           </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-base sm:text-lg font-extrabold tracking-tight text-surface-900 dark:text-white flex items-center gap-1.5">
+          <div className="min-w-0 flex-1 overflow-hidden">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-base sm:text-lg font-extrabold tracking-tight text-surface-900 dark:text-white flex items-center gap-1.5 shrink-0">
                 PRESEN<span className="text-primary-600 dark:text-primary-400">X</span>A
               </span>
-              <span className="hidden min-[400px]:inline-flex text-[11px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full bg-primary-500/10 dark:bg-primary-500/15 text-primary-700 dark:text-primary-400 border border-primary-500/20 dark:border-primary-500/30 shadow-sm whitespace-nowrap">
+              <span className="hidden md:inline-flex text-[11px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full bg-primary-500/10 dark:bg-primary-500/15 text-primary-700 dark:text-primary-400 border border-primary-500/20 dark:border-primary-500/30 shadow-sm whitespace-nowrap shrink-0">
                 Tablet Kiosk
               </span>
             </div>
@@ -92,17 +92,24 @@ export function KioskTopbar({
             </div>
           </div>
         </div>
+
+        <div className="sm:hidden shrink-0">
+          <StatusBadge
+            status={isOnline ? "ACTIVO" : "OFFLINE"}
+            label={isOnline ? "En Línea" : "Offline"}
+          />
+        </div>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-        <div className="hidden sm:block">
+      <div className="flex items-center justify-end gap-2 sm:gap-3 shrink-0 w-full sm:w-auto">
+        <div className="hidden md:block">
           <StatusBadge
             status={isOnline ? "ACTIVO" : "OFFLINE"}
             label={isOnline ? "En Línea · Sync 10s" : "Sin Conexión"}
           />
         </div>
 
-        <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-100 dark:bg-surface-800/40 border border-surface-200/80 dark:border-white/5 text-xs text-surface-600 dark:text-surface-400 font-mono transition-colors">
+        <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-100 dark:bg-surface-800/40 border border-surface-200/80 dark:border-white/5 text-xs text-surface-600 dark:text-surface-400 font-mono transition-colors">
           <RefreshCw
             className={`w-3.5 h-3.5 ${offlineQueueLength > 0 && isOnline ? "animate-spin text-primary-600 dark:text-primary-400" : "text-surface-400"
               }`}
@@ -114,9 +121,9 @@ export function KioskTopbar({
             </strong>
           </span>
         </div>
-        <div className="hidden sm:block h-5 w-px bg-surface-200 dark:bg-white/10 mx-1"></div>
+        <div className="hidden md:block h-5 w-px bg-surface-200 dark:bg-white/10 mx-1"></div>
 
-        <div className="flex items-center gap-0.5 sm:gap-1.5 bg-white/90 dark:bg-surface-900/60 p-1 rounded-xl border border-surface-200/90 dark:border-white/10 shadow-sm dark:shadow-none transition-colors">
+        <div className="w-full sm:w-auto grid grid-cols-5 sm:flex items-center gap-1 sm:gap-1.5 bg-white/90 dark:bg-surface-900/60 p-1 rounded-xl border border-surface-200/90 dark:border-white/10 shadow-sm dark:shadow-none transition-colors">
           <button
             type="button"
             onClick={onToggleCameraFacing}
