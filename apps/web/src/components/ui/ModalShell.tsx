@@ -240,7 +240,7 @@ export function ModalShell({
               {description && (
                 <p
                   id={descriptionId}
-                  className="text-xs text-surface-500 dark:text-slate-400 mt-0.5 leading-relaxed"
+                  className="text-xs text-surface-500 dark:text-surface-400 mt-0.5 leading-relaxed"
                 >
                   {description}
                 </p>
@@ -252,7 +252,7 @@ export function ModalShell({
             type="button"
             disabled={preventClose}
             onClick={onClose}
-            className="w-9 h-9 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-surface-500 hover:text-surface-900 hover:bg-surface-200 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/10 transition-all flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/60 dark:focus-visible:ring-primary-400/60 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-9 h-9 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-surface-500 hover:text-surface-900 hover:bg-surface-200 dark:text-surface-400 dark:hover:text-white dark:hover:bg-white/10 transition-all flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/60 dark:focus-visible:ring-primary-400/60 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             aria-label="Cerrar modal"
           >
             <X className="w-4 h-4" aria-hidden="true" />

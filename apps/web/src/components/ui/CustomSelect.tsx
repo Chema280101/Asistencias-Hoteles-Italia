@@ -402,7 +402,7 @@ export function CustomSelect({
                     </div>
 
                     {option.badge && (
-                      <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-surface-200 dark:bg-surface-700 text-surface-600 dark:text-surface-300 flex-shrink-0">
+                      <span className="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-surface-200 dark:bg-surface-700 text-surface-600 dark:text-surface-300 flex-shrink-0">
                         {option.badge}
                       </span>
                     )}

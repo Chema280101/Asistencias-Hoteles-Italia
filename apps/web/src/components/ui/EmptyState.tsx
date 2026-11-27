@@ -1,6 +1,7 @@
 import React from "react";
 import { LucideIcon } from "lucide-react";
 import { clsx } from "clsx";
+import { Button } from "@/components/ui/Button";
 
 interface EmptyStateProps {
   icon: LucideIcon;
@@ -41,19 +42,21 @@ export function EmptyState({
       </div>
 
       <h4 className="text-base font-bold text-surface-900 dark:text-white mb-1.5 relative z-10">{title}</h4>
-      <p className="text-xs sm:text-sm text-surface-600 dark:text-slate-400 leading-relaxed mb-6 max-w-xs relative z-10">
+      <p className="text-xs sm:text-sm text-surface-600 dark:text-surface-400 leading-relaxed mb-6 max-w-xs relative z-10">
         {description}
       </p>
 
       {action && (
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="lg"
           onClick={action.onClick}
-          className="gradient-brand px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-surface-950 shadow-lg shadow-primary-950/40 hover:opacity-95 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2 relative z-10 cursor-pointer"
+          icon={ActionIcon ? <ActionIcon className="w-4 h-4" /> : undefined}
+          className="relative z-10"
         >
-          {ActionIcon && <ActionIcon className="w-4 h-4" />}
           {action.label}
-        </button>
+        </Button>
       )}
     </div>
   );

@@ -183,7 +183,7 @@ export function AuditDetailModal({ isOpen, onClose, log }: AuditDetailModalProps
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 rounded-2xl bg-surface-100/70 dark:bg-surface-900/60 border border-surface-200 dark:border-surface-800">
           {/* Acción */}
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-surface-500 dark:text-surface-400">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-surface-400">
               Acción Realizada
             </span>
             <div className="flex items-center gap-2 mt-1">
@@ -195,7 +195,7 @@ export function AuditDetailModal({ isOpen, onClose, log }: AuditDetailModalProps
 
           {/* Actor / Responsable */}
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-surface-500 dark:text-surface-400">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-surface-400">
               Responsable (Actor)
             </span>
             <div className="flex items-center gap-2 mt-1">
@@ -209,7 +209,7 @@ export function AuditDetailModal({ isOpen, onClose, log }: AuditDetailModalProps
                     <div className="text-xs font-bold text-surface-900 dark:text-surface-100 leading-tight">
                       {log.user.firstName} {log.user.lastName}
                     </div>
-                    <div className="text-[10px] text-surface-500 dark:text-surface-400 font-mono">
+                    <div className="text-[11px] text-surface-500 dark:text-surface-400 font-mono">
                       {log.user.email}
                     </div>
                   </div>
@@ -225,7 +225,7 @@ export function AuditDetailModal({ isOpen, onClose, log }: AuditDetailModalProps
 
           {/* Entidad Afectada */}
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-surface-500 dark:text-surface-400">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-surface-400">
               Entidad y Destinatario Afectado
             </span>
             <div className="mt-1">
@@ -233,7 +233,7 @@ export function AuditDetailModal({ isOpen, onClose, log }: AuditDetailModalProps
                 <span className="text-xs font-bold text-surface-900 dark:text-surface-100">
                   {log.targetName || entityLabel}
                 </span>
-                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-surface-200/80 dark:bg-surface-800 text-surface-600 dark:text-surface-300">
+                <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-surface-200/80 dark:bg-surface-800 text-surface-600 dark:text-surface-300">
                   {entityLabel}
                 </span>
               </div>
@@ -243,7 +243,7 @@ export function AuditDetailModal({ isOpen, onClose, log }: AuditDetailModalProps
                 </p>
               )}
               {log.entityId && !log.targetName && (
-                <p className="text-[10px] text-surface-500 dark:text-surface-400 font-mono truncate mt-0.5">
+                <p className="text-[11px] text-surface-500 dark:text-surface-400 font-mono truncate mt-0.5">
                   ID: {log.entityId}
                 </p>
               )}
@@ -252,7 +252,7 @@ export function AuditDetailModal({ isOpen, onClose, log }: AuditDetailModalProps
 
           {/* Metadatos de Red */}
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-surface-500 dark:text-surface-400">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-surface-400">
               Origen de la Petición
             </span>
             <div className="mt-1 space-y-0.5 text-xs text-surface-600 dark:text-surface-300">
@@ -262,7 +262,7 @@ export function AuditDetailModal({ isOpen, onClose, log }: AuditDetailModalProps
               </div>
               {log.userAgent && (
                 <div
-                  className="flex items-center gap-1.5 text-[10px] text-surface-500 dark:text-surface-400 truncate max-w-[260px]"
+                  className="flex items-center gap-1.5 text-[11px] text-surface-500 dark:text-surface-400 truncate max-w-[260px]"
                   title={log.userAgent}
                 >
                   <Monitor className="w-3 h-3 flex-shrink-0" />
@@ -306,7 +306,7 @@ export function AuditDetailModal({ isOpen, onClose, log }: AuditDetailModalProps
             </div>
           ) : (
             <div className="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden divide-y divide-surface-200 dark:divide-surface-800 text-xs">
-              <div className="grid grid-cols-12 bg-surface-100/70 dark:bg-surface-950/60 px-3 py-2 font-bold text-[10px] uppercase tracking-wider text-surface-500 dark:text-surface-400">
+              <div className="grid grid-cols-12 bg-surface-100/70 dark:bg-surface-950/60 px-3 py-2 font-bold text-[11px] uppercase tracking-wider text-surface-500 dark:text-surface-400">
                 <div className="col-span-4">Campo Modificado</div>
                 <div className="col-span-4 text-rose-600 dark:text-rose-400">Valor Anterior</div>
                 <div className="col-span-4 text-emerald-600 dark:text-emerald-400">Valor Nuevo</div>
@@ -328,7 +328,7 @@ export function AuditDetailModal({ isOpen, onClose, log }: AuditDetailModalProps
                   >
                     <div className="col-span-4 font-semibold text-surface-800 dark:text-surface-200">
                       {FIELD_LABELS[key] || key}
-                      <div className="text-[10px] font-mono text-surface-500 dark:text-surface-400 font-normal">
+                      <div className="text-[11px] font-mono text-surface-500 dark:text-surface-400 font-normal">
                         {key}
                       </div>
                     </div>
@@ -338,7 +338,7 @@ export function AuditDetailModal({ isOpen, onClose, log }: AuditDetailModalProps
                           {formatValue(oldVal)}
                         </span>
                       ) : (
-                        <span className="text-surface-500 dark:text-surface-400 italic font-mono text-[10px]">
+                        <span className="text-surface-500 dark:text-surface-400 italic font-mono text-[11px]">
                           — (Vacío)
                         </span>
                       )}
@@ -349,7 +349,7 @@ export function AuditDetailModal({ isOpen, onClose, log }: AuditDetailModalProps
                           {formatValue(newVal)}
                         </span>
                       ) : (
-                        <span className="text-surface-500 dark:text-surface-400 italic font-mono text-[10px]">
+                        <span className="text-surface-500 dark:text-surface-400 italic font-mono text-[11px]">
                           — (Vacío)
                         </span>
                       )}
@@ -363,7 +363,7 @@ export function AuditDetailModal({ isOpen, onClose, log }: AuditDetailModalProps
 
         {/* JSON Técnico (Colapsable) */}
         {showRawJson && (
-          <div className="p-3.5 rounded-xl bg-surface-950 text-slate-200 font-mono text-[10px] space-y-2 border border-surface-800 animate-fade-in-up">
+          <div className="p-3.5 rounded-xl bg-surface-950 text-surface-200 font-mono text-[11px] space-y-2 border border-surface-800 animate-fade-in-up">
             <div className="flex items-center justify-between text-surface-500 dark:text-surface-400 font-bold uppercase tracking-wider">
               <span>Payload JSON Original</span>
               <span>{log.id}</span>

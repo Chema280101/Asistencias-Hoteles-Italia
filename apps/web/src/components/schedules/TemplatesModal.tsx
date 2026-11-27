@@ -68,13 +68,13 @@ export function TemplatesModal({ isOpen, onClose, onSelectTemplate }: TemplatesM
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-12">
             <Loader2 className="w-8 h-8 text-primary-500 animate-spin mb-4" />
-            <p className="text-sm text-surface-500 dark:text-slate-400">Cargando plantillas...</p>
+            <p className="text-sm text-surface-500 dark:text-surface-400">Cargando plantillas...</p>
           </div>
         ) : templates.length === 0 ? (
           <div className="text-center py-12 bg-surface-50 dark:bg-white/5 rounded-2xl border border-dashed border-surface-200 dark:border-white/10">
-            <Calendar className="w-12 h-12 text-surface-400 dark:text-slate-600 mx-auto mb-4" />
-            <p className="text-surface-700 dark:text-slate-300 font-semibold mb-1">No hay plantillas guardadas</p>
-            <p className="text-xs text-surface-500 dark:text-slate-500">Crea un horario y marca la opción "Guardar como Plantilla Base"</p>
+            <Calendar className="w-12 h-12 text-surface-400 dark:text-surface-600 mx-auto mb-4" />
+            <p className="text-surface-700 dark:text-surface-300 font-semibold mb-1">No hay plantillas guardadas</p>
+            <p className="text-xs text-surface-500 dark:text-surface-500">Crea un horario y marca la opción "Guardar como Plantilla Base"</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-3">
@@ -85,7 +85,7 @@ export function TemplatesModal({ isOpen, onClose, onSelectTemplate }: TemplatesM
               >
                 <div>
                   <h3 className="font-bold text-surface-900 dark:text-white mb-1">{tpl.name}</h3>
-                  <div className="flex items-center gap-3 text-xs text-surface-500 dark:text-slate-400">
+                  <div className="flex items-center gap-3 text-xs text-surface-500 dark:text-surface-400">
                     <span className="flex items-center gap-1 font-medium">
                       <Clock className="w-3.5 h-3.5" /> 
                       {String(tpl.entryHour).padStart(2,'0')}:{String(tpl.entryMinute).padStart(2,'0')} - {String(tpl.exitHour).padStart(2,'0')}:{String(tpl.exitMinute).padStart(2,'0')}

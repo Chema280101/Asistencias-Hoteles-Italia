@@ -331,7 +331,7 @@ function PreviewSheetContent({
         {sheet.pageUsers.map((user) => (
           <React.Fragment key={`preview-pair-${user.id}`}>
             <div className="flex flex-col items-center gap-1 w-full min-w-0">
-              <span className="text-[10.5px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+              <span className="text-[10.5px] font-bold text-surface-600 dark:text-surface-400 uppercase tracking-wider bg-surface-100 dark:bg-surface-800 px-2 py-0.5 rounded">
                 Frente
               </span>
               <CredentialBadge
@@ -343,7 +343,7 @@ function PreviewSheetContent({
               />
             </div>
             <div className="flex flex-col items-center gap-1 w-full min-w-0">
-              <span className="text-[10.5px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+              <span className="text-[10.5px] font-bold text-surface-600 dark:text-surface-400 uppercase tracking-wider bg-surface-100 dark:bg-surface-800 px-2 py-0.5 rounded">
                 Reverso
               </span>
               <CredentialBadge
@@ -399,7 +399,7 @@ function PreviewHeaderStatus({
 }>) {
   if (!includeBackside) {
     return (
-      <div className="flex items-center gap-1.5 text-surface-600 dark:text-slate-400 text-[11px]">
+      <div className="flex items-center gap-1.5 text-surface-600 dark:text-surface-400 text-[11px]">
         <Eye className="w-3.5 h-3.5" />
         <span>
           {pagesCount} {pagesCount === 1 ? "hoja" : "hojas"} ({activeUsersCount}{" "}
@@ -425,7 +425,7 @@ function PreviewHeaderStatus({
     <div
       role="tablist"
       aria-label="Seleccionar cara de vista previa"
-      className="flex items-center p-0.5 rounded-lg bg-white dark:bg-white/5 border border-slate-300 dark:border-white/10 text-[11px] font-semibold"
+      className="flex items-center p-0.5 rounded-lg bg-white dark:bg-white/5 border border-surface-300 dark:border-white/10 text-[11px] font-semibold"
     >
       {(
         [
@@ -443,7 +443,7 @@ function PreviewHeaderStatus({
           className={`px-2.5 py-1 rounded transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
             previewFace === tab.id
               ? "bg-primary-500 text-white shadow-sm"
-              : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+              : "text-surface-600 dark:text-surface-300 hover:text-surface-900 dark:hover:text-white"
           }`}
         >
           {tab.label}
@@ -474,11 +474,11 @@ export function BulkPrintPreviewPane({
 }: Readonly<BulkPrintPreviewPaneProps>) {
   return (
     <div
-      className={`flex-1 flex flex-col min-w-0 bg-slate-200/90 dark:bg-[#070c14] overflow-hidden ${
+      className={`flex-1 flex flex-col min-w-0 bg-surface-200/90 dark:bg-[#070c14] overflow-hidden ${
         visibleOnMobile ? "flex" : "hidden lg:flex"
       }`}
     >
-      <div className="px-4 py-2 bg-slate-100 dark:bg-[#0e1726] border-b border-slate-300 dark:border-white/10 flex items-center justify-between text-xs shrink-0 gap-2 flex-wrap">
+      <div className="px-4 py-2 bg-surface-100 dark:bg-[#0e1726] border-b border-surface-300 dark:border-white/10 flex items-center justify-between text-xs shrink-0 gap-2 flex-wrap">
         <div className="flex items-center gap-2">
           <PreviewHeaderStatus
             includeBackside={Boolean(options.includeBackside)}
@@ -497,12 +497,12 @@ export function BulkPrintPreviewPane({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 bg-white dark:bg-white/5 rounded-lg border border-slate-300 dark:border-white/10 p-1">
+        <div className="flex items-center gap-1.5 bg-white dark:bg-white/5 rounded-lg border border-surface-300 dark:border-white/10 p-1">
           <button
             type="button"
             disabled={zoomLevel <= 0.7}
             onClick={() => setZoomLevel((z) => Math.max(0.7, Math.round((z - 0.1) * 10) / 10))}
-            className="w-8 h-8 sm:w-7 sm:h-7 rounded flex items-center justify-center hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            className="w-8 h-8 sm:w-7 sm:h-7 rounded flex items-center justify-center hover:bg-surface-100 dark:hover:bg-white/10 text-surface-600 dark:text-surface-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
             title="Reducir zoom"
             aria-label="Reducir zoom"
           >
@@ -510,7 +510,7 @@ export function BulkPrintPreviewPane({
           </button>
           <span
             aria-live="polite"
-            className="text-[11px] font-mono px-1.5 text-slate-700 dark:text-slate-200 min-w-[3ch] text-center"
+            className="text-[11px] font-mono px-1.5 text-surface-700 dark:text-surface-200 min-w-[3ch] text-center"
           >
             {Math.round(zoomLevel * 100)}%
           </span>
@@ -518,7 +518,7 @@ export function BulkPrintPreviewPane({
             type="button"
             disabled={zoomLevel >= 1.2}
             onClick={() => setZoomLevel((z) => Math.min(1.2, Math.round((z + 0.1) * 10) / 10))}
-            className="w-8 h-8 sm:w-7 sm:h-7 rounded flex items-center justify-center hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            className="w-8 h-8 sm:w-7 sm:h-7 rounded flex items-center justify-center hover:bg-surface-100 dark:hover:bg-white/10 text-surface-600 dark:text-surface-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
             title="Aumentar zoom"
             aria-label="Aumentar zoom"
           >
@@ -528,7 +528,7 @@ export function BulkPrintPreviewPane({
             type="button"
             disabled={zoomLevel === 1}
             onClick={() => setZoomLevel(1.0)}
-            className="w-8 h-8 sm:w-7 sm:h-7 rounded flex items-center justify-center hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            className="w-8 h-8 sm:w-7 sm:h-7 rounded flex items-center justify-center hover:bg-surface-100 dark:hover:bg-white/10 text-surface-600 dark:text-surface-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
             title="Restablecer zoom al 100%"
             aria-label="Restablecer zoom al 100%"
           >
@@ -546,7 +546,7 @@ export function BulkPrintPreviewPane({
             <h3 className="text-sm font-bold text-surface-900 dark:text-white mb-1">
               Ningún colaborador seleccionado
             </h3>
-            <p className="text-xs text-surface-500 dark:text-slate-400 mb-4">
+            <p className="text-xs text-surface-500 dark:text-surface-400 mb-4">
               Has desmarcado a todos los colaboradores de esta tanda de impresión. Incluye al menos
               uno para generar la vista previa.
             </p>
@@ -562,7 +562,7 @@ export function BulkPrintPreviewPane({
           previewSheets.map((sheet) => (
             <div key={sheet.key} className="flex flex-col items-center shrink-0 mx-auto">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+                <span className="text-[11px] font-bold text-surface-600 dark:text-surface-400 uppercase tracking-wider">
                   Página {sheet.sheetNumber} de {sheet.totalSheets}
                 </span>
                 <span
@@ -574,7 +574,7 @@ export function BulkPrintPreviewPane({
 
               <div
                 style={{ width: getSimulatedSheetWidth(format, options.orientation, zoomLevel) }}
-                className="bg-white text-slate-900 shadow-xl rounded-xl p-4 sm:p-5 box-border border border-slate-300/80 transition-all duration-150"
+                className="bg-white text-surface-900 shadow-xl rounded-xl p-4 sm:p-5 box-border border border-surface-300/80 transition-all duration-150"
               >
                 <PreviewSheetContent
                   format={format}

@@ -133,7 +133,7 @@ export function BulkEditModal({
 
   const footer = (
     <div className="flex items-center justify-between w-full">
-      <div className="text-xs text-surface-500 dark:text-slate-400">
+      <div className="text-xs text-surface-500 dark:text-surface-400">
         Afectará a <span className="font-bold text-surface-900 dark:text-white">{selectedUserIds.length}</span> colaboradores
       </div>
       <div className="flex items-center gap-2">
@@ -214,7 +214,7 @@ export function BulkEditModal({
                 Reasignar Sede / Ubicación
               </span>
             </div>
-            <span className="text-[10px] uppercase font-bold text-surface-400">
+            <span className="text-[11px] uppercase font-bold text-surface-400">
               {enableLocation ? "Activado" : "Omitir"}
             </span>
           </label>
@@ -254,7 +254,7 @@ export function BulkEditModal({
                 Cambiar Rol de Acceso
               </span>
             </div>
-            <span className="text-[10px] uppercase font-bold text-surface-400">
+            <span className="text-[11px] uppercase font-bold text-surface-400">
               {enableRole ? "Activado" : "Omitir"}
             </span>
           </label>
@@ -293,7 +293,7 @@ export function BulkEditModal({
                 Asignar Turno / Horario
               </span>
             </div>
-            <span className="text-[10px] uppercase font-bold text-surface-400">
+            <span className="text-[11px] uppercase font-bold text-surface-400">
               {enableSchedule ? "Activado" : "Omitir"}
             </span>
           </label>
@@ -307,7 +307,7 @@ export function BulkEditModal({
                 placeholder="Seleccionar nuevo turno..."
                 leftIcon={Clock}
               />
-              <p className="text-[10px] text-surface-500 dark:text-slate-400 mt-1.5">
+              <p className="text-[11px] text-surface-500 dark:text-surface-400 mt-1.5">
                 Cerrará automáticamente la vigencia del horario previo y activará el nuevo a partir de hoy.
               </p>
             </div>

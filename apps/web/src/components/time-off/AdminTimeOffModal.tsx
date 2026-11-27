@@ -319,7 +319,7 @@ export function AdminTimeOffModal({
 
         <div className="space-y-1.5">
           <span className="block text-xs font-semibold text-surface-900 dark:text-surface-100">
-            Sustento / Certificado (PDF o Imagen) <span className="text-[10px] text-surface-400 font-normal">(Opcional)</span>
+            Sustento / Certificado (PDF o Imagen) <span className="text-[11px] text-surface-400 font-normal">(Opcional)</span>
           </span>
           <input
             ref={fileInputRef}

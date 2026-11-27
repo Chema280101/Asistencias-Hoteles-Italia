@@ -620,12 +620,12 @@ export default function ReportsPage() {
               {selectedUserObj.firstName.charAt(0)}{selectedUserObj.lastName.charAt(0)}
             </div>
             <div>
-              <span className="text-surface-600 dark:text-slate-300 font-medium">Reporte enfocado exclusivamente en: </span>
+              <span className="text-surface-600 dark:text-surface-300 font-medium">Reporte enfocado exclusivamente en: </span>
               <strong className="text-primary-800 dark:text-primary-300 font-bold">
                 {selectedUserObj.lastName}, {selectedUserObj.firstName}
               </strong>
               {selectedUserObj.documentId && (
-                <span className="ml-2 font-mono text-[11px] text-surface-500 dark:text-slate-400">
+                <span className="ml-2 font-mono text-[11px] text-surface-500 dark:text-surface-400">
                   (DNI: {selectedUserObj.documentId})
                 </span>
               )}
@@ -634,7 +634,7 @@ export default function ReportsPage() {
           <button
             type="button"
             onClick={() => setSelectedUser("ALL")}
-            className="px-3 py-1.5 rounded-xl bg-surface-200/80 hover:bg-surface-300 dark:bg-surface-800 dark:hover:bg-surface-700 text-surface-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer active:scale-95"
+            className="px-3 py-1.5 rounded-xl bg-surface-200/80 hover:bg-surface-300 dark:bg-surface-800 dark:hover:bg-surface-700 text-surface-700 dark:text-surface-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer active:scale-95"
             title="Restablecer filtro a todos los colaboradores"
           >
             <X className="w-3.5 h-3.5" />
@@ -667,13 +667,13 @@ export default function ReportsPage() {
         </div>
       ) : summary.totalRecords === 0 ? (
         <div className="glass-panel rounded-2xl border border-surface-200 dark:border-white/5 bg-surface-50 dark:bg-surface-900/60 p-10 text-center space-y-3 shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-surface-100 dark:bg-white/5 border border-surface-200 dark:border-white/10 flex items-center justify-center mx-auto text-surface-500 dark:text-slate-400">
+          <div className="w-12 h-12 rounded-2xl bg-surface-100 dark:bg-white/5 border border-surface-200 dark:border-white/10 flex items-center justify-center mx-auto text-surface-500 dark:text-surface-400">
             <Inbox className="w-6 h-6" />
           </div>
           <h3 className="text-base font-bold text-surface-900 dark:text-white">
             Sin registros de asistencia para este filtro
           </h3>
-          <p className="text-xs text-surface-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+          <p className="text-xs text-surface-600 dark:text-surface-400 max-w-md mx-auto leading-relaxed">
             No se encontraron marcaciones en el período o combinación de sede, departamento, rol y colaborador seleccionados.
           </p>
           <div className="pt-2">
@@ -774,7 +774,7 @@ export default function ReportsPage() {
                     </div>
                     <h3 className="text-sm font-bold text-surface-900 dark:text-white tracking-wide">Distribución de Estados</h3>
                   </div>
-                  <span className="text-[10px] font-mono text-surface-500 dark:text-slate-400 bg-surface-200 dark:bg-white/5 px-2 py-1 rounded border border-surface-300 dark:border-white/5">{summary.totalRecords} Registros</span>
+                  <span className="text-[11px] font-mono text-surface-500 dark:text-surface-400 bg-surface-200 dark:bg-white/5 px-2 py-1 rounded border border-surface-300 dark:border-white/5">{summary.totalRecords} Registros</span>
                 </div>
                 
                 {/* Breakdown Bars */}
@@ -830,14 +830,14 @@ export default function ReportsPage() {
                         <div className="flex items-center justify-between text-xs">
                           <div className="flex items-center space-x-2 min-w-0">
                             <span className={`w-2 h-2 rounded-full shrink-0 ${item.dotClass}`} aria-hidden="true" />
-                            <span className={`text-surface-800 dark:text-slate-200 font-medium truncate transition ${item.hoverClass}`}>
+                            <span className={`text-surface-800 dark:text-surface-200 font-medium truncate transition ${item.hoverClass}`}>
                               {item.label}
                             </span>
                           </div>
                           <div className="flex items-center space-x-2 font-mono shrink-0">
                             <span className={`font-bold ${item.countClass}`}>{item.count}</span>
-                            <span className="text-surface-500 dark:text-slate-400 text-[11px]">({pct}%)</span>
-                            <ChevronRight className="w-3.5 h-3.5 text-surface-400 dark:text-slate-500 group-hover:text-surface-700 dark:group-hover:text-slate-300 transition-colors" aria-hidden="true" />
+                            <span className="text-surface-500 dark:text-surface-400 text-[11px]">({pct}%)</span>
+                            <ChevronRight className="w-3.5 h-3.5 text-surface-400 dark:text-surface-500 group-hover:text-surface-700 dark:group-hover:text-surface-300 transition-colors" aria-hidden="true" />
                           </div>
                         </div>
                         <div className="w-full h-2 bg-surface-200 dark:bg-[#131b26] rounded-full overflow-hidden">
@@ -853,7 +853,7 @@ export default function ReportsPage() {
                   type="button"
                   onClick={() => handleOpenNominalModal("ALL")}
                   disabled={isLoadingNominal}
-                  className="w-full min-h-[40px] py-2.5 px-3 rounded-xl bg-white dark:bg-white/5 hover:bg-surface-50 dark:hover:bg-white/10 hover:border-primary-300 dark:hover:border-emerald-500/30 border border-surface-300 dark:border-white/10 shadow-xs text-xs font-semibold text-surface-800 dark:text-slate-200 hover:text-surface-900 dark:hover:text-white flex items-center justify-center space-x-2 transition cursor-pointer active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                  className="w-full min-h-[40px] py-2.5 px-3 rounded-xl bg-white dark:bg-white/5 hover:bg-surface-50 dark:hover:bg-white/10 hover:border-primary-300 dark:hover:border-emerald-500/30 border border-surface-300 dark:border-white/10 shadow-xs text-xs font-semibold text-surface-800 dark:text-surface-200 hover:text-surface-900 dark:hover:text-white flex items-center justify-center space-x-2 transition cursor-pointer active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                 >
                   {isLoadingNominal ? (
                     <RefreshCw className="w-4 h-4 animate-spin text-primary-600 dark:text-emerald-400" />
@@ -878,12 +878,12 @@ export default function ReportsPage() {
                         <h3 className="text-sm font-bold text-surface-900 dark:text-white tracking-wide">
                           Severidad de Tardanzas &amp; Cobertura
                         </h3>
-                        <p className="text-[11px] text-surface-600 dark:text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-surface-600 dark:text-surface-400 mt-0.5">
                           Clasificación real de minutos de retraso en el período seleccionado.
                         </p>
                       </div>
                     </div>
-                    <span className="hidden sm:inline-flex text-[11px] font-mono text-surface-600 dark:text-slate-300 bg-surface-100 dark:bg-white/5 border border-surface-200 dark:border-white/10 px-2.5 py-1 rounded-full font-semibold shrink-0">
+                    <span className="hidden sm:inline-flex text-[11px] font-mono text-surface-600 dark:text-surface-300 bg-surface-100 dark:bg-white/5 border border-surface-200 dark:border-white/10 px-2.5 py-1 rounded-full font-semibold shrink-0">
                       {summary.dailyBreakdown.length} días con actividad
                     </span>
                   </div>
@@ -923,7 +923,7 @@ export default function ReportsPage() {
                           className="bg-white dark:bg-command-bg border border-surface-200 dark:border-white/5 rounded-xl p-4 space-y-2.5"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-surface-800 dark:text-slate-200">
+                            <span className="text-xs font-semibold text-surface-800 dark:text-surface-200">
                               {tier.label}
                             </span>
                             <span className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-md border ${tier.badgeClass}`}>
@@ -933,7 +933,7 @@ export default function ReportsPage() {
                           <div className="w-full h-1.5 bg-surface-200 dark:bg-[#131b26] rounded-full overflow-hidden">
                             <div className={`h-full rounded-full transition-all ${tier.barClass}`} style={{ width: `${pct}%` }} />
                           </div>
-                          <p className="text-[11px] text-surface-500 dark:text-slate-400 font-mono">
+                          <p className="text-[11px] text-surface-500 dark:text-surface-400 font-mono">
                             {pct}% del total de tardanzas
                           </p>
                         </div>
@@ -944,15 +944,15 @@ export default function ReportsPage() {
                   {/* Period Summary Metrics */}
                   <div className="mt-4 bg-surface-100 dark:bg-command-bg/80 border border-surface-200 dark:border-white/5 rounded-xl p-4 grid grid-cols-3 gap-3 text-center">
                     <div>
-                      <span className="text-[11px] text-surface-600 dark:text-slate-400 block">Colaboradores</span>
+                      <span className="text-[11px] text-surface-600 dark:text-surface-400 block">Colaboradores</span>
                       <span className="text-sm font-bold font-mono text-surface-900 dark:text-white">{summary.totalUsers}</span>
                     </div>
                     <div>
-                      <span className="text-[11px] text-surface-600 dark:text-slate-400 block">Justificados</span>
+                      <span className="text-[11px] text-surface-600 dark:text-surface-400 block">Justificados</span>
                       <span className="text-sm font-bold font-mono text-info-700 dark:text-cyan-300">{summary.justifiedCount || 0}</span>
                     </div>
                     <div>
-                      <span className="text-[11px] text-surface-600 dark:text-slate-400 block">Prom. Retraso</span>
+                      <span className="text-[11px] text-surface-600 dark:text-surface-400 block">Prom. Retraso</span>
                       <span className="text-sm font-bold font-mono text-warning-700 dark:text-amber-300">
                         {summary.lateCount > 0 ? `${Math.round(summary.totalLateMinutes / summary.lateCount)}m` : "0m"}
                       </span>
@@ -961,14 +961,14 @@ export default function ReportsPage() {
                 </div>
 
                 <div className="mt-6 pt-4 border-t border-surface-200 dark:border-white/5 flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-[11px] text-surface-600 dark:text-slate-400">
+                  <p className="text-[11px] text-surface-600 dark:text-surface-400">
                     Para exportar Excel, CSV, Tareo o PDF oficial usa los controles en la cabecera.
                   </p>
                   <button
                     type="button"
                     onClick={() => handleOpenNominalModal("TARDE")}
                     disabled={isLoadingNominal || summary.lateCount === 0}
-                    className="min-h-[40px] px-4 py-2 rounded-xl bg-white dark:bg-white/5 hover:bg-surface-50 dark:hover:bg-white/10 border border-surface-300 dark:border-white/10 shadow-xs text-xs font-semibold text-surface-800 dark:text-slate-200 transition flex items-center gap-2 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                    className="min-h-[40px] px-4 py-2 rounded-xl bg-white dark:bg-white/5 hover:bg-surface-50 dark:hover:bg-white/10 border border-surface-300 dark:border-white/10 shadow-xs text-xs font-semibold text-surface-800 dark:text-surface-200 transition flex items-center gap-2 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                   >
                     <Clock className="w-4 h-4 text-warning-600 dark:text-amber-400" />
                     <span>Auditar Tardanzas ({summary.lateCount})</span>

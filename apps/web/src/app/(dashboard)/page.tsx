@@ -329,7 +329,7 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
           <div className="flex-1 relative z-10">
             <div className="flex items-center gap-3 mb-1">
               <h3 className="font-bold text-danger-700 dark:text-danger-400 text-sm tracking-tight">ALERTA OPERATIVA • EXCEPCIÓN DETECTADA</h3>
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-danger-100 dark:bg-danger-500/20 text-danger-700 dark:text-danger-300 border border-danger-300 dark:border-danger-500/30">PRIORIDAD ALTA</span>
+              <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-danger-100 dark:bg-danger-500/20 text-danger-700 dark:text-danger-300 border border-danger-300 dark:border-danger-500/30">PRIORIDAD ALTA</span>
             </div>
             <p className="text-surface-700 dark:text-surface-300 text-sm mb-3">
               <span className="font-semibold text-surface-900 dark:text-white">{pendingException.user?.firstName} {pendingException.user?.lastName}</span> ha registrado un intento fallido de acceso biométrico en <span className="font-mono text-primary-600 dark:text-primary-400">Terminal {pendingException.kiosk?.name || 'Kiosk'}</span> a las {pendingException.entryTime?.toLocaleTimeString("es-PE")}. Requiere verificación del supervisor de turno.
@@ -417,7 +417,7 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
                {trafficSlots.length > 0 ? trafficSlots.map((slot) => (
                  <div key={slot.time} className="flex-1 flex flex-col items-center justify-end h-full group relative">
                     {slot.isPeak && (
-                       <div className="absolute -top-8 bg-surface-100 dark:bg-surface-800 border border-info-500/30 text-info-600 dark:text-info-400 text-[10px] font-mono px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity z-20 whitespace-nowrap shadow-xl">
+                       <div className="absolute -top-8 bg-surface-100 dark:bg-surface-800 border border-info-500/30 text-info-600 dark:text-info-400 text-[11px] font-mono px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity z-20 whitespace-nowrap shadow-xl">
                          Pico: {slot.count} accesos
                        </div>
                     )}
@@ -433,7 +433,7 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
                )}
             </div>
             
-            <div className="flex justify-between mt-3 text-[10px] font-mono text-surface-500 dark:text-surface-400 px-1">
+            <div className="flex justify-between mt-3 text-[11px] font-mono text-surface-500 dark:text-surface-400 px-1">
                <span>06:00</span>
                <span>09:00</span>
                <span>12:00</span>
@@ -514,7 +514,7 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
                </div>
                <div className="text-right">
                  <p className="text-xl font-black text-surface-900 dark:text-white">{totalAsistieron + ausentes + tardes}</p>
-                 <p className="text-[10px] uppercase font-bold text-surface-500 dark:text-surface-400">Transacciones</p>
+                 <p className="text-[11px] uppercase font-bold text-surface-500 dark:text-surface-400">Transacciones</p>
                </div>
             </div>
             
@@ -530,14 +530,14 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
                     <div className="flex-1 min-w-0">
                        <div className="flex items-center justify-between mb-0.5">
                           <p className="text-sm font-semibold text-surface-900 dark:text-white truncate pr-2">{att.name}</p>
-                          <span className="text-[10px] font-mono text-surface-500 dark:text-surface-400 whitespace-nowrap">{att.timeStr}</span>
+                          <span className="text-[11px] font-mono text-surface-500 dark:text-surface-400 whitespace-nowrap">{att.timeStr}</span>
                        </div>
                        <div className="flex items-center gap-2 mt-1">
                           <span className={`badge-${att.status.toLowerCase()}`}>
                             {att.status}
                           </span>
-                          {att.lateDetail && <span className="text-[10px] font-mono text-warning-600 dark:text-warning-400 font-medium">{att.lateDetail}</span>}
-                          <span className="text-[10px] text-surface-500 dark:text-surface-400 flex items-center gap-1 ml-auto">
+                          {att.lateDetail && <span className="text-[11px] font-mono text-warning-600 dark:text-warning-400 font-medium">{att.lateDetail}</span>}
+                          <span className="text-[11px] text-surface-500 dark:text-surface-400 flex items-center gap-1 ml-auto">
                             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
                             {att.kiosk}
                           </span>

@@ -46,7 +46,7 @@ export function DataTableContainer({
 export function DataTableHeader({ children }: { children: React.ReactNode }) {
   return (
     <thead>
-      <tr className="border-b border-surface-200 dark:border-surface-800 bg-surface-100/50 dark:bg-surface-900/80 text-surface-500 dark:text-surface-400 font-bold uppercase tracking-wider text-[10px]">
+      <tr className="border-b border-surface-200 dark:border-surface-800 bg-surface-100/50 dark:bg-surface-900/80 text-surface-600 dark:text-surface-400 font-bold uppercase tracking-wider text-[11px]">
         {children}
       </tr>
     </thead>

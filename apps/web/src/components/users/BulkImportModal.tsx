@@ -518,7 +518,7 @@ export function BulkImportModal({
           <Button type="button" variant="secondary" size="sm" onClick={onClose} disabled={isParsing}>
             Cancelar
           </Button>
-          <div className="flex items-center gap-2 text-xs text-surface-500 dark:text-slate-400">
+          <div className="flex items-center gap-2 text-xs text-surface-500 dark:text-surface-400">
             <span>{isParsing ? "Leyendo hoja de cálculo..." : "Sube un archivo para previsualizar"}</span>
           </div>
         </div>
@@ -627,7 +627,7 @@ export function BulkImportModal({
                 <span
                   aria-hidden="true"
                   className={clsx(
-                    "w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shrink-0",
+                    "w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-black shrink-0",
                     isActive
                       ? "bg-primary-600 text-white"
                       : isCompleted
@@ -667,7 +667,7 @@ export function BulkImportModal({
                 <p className="text-xs font-bold text-surface-900 dark:text-white">
                   ¿Aún no tienes el formato estructurado?
                 </p>
-                <p className="text-[11px] text-surface-600 dark:text-slate-400">
+                <p className="text-[11px] text-surface-600 dark:text-surface-400">
                   Descarga la plantilla oficial en Excel (.xlsx) con los nombres de columna correctos.
                 </p>
               </div>
@@ -743,14 +743,14 @@ export function BulkImportModal({
                 ? "Procesando archivo..."
                 : "Selecciona o arrastra tu archivo Excel (.xlsx) o CSV (.csv)"}
             </h4>
-            <p className="text-xs text-surface-500 dark:text-slate-400 max-w-sm mb-3">
+            <p className="text-xs text-surface-500 dark:text-surface-400 max-w-sm mb-3">
               {isParsing
                 ? "Validando filas y columnas de la hoja de cálculo."
                 : "Haz clic aquí para examinar archivos o suelta tu hoja de cálculo directamente."}
             </p>
 
             {/* Píldora de formato */}
-            <div className="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1.5 rounded-2xl sm:rounded-full bg-surface-100 dark:bg-surface-800 text-[11px] font-mono text-surface-600 dark:text-slate-300 border border-surface-200 dark:border-white/10 text-center leading-relaxed">
+            <div className="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1.5 rounded-2xl sm:rounded-full bg-surface-100 dark:bg-surface-800 text-[11px] font-mono text-surface-600 dark:text-surface-300 border border-surface-200 dark:border-white/10 text-center leading-relaxed">
               <span>Columnas: Nombres* • Apellidos* • Correo* • Documento • Teléfono • Rol</span>
             </div>
           </div>
@@ -760,7 +760,7 @@ export function BulkImportModal({
             <div>
               <label
                 htmlFor="bulk-import-default-location"
-                className="text-xs font-bold text-surface-700 dark:text-slate-300 mb-1.5 flex items-center gap-1.5"
+                className="text-xs font-bold text-surface-700 dark:text-surface-300 mb-1.5 flex items-center gap-1.5"
               >
                 <Building className="w-3.5 h-3.5 text-primary-500" />
                 Sede por defecto (Opcional)
@@ -777,7 +777,7 @@ export function BulkImportModal({
             <div>
               <label
                 htmlFor="bulk-import-default-schedule"
-                className="text-xs font-bold text-surface-700 dark:text-slate-300 mb-1.5 flex items-center gap-1.5"
+                className="text-xs font-bold text-surface-700 dark:text-surface-300 mb-1.5 flex items-center gap-1.5"
               >
                 <Clock className="w-3.5 h-3.5 text-primary-500" />
                 Horario / Turno por defecto (Opcional)
@@ -816,7 +816,7 @@ export function BulkImportModal({
 
           <div className="border border-surface-200 dark:border-surface-800 rounded-2xl overflow-auto max-h-72 shadow-inner">
             <table className="w-full text-xs text-left min-w-[520px]">
-              <thead className="sticky top-0 z-10 bg-surface-100 dark:bg-surface-900 border-b border-surface-200 dark:border-surface-800 text-[10px] uppercase font-bold text-surface-500">
+              <thead className="sticky top-0 z-10 bg-surface-100 dark:bg-surface-900 border-b border-surface-200 dark:border-surface-800 text-[11px] uppercase font-bold text-surface-500">
                 <tr>
                   <th className="py-2.5 px-3">#</th>
                   <th className="py-2.5 px-3">Colaborador</th>
@@ -838,7 +838,7 @@ export function BulkImportModal({
                     <td className="py-2 px-3 font-bold text-surface-900 dark:text-white">
                       {row.firstName} {row.lastName}
                     </td>
-                    <td className="py-2 px-3 font-mono text-surface-600 dark:text-slate-300 text-[11px]">
+                    <td className="py-2 px-3 font-mono text-surface-600 dark:text-surface-300 text-[11px]">
                       {row.email}
                     </td>
                     <td className="py-2 px-3 font-mono text-surface-500 text-[11px]">
@@ -846,11 +846,11 @@ export function BulkImportModal({
                     </td>
                     <td className="py-2 px-3 text-right">
                       {row.isValid ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
                           <CheckCircle2 className="w-3 h-3 shrink-0" /> Válido
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-danger-600 dark:text-danger-400 bg-danger-500/10 px-2.5 py-0.5 rounded-full text-left">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-danger-600 dark:text-danger-400 bg-danger-500/10 px-2.5 py-0.5 rounded-full text-left">
                           <XCircle className="w-3 h-3 shrink-0" />
                           <span>{row.errors.join(" • ")}</span>
                         </span>
@@ -876,7 +876,7 @@ export function BulkImportModal({
                 <h4 className="text-base font-bold text-surface-900 dark:text-white">
                   No se pudo importar ningún colaborador
                 </h4>
-                <p className="text-xs text-surface-500 dark:text-slate-400 mt-1">
+                <p className="text-xs text-surface-500 dark:text-surface-400 mt-1">
                   Las <strong>{importResult.failed}</strong> filas enviadas presentaron incidencias. Revisa el detalle a continuación.
                 </p>
               </div>
@@ -890,7 +890,7 @@ export function BulkImportModal({
                 <h4 className="text-base font-bold text-surface-900 dark:text-white">
                   Importación completada con observaciones
                 </h4>
-                <p className="text-xs text-surface-500 dark:text-slate-400 mt-1">
+                <p className="text-xs text-surface-500 dark:text-surface-400 mt-1">
                   Se crearon <strong>{importResult.created}</strong> colaboradores y{" "}
                   <strong>{importResult.failed}</strong> filas no pudieron procesarse.
                 </p>
@@ -905,7 +905,7 @@ export function BulkImportModal({
                 <h4 className="text-base font-bold text-surface-900 dark:text-white">
                   ¡Proceso de importación finalizado!
                 </h4>
-                <p className="text-xs text-surface-500 dark:text-slate-400 mt-1">
+                <p className="text-xs text-surface-500 dark:text-surface-400 mt-1">
                   Se crearon exitosamente <strong>{importResult.created}</strong> colaboradores en Presenxa.
                 </p>
               </div>

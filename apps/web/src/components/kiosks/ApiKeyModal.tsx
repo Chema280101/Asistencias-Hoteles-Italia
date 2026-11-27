@@ -126,13 +126,13 @@ export function ApiKeyModal({
               </div>
             )}
           </div>
-          <p className="text-xs text-surface-500 dark:text-slate-400 mt-2.5 text-center">
+          <p className="text-xs text-surface-500 dark:text-surface-400 mt-2.5 text-center">
             Escanea desde la App del Kiosk para emparejar automáticamente la tablet
           </p>
         </div>
 
         <div className="space-y-2">
-          <label className="block text-xs font-semibold text-surface-900 dark:text-slate-300">
+          <label className="block text-xs font-semibold text-surface-900 dark:text-surface-300">
             Clave Secreta del Dispositivo
           </label>
           <div className="flex items-center justify-between p-3.5 rounded-2xl bg-surface-50 dark:bg-[#1A2333] border border-surface-200 dark:border-white/10">
@@ -141,7 +141,7 @@ export function ApiKeyModal({
             </span>
             <button
               onClick={handleCopy}
-              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-xl bg-white dark:bg-white/10 border border-surface-200 dark:border-transparent hover:bg-surface-100 dark:hover:bg-white/20 text-surface-700 dark:text-slate-200 transition-colors flex-shrink-0 cursor-pointer shadow-sm"
+              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-xl bg-white dark:bg-white/10 border border-surface-200 dark:border-transparent hover:bg-surface-100 dark:hover:bg-white/20 text-surface-700 dark:text-surface-200 transition-colors flex-shrink-0 cursor-pointer shadow-sm"
             >
               {copied ? (
                 <Check className="w-3.5 h-3.5 text-primary-500" />

@@ -112,7 +112,7 @@ export function AdminManualButton({
               <p className="text-xs font-bold text-surface-900 dark:text-white truncate group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
                 Manual Hotel Italia
               </p>
-              <p className="text-[10px] text-surface-500 dark:text-surface-400 font-mono">
+              <p className="text-[11px] text-surface-500 dark:text-surface-400 font-mono">
                 Guía Oficial PDF
               </p>
             </div>
@@ -175,7 +175,7 @@ export function AdminManualButton({
           )}
           <span className="truncate">Manual del Administrador (Hotel Italia)</span>
         </div>
-        <span className="text-[10px] font-mono font-bold text-primary-600 dark:text-primary-300 bg-primary-100 dark:bg-primary-500/20 px-1.5 py-0.5 rounded border border-primary-200 dark:border-primary-500/30">
+        <span className="text-[11px] font-mono font-bold text-primary-600 dark:text-primary-300 bg-primary-100 dark:bg-primary-500/20 px-1.5 py-0.5 rounded border border-primary-200 dark:border-primary-500/30">
           PDF
         </span>
       </button>
@@ -233,7 +233,7 @@ export function AdminManualButton({
             <div>
               <h3 className="text-sm font-bold text-surface-900 dark:text-white tracking-tight flex items-center gap-2">
                 <span>Manual de Administrador — Hotel Italia</span>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary-50 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-800/40">
+                <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary-50 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-800/40">
                   OFICIAL
                 </span>
               </h3>
@@ -242,7 +242,7 @@ export function AdminManualButton({
               </p>
             </div>
           </div>
-          <span className="hidden sm:inline-flex text-[10px] font-mono text-surface-500 dark:text-surface-400 bg-surface-100 dark:bg-surface-800 px-2.5 py-1 rounded-full border border-surface-200 dark:border-surface-700">
+          <span className="hidden sm:inline-flex text-[11px] font-mono text-surface-500 dark:text-surface-400 bg-surface-100 dark:bg-surface-800 px-2.5 py-1 rounded-full border border-surface-200 dark:border-surface-700">
             PDF · 820 KB
           </span>
         </div>
@@ -316,7 +316,7 @@ export function AdminManualButton({
         <FileDown className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400 group-hover:scale-110 transition-transform" />
       )}
       <span>Manual Hotel Italia (PDF)</span>
-      <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-primary-100 dark:bg-primary-500/20 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-500/30">
+      <span className="text-[11px] font-mono font-bold px-1.5 py-0.2 rounded bg-primary-100 dark:bg-primary-500/20 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-500/30">
         v3.0
       </span>
     </button>

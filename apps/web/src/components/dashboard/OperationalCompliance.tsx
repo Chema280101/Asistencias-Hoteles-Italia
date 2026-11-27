@@ -63,7 +63,7 @@ export function OperationalCompliance({
                     {area.code}
                   </div>
 
-                  <span className="text-xs font-semibold text-surface-800 dark:text-slate-200 truncate">
+                  <span className="text-xs font-semibold text-surface-800 dark:text-surface-200 truncate">
                     {area.name}
                   </span>
                 </div>
@@ -79,7 +79,7 @@ export function OperationalCompliance({
 
               {/* Barra de progreso */}
               <div className="space-y-1">
-                <div className="w-full bg-surface-200 dark:bg-slate-800/90 rounded-full h-1.5 overflow-hidden">
+                <div className="w-full bg-surface-200 dark:bg-surface-800/90 rounded-full h-1.5 overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
                       area.accentColor === "emerald"
@@ -92,7 +92,7 @@ export function OperationalCompliance({
                   />
                 </div>
 
-                <div className="flex justify-between text-[10px] text-surface-500 dark:text-surface-400 font-mono">
+                <div className="flex justify-between text-[11px] text-surface-500 dark:text-surface-400 font-mono">
                   <span>Presentes: {area.current}</span>
                   <span>Meta: {area.required}</span>
                 </div>

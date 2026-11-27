@@ -118,7 +118,7 @@ export function BulkPrintHeader({
       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <div
           className={`w-9 h-9 rounded-xl border flex items-center justify-center shadow-inner shrink-0 transition-colors ${
-            isVeryDarkAccent ? "dark:!text-slate-200 dark:!border-slate-700 dark:!bg-slate-800/70" : ""
+            isVeryDarkAccent ? "dark:!text-surface-200 dark:!border-surface-700 dark:!bg-surface-800/70" : ""
           }`}
           style={{
             backgroundColor: `${accentColor}18`,
@@ -147,7 +147,7 @@ export function BulkPrintHeader({
                   onClick={() => setIsUsersDropdownOpen(!isUsersDropdownOpen)}
                   className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border cursor-pointer transition-all hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
                     isVeryDarkAccent
-                      ? "dark:!text-slate-200 dark:!border-slate-700 dark:!bg-slate-800/80"
+                      ? "dark:!text-surface-200 dark:!border-surface-700 dark:!bg-surface-800/80"
                       : ""
                   }`}
                   style={{
@@ -170,7 +170,7 @@ export function BulkPrintHeader({
                     aria-label="Seleccionar colaboradores incluidos en la impresión"
                     className="absolute top-full left-0 mt-1.5 w-64 bg-white dark:bg-[#0f172a] rounded-xl shadow-xl border border-surface-200 dark:border-white/10 p-2.5 z-50 animate-scale-up text-xs"
                   >
-                    <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-surface-100 dark:border-white/10 text-[11px] font-bold text-surface-500 dark:text-slate-400 uppercase">
+                    <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-surface-100 dark:border-white/10 text-[11px] font-bold text-surface-500 dark:text-surface-400 uppercase">
                       <span>Incluir en esta impresión</span>
                       <button
                         type="button"
@@ -188,7 +188,7 @@ export function BulkPrintHeader({
                             key={`exclude-${u.id}`}
                             className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-surface-50 dark:hover:bg-white/5 cursor-pointer text-xs"
                           >
-                            <span className="truncate mr-2 font-medium text-surface-800 dark:text-slate-200">
+                            <span className="truncate mr-2 font-medium text-surface-800 dark:text-surface-200">
                               {u.firstName} {u.lastName}
                             </span>
                             <input
@@ -208,7 +208,7 @@ export function BulkPrintHeader({
               <div
                 className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider border shrink-0 ${
                   isVeryDarkAccent
-                    ? "dark:!text-slate-200 dark:!border-slate-700 dark:!bg-slate-800/80"
+                    ? "dark:!text-surface-200 dark:!border-surface-700 dark:!bg-surface-800/80"
                     : ""
                 }`}
                 style={{
@@ -224,7 +224,7 @@ export function BulkPrintHeader({
               </div>
             )}
           </div>
-          <p id={descriptionId} className="text-[11px] text-surface-500 dark:text-slate-400">
+          <p id={descriptionId} className="text-[11px] text-surface-500 dark:text-surface-400">
             {users.length === 1
               ? "Credencial oficial con QR fijo permanente (no caduca) lista para plastificar o imprimir en PVC"
               : "Pases oficiales con QR fijo permanente (no caducan) listos para plastificar o imprimir en PVC"}
@@ -238,7 +238,7 @@ export function BulkPrintHeader({
           onClick={onDownloadPng}
           disabled={isDownloading || isGeneratingQrs || noActiveUsers}
           title="Descargar imágenes PNG en alta resolución para celular o WhatsApp"
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-surface-200 dark:border-white/10 bg-surface-100 hover:bg-surface-200 dark:bg-white/5 dark:hover:bg-white/10 text-surface-700 dark:text-slate-200 text-xs font-semibold transition cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-surface-200 dark:border-white/10 bg-surface-100 hover:bg-surface-200 dark:bg-white/5 dark:hover:bg-white/10 text-surface-700 dark:text-surface-200 text-xs font-semibold transition cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
         >
           <Download className="w-3.5 h-3.5 text-primary-500" />
           <span>{isDownloading ? "Descargando..." : "Descargar PNG"}</span>
@@ -328,7 +328,7 @@ export function BulkPrintSettingsSidebar({
       }`}
     >
       <div>
-        <h3 className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-slate-400 mb-1.5 flex items-center gap-1.5">
+        <h3 className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-surface-400 mb-1.5 flex items-center gap-1.5">
           <FileText className="w-3.5 h-3.5 text-primary-500" />
           Formato de Salida
         </h3>
@@ -340,7 +340,7 @@ export function BulkPrintSettingsSidebar({
             className={`p-2 px-2.5 rounded-lg border text-left transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
               format === "a4"
                 ? "border-primary-500 bg-primary-50/50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-300 ring-1 ring-primary-500/30"
-                : "border-surface-200 dark:border-white/10 hover:bg-surface-50 dark:hover:bg-white/5 text-surface-700 dark:text-slate-300"
+                : "border-surface-200 dark:border-white/10 hover:bg-surface-50 dark:hover:bg-white/5 text-surface-700 dark:text-surface-300"
             }`}
           >
             <div className="font-bold text-xs">Hoja A4</div>
@@ -356,7 +356,7 @@ export function BulkPrintSettingsSidebar({
             className={`p-2 px-2.5 rounded-lg border text-left transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
               format === "pvc"
                 ? "border-primary-500 bg-primary-50/50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-300 ring-1 ring-primary-500/30"
-                : "border-surface-200 dark:border-white/10 hover:bg-surface-50 dark:hover:bg-white/5 text-surface-700 dark:text-slate-300"
+                : "border-surface-200 dark:border-white/10 hover:bg-surface-50 dark:hover:bg-white/5 text-surface-700 dark:text-surface-300"
             }`}
           >
             <div className="font-bold text-xs">Tarjeta PVC</div>
@@ -366,7 +366,7 @@ export function BulkPrintSettingsSidebar({
       </div>
 
       <div>
-        <h3 className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-slate-400 mb-1.5 flex items-center gap-1.5">
+        <h3 className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-surface-400 mb-1.5 flex items-center gap-1.5">
           <CreditCard className="w-3.5 h-3.5 text-primary-500" />
           Orientación
         </h3>
@@ -385,7 +385,7 @@ export function BulkPrintSettingsSidebar({
               className={`py-1.5 px-2 rounded-lg border text-center text-[11px] font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
                 options.orientation === item.value
                   ? "border-primary-500 bg-primary-50/50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-300 ring-1 ring-primary-500/30"
-                  : "border-surface-200 dark:border-white/10 text-surface-600 dark:text-slate-300 hover:bg-surface-50 dark:hover:bg-white/5"
+                  : "border-surface-200 dark:border-white/10 text-surface-600 dark:text-surface-300 hover:bg-surface-50 dark:hover:bg-white/5"
               }`}
             >
               {item.label}
@@ -397,7 +397,7 @@ export function BulkPrintSettingsSidebar({
       <div>
         <label
           htmlFor="credential-org-name"
-          className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-slate-400 mb-1.5 flex items-center gap-1.5"
+          className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-surface-400 mb-1.5 flex items-center gap-1.5"
         >
           <Building className="w-3.5 h-3.5 text-primary-500" />
           Cabecera / Empresa
@@ -414,11 +414,11 @@ export function BulkPrintSettingsSidebar({
 
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <h3 className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-slate-400 flex items-center gap-1.5">
+          <h3 className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-surface-400 flex items-center gap-1.5">
             <Palette className="w-3.5 h-3.5 text-primary-500" />
             Color de Marca
           </h3>
-          <span className="font-mono text-[11px] font-semibold text-surface-500 dark:text-slate-400">
+          <span className="font-mono text-[11px] font-semibold text-surface-500 dark:text-surface-400">
             {options.accentColor.toUpperCase()}
           </span>
         </div>
@@ -467,7 +467,7 @@ export function BulkPrintSettingsSidebar({
           </label>
         </div>
 
-        <div className="text-[11px] text-surface-500 dark:text-slate-400 font-medium truncate">
+        <div className="text-[11px] text-surface-500 dark:text-surface-400 font-medium truncate">
           {BRAND_COLOR_PRESETS.find((p) => p.hex.toLowerCase() === options.accentColor.toLowerCase())
             ?.label || "Color Personalizado"}
         </div>
@@ -475,7 +475,7 @@ export function BulkPrintSettingsSidebar({
 
       <div>
         <label className="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-surface-50 dark:bg-white/5 border border-surface-200 dark:border-white/5 hover:bg-surface-100 dark:hover:bg-white/10 transition cursor-pointer select-none mb-1.5">
-          <span className="text-[11px] font-semibold text-surface-700 dark:text-slate-300 flex items-center gap-1.5">
+          <span className="text-[11px] font-semibold text-surface-700 dark:text-surface-300 flex items-center gap-1.5">
             <Calendar className="w-3.5 h-3.5 text-primary-500" />
             Mostrar Vigencia / Fecha
           </span>
@@ -527,7 +527,7 @@ export function BulkPrintSettingsSidebar({
             <div>
               <label
                 htmlFor="credential-policy-text"
-                className="text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400 block mb-1"
+                className="text-[11px] font-bold uppercase text-surface-600 dark:text-surface-400 block mb-1"
               >
                 Texto de Políticas
               </label>
@@ -537,13 +537,13 @@ export function BulkPrintSettingsSidebar({
                 value={options.backsidePolicyText || ""}
                 onChange={(e) => updateOption("backsidePolicyText", e.target.value)}
                 placeholder="Políticas de uso..."
-                className="w-full px-2.5 py-1.5 text-[11px] rounded-md bg-white dark:bg-black/20 border border-surface-200 dark:border-white/10 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+                className="w-full px-2.5 py-1.5 text-[11px] rounded-md bg-white dark:bg-black/20 border border-surface-200 dark:border-white/10 text-surface-800 dark:text-surface-200 focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
               />
             </div>
             <div>
               <label
                 htmlFor="credential-contact-text"
-                className="text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400 block mb-1"
+                className="text-[11px] font-bold uppercase text-surface-600 dark:text-surface-400 block mb-1"
               >
                 En caso de extravío
               </label>
@@ -553,13 +553,13 @@ export function BulkPrintSettingsSidebar({
                 value={options.backsideContactText || ""}
                 onChange={(e) => updateOption("backsideContactText", e.target.value)}
                 placeholder="Devolver en recepción..."
-                className="w-full px-2.5 py-1.5 text-[11px] rounded-md bg-white dark:bg-black/20 border border-surface-200 dark:border-white/10 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full px-2.5 py-1.5 text-[11px] rounded-md bg-white dark:bg-black/20 border border-surface-200 dark:border-white/10 text-surface-800 dark:text-surface-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
             </div>
 
             {format === "a4" && (
               <div className="pt-2 border-t border-surface-200/60 dark:border-white/10">
-                <h4 className="text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400 block mb-1.5">
+                <h4 className="text-[11px] font-bold uppercase text-surface-600 dark:text-surface-400 block mb-1.5">
                   Disposición en hoja A4
                 </h4>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -570,7 +570,7 @@ export function BulkPrintSettingsSidebar({
                     className={`p-2 px-2.5 rounded-lg border text-left transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
                       backsideLayout === "same-sheet"
                         ? "border-primary-500 bg-primary-50/60 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 ring-1 ring-primary-500/30"
-                        : "border-surface-200 dark:border-white/10 hover:bg-surface-100 dark:hover:bg-white/5 text-surface-700 dark:text-slate-300"
+                        : "border-surface-200 dark:border-white/10 hover:bg-surface-100 dark:hover:bg-white/5 text-surface-700 dark:text-surface-300"
                     }`}
                   >
                     <div className="font-bold text-[11px] leading-tight">Misma Hoja A4</div>
@@ -585,7 +585,7 @@ export function BulkPrintSettingsSidebar({
                     className={`p-2 px-2.5 rounded-lg border text-left transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
                       backsideLayout === "separate-sheets"
                         ? "border-primary-500 bg-primary-50/60 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 ring-1 ring-primary-500/30"
-                        : "border-surface-200 dark:border-white/10 hover:bg-surface-100 dark:hover:bg-white/5 text-surface-700 dark:text-slate-300"
+                        : "border-surface-200 dark:border-white/10 hover:bg-surface-100 dark:hover:bg-white/5 text-surface-700 dark:text-surface-300"
                     }`}
                   >
                     <div className="font-bold text-[11px] leading-tight">Hojas Separadas</div>
@@ -601,7 +601,7 @@ export function BulkPrintSettingsSidebar({
       </div>
 
       <div>
-        <h3 className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-slate-400 mb-1.5 block">
+        <h3 className="text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-surface-400 mb-1.5 block">
           Datos Visibles
         </h3>
         <div className="grid grid-cols-2 gap-1.5 text-[11px]">
@@ -622,7 +622,7 @@ export function BulkPrintSettingsSidebar({
                     : "hover:bg-surface-100 dark:hover:bg-white/10 cursor-pointer"
                 }`}
               >
-                <span className="text-surface-700 dark:text-slate-300 font-medium truncate mr-1.5">
+                <span className="text-surface-700 dark:text-surface-300 font-medium truncate mr-1.5">
                   {label}
                 </span>
                 <input

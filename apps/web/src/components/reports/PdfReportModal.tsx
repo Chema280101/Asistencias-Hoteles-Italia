@@ -114,7 +114,7 @@ export function PdfReportModal({ isOpen, onClose, reportData }: PdfReportModalPr
       case "DIA_LIBRE":
       case "PENDIENTE":
       default:
-        return "bg-slate-100 text-slate-800 border-slate-300";
+        return "bg-surface-100 text-surface-800 border-surface-300";
     }
   };
 
@@ -141,7 +141,7 @@ export function PdfReportModal({ isOpen, onClose, reportData }: PdfReportModalPr
       <button
         type="button"
         onClick={onClose}
-        className="h-10 px-6 rounded-xl bg-surface-100 hover:bg-surface-200 text-surface-700 hover:text-surface-900 border border-surface-200/90 hover:border-surface-300 dark:bg-surface-850 dark:hover:bg-surface-800 dark:text-slate-300 dark:hover:text-white dark:border-surface-700/70 dark:hover:border-surface-600 text-xs font-semibold transition-colors cursor-pointer"
+        className="h-10 px-6 rounded-xl bg-surface-100 hover:bg-surface-200 text-surface-700 hover:text-surface-900 border border-surface-200/90 hover:border-surface-300 dark:bg-surface-850 dark:hover:bg-surface-800 dark:text-surface-300 dark:hover:text-white dark:border-surface-700/70 dark:hover:border-surface-600 text-xs font-semibold transition-colors cursor-pointer"
       >
         Cancelar
       </button>
@@ -174,8 +174,8 @@ export function PdfReportModal({ isOpen, onClose, reportData }: PdfReportModalPr
     <div
       className={
         isPrint
-          ? "w-full bg-white text-slate-900 p-0 space-y-4 font-sans text-xs"
-          : "w-full max-w-[1020px] mx-auto bg-white text-slate-900 rounded-2xl shadow-sm p-6 sm:p-8 space-y-5 font-sans text-xs border border-slate-200"
+          ? "w-full bg-white text-surface-900 p-0 space-y-4 font-sans text-xs"
+          : "w-full max-w-[1020px] mx-auto bg-white text-surface-900 rounded-2xl shadow-sm p-6 sm:p-8 space-y-5 font-sans text-xs border border-surface-200"
       }
     >
       {/* Top Corporate Accent Bar */}
@@ -186,44 +186,44 @@ export function PdfReportModal({ isOpen, onClose, reportData }: PdfReportModalPr
       />
 
       {/* Header: Company Info + Co-Branding Presenxa */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-surface-200 pb-4">
         {/* Left: Client Company Logo & Info */}
         <div className="flex items-center gap-3.5">
           {organization?.logoUrl ? (
             <img
               src={organization.logoUrl}
               alt={organization.name}
-              className="h-12 max-w-[140px] object-contain rounded-lg border border-slate-100 p-1 bg-white"
+              className="h-12 max-w-[140px] object-contain rounded-lg border border-surface-100 p-1 bg-white"
             />
           ) : (
-            <div className="w-12 h-12 rounded-xl bg-slate-900 text-lime-400 flex items-center justify-center font-black text-lg shadow-sm">
+            <div className="w-12 h-12 rounded-xl bg-surface-900 text-lime-400 flex items-center justify-center font-black text-lg shadow-sm">
               {organization?.name ? organization.name.charAt(0).toUpperCase() : "P"}
             </div>
           )}
           <div>
-            <h1 className="text-base font-black text-slate-900 leading-tight">
+            <h1 className="text-base font-black text-surface-900 leading-tight">
               {organization?.name || "Empresa"}
             </h1>
             {orgSettings.ruc && (
-              <p className="text-[11px] font-bold text-slate-700">RUC / NIF: {orgSettings.ruc}</p>
+              <p className="text-[11px] font-bold text-surface-700">RUC / NIF: {orgSettings.ruc}</p>
             )}
             {orgSettings.address && (
-              <p className="text-[10px] text-slate-500">{orgSettings.address}</p>
+              <p className="text-[11px] text-surface-500">{orgSettings.address}</p>
             )}
             {orgSettings.phone && (
-              <p className="text-[10px] text-slate-500">Tel: {orgSettings.phone}</p>
+              <p className="text-[11px] text-surface-500">Tel: {orgSettings.phone}</p>
             )}
           </div>
         </div>
 
         {/* Right: Report Title & Security Co-Branding */}
         <div className="text-left sm:text-right space-y-1">
-          <span className="inline-block px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 font-extrabold text-[10px] tracking-wider uppercase border border-emerald-200">
+          <span className="inline-block px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 font-extrabold text-[11px] tracking-wider uppercase border border-emerald-200">
             {isSingleWorker ? "Kardex Oficial de Asistencia Individual" : "Reporte Oficial de Asistencia"}
           </span>
-          <p className="text-xs font-bold text-slate-800">{periodLabel}</p>
-          <p className="text-[10px] text-slate-500">Emisión: {generatedAt}</p>
-          <p className="text-[9px] text-slate-400 font-medium">
+          <p className="text-xs font-bold text-surface-800">{periodLabel}</p>
+          <p className="text-[11px] text-surface-500">Emisión: {generatedAt}</p>
+          <p className="text-[9px] text-surface-400 font-medium">
             Validado por <strong className="text-emerald-700 font-bold">Presenxa Intelligent Control</strong>
           </p>
         </div>
@@ -231,34 +231,34 @@ export function PdfReportModal({ isOpen, onClose, reportData }: PdfReportModalPr
 
       {/* Individual Worker Profile Card (if applicable) */}
       {workerInfo && (
-        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs print-avoid-break">
+        <div className="p-3 rounded-xl bg-surface-50 border border-surface-200/90 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs print-avoid-break">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-700 to-teal-500 text-white font-bold flex items-center justify-center text-sm shadow-xs shrink-0">
               {workerInfo.firstName?.charAt(0)}{workerInfo.lastName?.charAt(0)}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-extrabold text-slate-900 text-sm">
+                <span className="font-extrabold text-surface-900 text-sm">
                   {workerInfo.lastName}, {workerInfo.firstName}
                 </span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-200">
+                <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-200">
                   {workerInfo.role || "EMPLEADO"}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-600 font-sans mt-0.5">
-                DNI / Doc: <strong className="font-mono text-slate-800">{workerInfo.documentId || "No registrado"}</strong>
-                {workerInfo.email && <span className="ml-2 text-slate-400">· {workerInfo.email}</span>}
+              <p className="text-[11px] text-surface-600 font-sans mt-0.5">
+                DNI / Doc: <strong className="font-mono text-surface-800">{workerInfo.documentId || "No registrado"}</strong>
+                {workerInfo.email && <span className="ml-2 text-surface-400">· {workerInfo.email}</span>}
               </p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
             {workerInfo.department?.name && (
-              <span className="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700 font-medium">
+              <span className="px-2.5 py-1 rounded-md bg-white border border-surface-200 text-surface-700 font-medium">
                 Área: <strong>{workerInfo.department.name}</strong>
               </span>
             )}
             {workerInfo.location?.name && (
-              <span className="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700 font-medium">
+              <span className="px-2.5 py-1 rounded-md bg-white border border-surface-200 text-surface-700 font-medium">
                 Sede: <strong>{workerInfo.location.name}</strong>
               </span>
             )}
@@ -268,39 +268,39 @@ export function PdfReportModal({ isOpen, onClose, reportData }: PdfReportModalPr
 
       {/* KPI Summary Grid (Executive Metrics) */}
       <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 py-1 print-avoid-break">
-        <div className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-center">
-          <p className="text-[10px] text-slate-500 font-medium">Registros</p>
-          <p className="text-base font-black text-slate-900">{metrics.totalRecords}</p>
+        <div className="p-2 rounded-xl bg-surface-50 border border-surface-200 text-center">
+          <p className="text-[11px] text-surface-500 font-medium">Registros</p>
+          <p className="text-base font-black text-surface-900">{metrics.totalRecords}</p>
         </div>
         <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-          <p className="text-[10px] text-emerald-700 font-medium">Puntuales</p>
+          <p className="text-[11px] text-emerald-700 font-medium">Puntuales</p>
           <p className="text-base font-black text-emerald-800">{metrics.presentCount}</p>
         </div>
         <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-center">
-          <p className="text-[10px] text-amber-700 font-medium">Tardanzas</p>
+          <p className="text-[11px] text-amber-700 font-medium">Tardanzas</p>
           <p className="text-base font-black text-amber-800">{metrics.lateCount}</p>
         </div>
         <div className="p-2 rounded-xl bg-rose-50 border border-rose-200 text-center">
-          <p className="text-[10px] text-rose-700 font-medium">Faltas / Aband.</p>
+          <p className="text-[11px] text-rose-700 font-medium">Faltas / Aband.</p>
           <p className="text-base font-black text-rose-800">
             {metrics.absentCount + metrics.abandonedCount}
           </p>
         </div>
         <div className="p-2 rounded-xl bg-sky-50 border border-sky-200 text-center">
-          <p className="text-[10px] text-sky-700 font-medium">Horas Trab.</p>
+          <p className="text-[11px] text-sky-700 font-medium">Horas Trab.</p>
           <p className="text-base font-black text-sky-800">{metrics.totalWorkedHours}h</p>
         </div>
         <div className="p-2 rounded-xl bg-teal-50 border border-teal-200 text-center">
-          <p className="text-[10px] text-teal-700 font-medium">Puntualidad</p>
+          <p className="text-[11px] text-teal-700 font-medium">Puntualidad</p>
           <p className="text-base font-black text-teal-800">{metrics.punctualPercentage}%</p>
         </div>
       </div>
 
       {/* Attendance Detail Table */}
-      <div className="border border-slate-200 rounded-xl overflow-hidden print:overflow-visible print:border-slate-300">
+      <div className="border border-surface-200 rounded-xl overflow-hidden print:overflow-visible print:border-surface-300">
         <table className="w-full text-left border-collapse text-[10.5px]">
           <thead>
-            <tr className="bg-slate-100 text-slate-700 border-b border-slate-200 font-bold">
+            <tr className="bg-surface-100 text-surface-700 border-b border-surface-200 font-bold">
               <th className="py-2 px-2 w-8 text-center">#</th>
               <th className="py-2 px-2.5 whitespace-nowrap">Fecha</th>
               <th className="py-2 px-2.5">Empleado</th>
@@ -313,10 +313,10 @@ export function PdfReportModal({ isOpen, onClose, reportData }: PdfReportModalPr
               <th className="py-2 px-2.5">Observación</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200">
+          <tbody className="divide-y divide-surface-200">
             {attendances.length === 0 ? (
               <tr>
-                <td colSpan={10} className="py-8 text-center text-slate-400">
+                <td colSpan={10} className="py-8 text-center text-surface-400">
                   No se encontraron registros de asistencia para el período seleccionado.
                 </td>
               </tr>
@@ -343,36 +343,36 @@ export function PdfReportModal({ isOpen, onClose, reportData }: PdfReportModalPr
                 return (
                   <tr
                     key={a.id}
-                    className={`print-avoid-break ${idx % 2 === 0 ? "bg-white" : "bg-slate-50/70"}`}
+                    className={`print-avoid-break ${idx % 2 === 0 ? "bg-white" : "bg-surface-50/70"}`}
                   >
-                    <td className="py-1.5 px-2 text-center text-slate-400 font-mono text-[10px]">
+                    <td className="py-1.5 px-2 text-center text-surface-400 font-mono text-[11px]">
                       {idx + 1}
                     </td>
-                    <td className="py-1.5 px-2.5 font-mono text-slate-700 whitespace-nowrap">
+                    <td className="py-1.5 px-2.5 font-mono text-surface-700 whitespace-nowrap">
                       {dateFormatted}
                     </td>
-                    <td className="py-1.5 px-2.5 font-semibold text-slate-900 min-w-[140px]">
+                    <td className="py-1.5 px-2.5 font-semibold text-surface-900 min-w-[140px]">
                       {a.user.lastName}, {a.user.firstName}
                     </td>
-                    <td className="py-1.5 px-2 font-mono text-slate-600 whitespace-nowrap">
+                    <td className="py-1.5 px-2 font-mono text-surface-600 whitespace-nowrap">
                       {a.user.documentId || "—"}
                     </td>
-                    <td className="py-1.5 px-2 text-slate-600 truncate max-w-[110px]">
+                    <td className="py-1.5 px-2 text-surface-600 truncate max-w-[110px]">
                       {a.location?.name || "—"}
                     </td>
-                    <td className="py-1.5 px-2 text-center font-mono font-medium text-slate-900 whitespace-nowrap">
+                    <td className="py-1.5 px-2 text-center font-mono font-medium text-surface-900 whitespace-nowrap">
                       <div>{entryFormatted}</div>
                       {entry2Formatted && (
-                        <div className="text-[9px] text-slate-500">T2: {entry2Formatted}</div>
+                        <div className="text-[9px] text-surface-500">T2: {entry2Formatted}</div>
                       )}
                     </td>
-                    <td className="py-1.5 px-2 text-center font-mono font-medium text-slate-900 whitespace-nowrap">
+                    <td className="py-1.5 px-2 text-center font-mono font-medium text-surface-900 whitespace-nowrap">
                       <div>{exitFormatted}</div>
                       {exit2Formatted && (
-                        <div className="text-[9px] text-slate-500">T2: {exit2Formatted}</div>
+                        <div className="text-[9px] text-surface-500">T2: {exit2Formatted}</div>
                       )}
                     </td>
-                    <td className="py-1.5 px-2 text-center font-mono text-slate-600 whitespace-nowrap">
+                    <td className="py-1.5 px-2 text-center font-mono text-surface-600 whitespace-nowrap">
                       {workedHoursStr}
                     </td>
                     <td className="py-1.5 px-2 text-center whitespace-nowrap">
@@ -384,7 +384,7 @@ export function PdfReportModal({ isOpen, onClose, reportData }: PdfReportModalPr
                         {getStatusLabel(a.status, a.exitTime, a.exitTime2, totalLate)}
                       </span>
                     </td>
-                    <td className="py-1.5 px-2.5 text-[10px] text-slate-500 max-w-[140px] truncate">
+                    <td className="py-1.5 px-2.5 text-[11px] text-surface-500 max-w-[140px] truncate">
                       {a.notes || a.statusChangedBy
                         ? `${a.notes || ""} ${a.statusChangedBy ? `(${a.statusChangedBy})` : ""}`
                         : "—"}
@@ -398,29 +398,29 @@ export function PdfReportModal({ isOpen, onClose, reportData }: PdfReportModalPr
       </div>
 
       {/* Official Signature Boxes */}
-      <div className="pt-6 grid grid-cols-2 gap-12 text-center text-slate-600 print-avoid-break">
+      <div className="pt-6 grid grid-cols-2 gap-12 text-center text-surface-600 print-avoid-break">
         <div className="space-y-1">
-          <div className="border-t border-slate-300 w-4/5 mx-auto pt-2" />
-          <p className="font-bold text-[11px] text-slate-800">
+          <div className="border-t border-surface-300 w-4/5 mx-auto pt-2" />
+          <p className="font-bold text-[11px] text-surface-800">
             Responsable de RRHH / Gerencia
           </p>
-          <p className="text-[10px] text-slate-400">Firma y Sello de la Empresa</p>
+          <p className="text-[11px] text-surface-400">Firma y Sello de la Empresa</p>
         </div>
         <div className="space-y-1">
-          <div className="border-t border-slate-300 w-4/5 mx-auto pt-2" />
-          <p className="font-bold text-[11px] text-slate-800">
+          <div className="border-t border-surface-300 w-4/5 mx-auto pt-2" />
+          <p className="font-bold text-[11px] text-surface-800">
             {workerInfo ? `Firma del Colaborador: ${workerInfo.lastName}, ${workerInfo.firstName}` : "Revisión y Conformidad"}
           </p>
-          <p className="text-[10px] text-slate-400">
+          <p className="text-[11px] text-surface-400">
             {workerInfo ? `DNI / Doc: ${workerInfo.documentId || "____________________"}` : "Firma de Auditoría / Control"}
           </p>
         </div>
       </div>
 
       {/* Document Footer */}
-      <div className="border-t border-slate-200 pt-3 text-center space-y-1 text-[10px] text-slate-400 print-avoid-break">
+      <div className="border-t border-surface-200 pt-3 text-center space-y-1 text-[11px] text-surface-400 print-avoid-break">
         {orgSettings.footerText && (
-          <p className="italic text-slate-600 font-medium">{orgSettings.footerText}</p>
+          <p className="italic text-surface-600 font-medium">{orgSettings.footerText}</p>
         )}
         <p>
           Documento oficial generado a través de la plataforma <strong>Presenxa</strong> · Sistema Digital de Control de Asistencia

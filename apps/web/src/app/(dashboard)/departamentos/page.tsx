@@ -145,7 +145,7 @@ export default function DepartmentsPage() {
       <PageHeader 
         title="Departamentos"
         titleBadge={
-          <span className="text-[10px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-400 border border-primary-200 dark:border-primary-500/20 whitespace-nowrap">
+          <span className="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-400 border border-primary-200 dark:border-primary-500/20 whitespace-nowrap">
             {stats.total} Áreas Registradas
           </span>
         }
@@ -277,7 +277,7 @@ export default function DepartmentsPage() {
                             <span className="font-bold text-sm text-surface-900 dark:text-white">
                               {dept.name}
                             </span>
-                            <p className="text-[11px] text-surface-500 dark:text-slate-400 font-mono">
+                            <p className="text-[11px] text-surface-500 dark:text-surface-400 font-mono">
                               Unidad operativa
                             </p>
                           </div>
@@ -294,7 +294,7 @@ export default function DepartmentsPage() {
                         </span>
                       </DataTableCell>
                       <DataTableCell>
-                        <span className="font-mono text-xs text-surface-500 dark:text-slate-400 bg-surface-100 dark:bg-surface-800/80 px-2 py-0.5 rounded border border-surface-200 dark:border-surface-700">
+                        <span className="font-mono text-xs text-surface-500 dark:text-surface-400 bg-surface-100 dark:bg-surface-800/80 px-2 py-0.5 rounded border border-surface-200 dark:border-surface-700">
                           {dept.id.slice(0, 8)}
                         </span>
                       </DataTableCell>

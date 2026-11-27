@@ -127,7 +127,7 @@ export function ScanCelebrationCard({
 
       {/* Greeting Header Badge */}
       <div className="flex items-center gap-2 mb-4 mt-1">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-white/5 border border-black/5 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-100 dark:bg-white/5 border border-black/5 dark:border-white/10 text-xs font-semibold text-surface-700 dark:text-surface-200">
           {renderTimeIcon()}
           <span>{microInteraction?.timeBadge || "Terminal de Asistencia"}</span>
         </div>
@@ -158,7 +158,7 @@ export function ScanCelebrationCard({
             )}&backgroundColor=a3e635&textColor=060e17`
           }
           alt="Avatar"
-          className="relative w-20 h-20 sm:w-22 sm:h-22 rounded-3xl ring-4 ring-white dark:ring-white/10 shadow-2xl bg-slate-100 dark:bg-surface-950 object-cover"
+          className="relative w-20 h-20 sm:w-22 sm:h-22 rounded-3xl ring-4 ring-white dark:ring-white/10 shadow-2xl bg-surface-100 dark:bg-surface-950 object-cover"
         />
 
         {/* Floating status icon */}
@@ -183,14 +183,14 @@ export function ScanCelebrationCard({
       </div>
 
       {/* Greeting Title & User Name */}
-      <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-0.5">
+      <h2 className="text-2xl sm:text-3xl font-extrabold text-surface-900 dark:text-white tracking-tight mb-0.5">
         {microInteraction?.greeting || `¡Hola, ${user.firstName}!`}
       </h2>
-      <p className="text-xs text-slate-600 dark:text-slate-300 font-medium mb-3">
+      <p className="text-xs text-surface-600 dark:text-surface-300 font-medium mb-3">
         <span>{user.firstName} {user.lastName}</span>
-        <span className="mx-1.5 text-slate-400 dark:text-slate-500">•</span>
+        <span className="mx-1.5 text-surface-400 dark:text-surface-500">•</span>
         <span className="text-primary-700 dark:text-primary-300 font-semibold uppercase">{user.role}</span>
-        {user.documentId ? <span className="text-slate-500 dark:text-slate-400"> (DNI: {user.documentId})</span> : null}
+        {user.documentId ? <span className="text-surface-500 dark:text-surface-400"> (DNI: {user.documentId})</span> : null}
       </p>
 
       {/* Method & Scan Action Badges */}
@@ -219,7 +219,7 @@ export function ScanCelebrationCard({
               ? "bg-primary-100 dark:bg-primary-400/20 text-primary-800 dark:text-primary-200 border-primary-300 dark:border-primary-400/40"
               : data.scanType === "EXIT"
                 ? "bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-200 border-sky-300 dark:border-sky-500/40"
-                : "bg-slate-100 dark:bg-white/10 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-white/15"
+                : "bg-surface-100 dark:bg-white/10 text-surface-800 dark:text-surface-200 border-surface-300 dark:border-white/15"
             }`}
         >
           {isVerification ? (
@@ -252,7 +252,7 @@ export function ScanCelebrationCard({
       </div>
 
       {/* Motivational / Contextual Phrase */}
-      <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed mb-4 max-w-md">
+      <p className="text-xs sm:text-sm text-surface-700 dark:text-surface-200 leading-relaxed mb-4 max-w-md">
         {microInteraction?.motivationalPhrase || data.message}
       </p>
 
@@ -268,7 +268,7 @@ export function ScanCelebrationCard({
                 <span>¡Feliz Cumpleaños!</span>
                 <PartyPopper className="w-4 h-4" aria-hidden="true" />
               </h4>
-              <p className="text-xs text-slate-700 dark:text-slate-200 leading-snug mt-0.5">
+              <p className="text-xs text-surface-700 dark:text-surface-200 leading-snug mt-0.5">
                 {microInteraction?.birthdayMessage ||
                   "¡De parte de todo el equipo, te deseamos un día extraordinario lleno de éxitos y alegrías!"}
               </p>
@@ -284,7 +284,7 @@ export function ScanCelebrationCard({
             <PartyPopper className="w-4 h-4 shrink-0 text-pink-600 dark:text-pink-300" aria-hidden="true" />
             <span>
               Hoy cumple años{" "}
-              <strong className="text-slate-900 dark:text-white font-bold">
+              <strong className="text-surface-900 dark:text-white font-bold">
                 {microInteraction.colleagueBirthdays.map((c) => c.name).join(", ")}
               </strong>
               . ¡Pásate a felicitarlo/a en su día!
@@ -325,20 +325,20 @@ export function ScanCelebrationCard({
                   )}
                 </span>
                 {microInteraction.notice.time && (
-                  <span className="text-xs font-mono font-bold text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 border border-black/5 dark:border-white/10">
+                  <span className="text-xs font-mono font-bold text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-md bg-surface-100 dark:bg-white/5 border border-black/5 dark:border-white/10">
                     {microInteraction.notice.time}
                   </span>
                 )}
               </div>
-              <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate mt-0.5">
+              <h4 className="text-xs sm:text-sm font-bold text-surface-900 dark:text-white truncate mt-0.5">
                 {microInteraction.notice.title}
               </h4>
-              <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 mt-0.5">
+              <p className="text-xs text-surface-600 dark:text-surface-300 line-clamp-2 mt-0.5">
                 {microInteraction.notice.description}
               </p>
               {microInteraction.notice.location && (
-                <div className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400 mt-1">
-                  <MapPin className="w-3 h-3 text-slate-500" aria-hidden="true" />
+                <div className="flex items-center gap-1 text-xs text-surface-600 dark:text-surface-400 mt-1">
+                  <MapPin className="w-3 h-3 text-surface-500" aria-hidden="true" />
                   <span>{microInteraction.notice.location}</span>
                 </div>
               )}
@@ -348,13 +348,13 @@ export function ScanCelebrationCard({
       )}
 
       {/* Time & Metrics Strip */}
-      <div className="w-full grid grid-cols-2 gap-2 text-xs font-mono p-3 rounded-2xl bg-slate-100 dark:bg-surface-950/70 border border-black/5 dark:border-white/10 mb-4">
+      <div className="w-full grid grid-cols-2 gap-2 text-xs font-mono p-3 rounded-2xl bg-surface-100 dark:bg-surface-950/70 border border-black/5 dark:border-white/10 mb-4">
         <div>
-          <span className="text-slate-600 dark:text-slate-400 block text-xs font-sans font-semibold">HORA CAPTURADA</span>
-          <span className="text-slate-900 dark:text-white font-bold text-sm tracking-wide">{data.time}</span>
+          <span className="text-surface-600 dark:text-surface-400 block text-xs font-sans font-semibold">HORA CAPTURADA</span>
+          <span className="text-surface-900 dark:text-white font-bold text-sm tracking-wide">{data.time}</span>
         </div>
         <div>
-          <span className="text-slate-600 dark:text-slate-400 block text-xs font-sans font-semibold">ESTADO</span>
+          <span className="text-surface-600 dark:text-surface-400 block text-xs font-sans font-semibold">ESTADO</span>
           <span
             className={`font-bold text-sm ${isVerification || isLate
               ? "text-amber-700 dark:text-amber-400"
@@ -368,7 +368,7 @@ export function ScanCelebrationCard({
 
       {/* Footer Countdown & Fast Advance Button */}
       <div className="flex items-center justify-between w-full pt-2 border-t border-black/5 dark:border-white/10 text-xs">
-        <div className="text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+        <div className="text-surface-600 dark:text-surface-400 flex items-center gap-1.5">
           <span>Siguiente escaneo en</span>
           <strong className="text-primary-700 dark:text-primary-400 font-mono text-sm font-bold">{countdown}s</strong>
         </div>

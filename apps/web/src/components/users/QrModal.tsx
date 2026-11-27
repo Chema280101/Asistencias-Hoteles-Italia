@@ -286,7 +286,7 @@ export function QrModal({ isOpen, onClose, user, onRegenerateQr, onPrint }: QrMo
       <button
         onClick={handlePrint}
         disabled={!dataUrl}
-        className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-surface-100 dark:bg-white/5 border border-surface-200 dark:border-white/10 hover:bg-surface-200 dark:hover:bg-white/10 text-surface-700 dark:text-slate-200 text-xs font-semibold transition-all cursor-pointer"
+        className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-surface-100 dark:bg-white/5 border border-surface-200 dark:border-white/10 hover:bg-surface-200 dark:hover:bg-white/10 text-surface-700 dark:text-surface-200 text-xs font-semibold transition-all cursor-pointer"
       >
         <Printer className="w-3.5 h-3.5" />
         Imprimir
@@ -322,7 +322,7 @@ export function QrModal({ isOpen, onClose, user, onRegenerateQr, onPrint }: QrMo
           <h4 className="text-xl font-black text-surface-900 dark:text-white text-center leading-tight">
             {user.firstName} {user.lastName}
           </h4>
-          <p className="text-xs text-surface-500 dark:text-slate-400 font-medium capitalize mb-3">
+          <p className="text-xs text-surface-500 dark:text-surface-400 font-medium capitalize mb-3">
             {user.role.toLowerCase()} {user.locationName ? `• ${user.locationName}` : ""}
           </p>
 
@@ -336,18 +336,18 @@ export function QrModal({ isOpen, onClose, user, onRegenerateQr, onPrint }: QrMo
             )}
           </div>
 
-          <p className="text-[11px] font-mono text-surface-400 dark:text-slate-500 mt-2 truncate max-w-[240px]">
+          <p className="text-[11px] font-mono text-surface-400 dark:text-surface-500 mt-2 truncate max-w-[240px]">
             ID: {user.qrToken}
           </p>
         </div>
 
         <div className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-surface-50 dark:bg-[#1A2333] border border-surface-200 dark:border-white/10">
-          <span className="text-xs font-mono text-surface-600 dark:text-slate-300 truncate mr-2">
+          <span className="text-xs font-mono text-surface-600 dark:text-surface-300 truncate mr-2">
             {user.qrToken}
           </span>
           <button
             onClick={handleCopyToken}
-            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-surface-200 dark:border-transparent hover:bg-surface-100 dark:hover:bg-white/10 text-surface-700 dark:text-slate-200 transition-colors flex-shrink-0 cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-surface-200 dark:border-transparent hover:bg-surface-100 dark:hover:bg-white/10 text-surface-700 dark:text-surface-200 transition-colors flex-shrink-0 cursor-pointer shadow-sm"
           >
             {isCopied ? <Check className="w-3.5 h-3.5 text-primary-500" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{isCopied ? "Copiado" : "Copiar Token"}</span>

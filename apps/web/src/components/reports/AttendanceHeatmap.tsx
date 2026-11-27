@@ -287,7 +287,7 @@ export function AttendanceHeatmap({
             <Clock className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <span className="text-[10px] text-surface-500 dark:text-surface-400 block font-semibold uppercase tracking-wider">HORA PICO DE INGRESO</span>
+            <span className="text-[11px] text-surface-500 dark:text-surface-400 block font-semibold uppercase tracking-wider">HORA PICO DE INGRESO</span>
             <strong className="text-surface-900 dark:text-white text-sm font-extrabold truncate block">
               {insights.peakEntryCount > 0 && insights.peakEntryWindow ? insights.peakEntryWindow : "--:--"}
             </strong>
@@ -304,7 +304,7 @@ export function AttendanceHeatmap({
             <LogOut className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <span className="text-[10px] text-surface-500 dark:text-surface-400 block font-semibold uppercase tracking-wider">HORA PICO DE SALIDA</span>
+            <span className="text-[11px] text-surface-500 dark:text-surface-400 block font-semibold uppercase tracking-wider">HORA PICO DE SALIDA</span>
             <strong className="text-surface-900 dark:text-white text-sm font-extrabold truncate block">
               {insights.peakExitCount > 0 && insights.peakExitWindow ? insights.peakExitWindow : "--:--"}
             </strong>
@@ -321,7 +321,7 @@ export function AttendanceHeatmap({
             <AlertTriangle className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <span className="text-[10px] text-surface-500 dark:text-surface-400 block font-semibold uppercase tracking-wider">FRANJA CRÍTICA TARDANZAS</span>
+            <span className="text-[11px] text-surface-500 dark:text-surface-400 block font-semibold uppercase tracking-wider">FRANJA CRÍTICA TARDANZAS</span>
             <strong className="text-surface-900 dark:text-white text-sm font-extrabold truncate block">
               {insights.criticalLateCount > 0 && insights.criticalLateWindow ? insights.criticalLateWindow : "--:--"}
             </strong>
@@ -338,7 +338,7 @@ export function AttendanceHeatmap({
             <TrendingUp className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <span className="text-[10px] text-surface-500 dark:text-surface-400 block font-semibold uppercase tracking-wider">DÍA DE MAYOR AFLUENCIA</span>
+            <span className="text-[11px] text-surface-500 dark:text-surface-400 block font-semibold uppercase tracking-wider">DÍA DE MAYOR AFLUENCIA</span>
             <strong className="text-surface-900 dark:text-white text-sm font-extrabold truncate block">
               {insights.totalEntries > 0 ? insights.busiestDay : "--"}
             </strong>
@@ -406,7 +406,7 @@ export function AttendanceHeatmap({
                 {displayedHours.map((h) => (
                   <div
                     key={h}
-                    className="py-1 px-0.5 rounded-lg bg-surface-100 dark:bg-surface-800/60 text-surface-600 dark:text-surface-300 text-[10px] sm:text-[11px] font-semibold border border-surface-200 dark:border-surface-700/60"
+                    className="py-1 px-0.5 rounded-lg bg-surface-100 dark:bg-surface-800/60 text-surface-600 dark:text-surface-300 text-[11px] sm:text-[11px] font-semibold border border-surface-200 dark:border-surface-700/60"
                   >
                     {String(h).padStart(2, "0")}h
                   </div>
@@ -468,7 +468,7 @@ export function AttendanceHeatmap({
                         {val > 0 ? (
                           <span className="font-extrabold">{val}</span>
                         ) : (
-                          <span className="opacity-25 text-[10px]">•</span>
+                          <span className="opacity-25 text-[11px]">•</span>
                         )}
                       </div>
                     );
@@ -486,7 +486,7 @@ export function AttendanceHeatmap({
                 className="grid gap-1 items-end pt-3 mt-2 border-t border-surface-200 dark:border-surface-800"
                 style={gridTemplateStyle}
               >
-                <div className="text-[10px] font-sans font-semibold text-surface-500 dark:text-surface-400 pl-1">
+                <div className="text-[11px] font-sans font-semibold text-surface-500 dark:text-surface-400 pl-1">
                   VOLUMEN
                 </div>
                 {displayedHours.map((h) => {
@@ -541,7 +541,7 @@ export function AttendanceHeatmap({
                   <span className="text-xl font-mono font-black text-primary-600 dark:text-primary-400">
                     {hoveredCell.value}
                   </span>
-                  <span className="text-surface-500 dark:text-surface-400 block text-[10px] uppercase font-bold">
+                  <span className="text-surface-500 dark:text-surface-400 block text-[11px] uppercase font-bold">
                     {activeMode === "ENTRIES" ? "Ingresos" : activeMode === "EXITS" ? "Salidas" : "Tardanzas"}
                   </span>
                 </div>
@@ -628,7 +628,7 @@ export function AttendanceHeatmap({
 
                     return (
                       <div key={d.id} className="space-y-1.5">
-                        <span className="text-[10px] text-surface-500 dark:text-surface-400 font-sans font-bold block">{d.short}</span>
+                        <span className="text-[11px] text-surface-500 dark:text-surface-400 font-sans font-bold block">{d.short}</span>
                         <div
                           className={`h-9 rounded-xl flex items-center justify-center text-xs font-bold border transition-all ${
                             rate === 0

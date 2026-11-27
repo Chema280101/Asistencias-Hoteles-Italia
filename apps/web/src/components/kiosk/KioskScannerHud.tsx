@@ -68,7 +68,7 @@ export function KioskTopbar({
   onOpenConfig,
 }: KioskTopbarProps) {
   return (
-    <header className="w-full px-6 py-4 flex items-center justify-between border-b border-slate-200/80 dark:border-white/[0.06] bg-white/90 dark:bg-command-bg/70 backdrop-blur-xl z-30 transition-colors duration-500">
+    <header className="w-full px-6 py-4 flex items-center justify-between border-b border-surface-200/80 dark:border-white/[0.06] bg-white/90 dark:bg-command-bg/70 backdrop-blur-xl z-30 transition-colors duration-500">
       <div className="flex items-center gap-5">
         <div className="flex items-center gap-3">
           <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-tr from-primary-600/20 to-primary-400/10 dark:from-primary-600/30 dark:to-primary-400/20 border border-primary-500/30 dark:border-primary-400/40 shadow-sm dark:shadow-[0_0_25px_-4px_rgba(0,166,80,0.35)]">
@@ -77,18 +77,18 @@ export function KioskTopbar({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5">
+              <span className="text-lg font-extrabold tracking-tight text-surface-900 dark:text-white flex items-center gap-1.5">
                 PRESEN<span className="text-primary-600 dark:text-primary-400">X</span>A
               </span>
-              <span className="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full bg-primary-500/10 dark:bg-primary-500/15 text-primary-700 dark:text-primary-400 border border-primary-500/20 dark:border-primary-500/30 shadow-sm">
+              <span className="text-[11px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full bg-primary-500/10 dark:bg-primary-500/15 text-primary-700 dark:text-primary-400 border border-primary-500/20 dark:border-primary-500/30 shadow-sm">
                 Tablet Kiosk
               </span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+            <div className="flex items-center gap-2 text-xs text-surface-500 dark:text-surface-400 font-medium mt-0.5">
               <Building className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400" />
               <span>{locationName || "Sede Principal"}</span>
-              <span className="text-slate-300 dark:text-slate-600">•</span>
-              <span className="text-slate-600 dark:text-slate-300">{kioskName || "Terminal 01"}</span>
+              <span className="text-surface-300 dark:text-surface-600">•</span>
+              <span className="text-surface-600 dark:text-surface-300">{kioskName || "Terminal 01"}</span>
             </div>
           </div>
         </div>
@@ -102,21 +102,21 @@ export function KioskTopbar({
           />
         </div>
 
-        <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/40 border border-slate-200/80 dark:border-white/5 text-xs text-slate-600 dark:text-slate-400 font-mono transition-colors">
+        <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-100 dark:bg-surface-800/40 border border-surface-200/80 dark:border-white/5 text-xs text-surface-600 dark:text-surface-400 font-mono transition-colors">
           <RefreshCw
-            className={`w-3.5 h-3.5 ${offlineQueueLength > 0 && isOnline ? "animate-spin text-primary-600 dark:text-primary-400" : "text-slate-400"
+            className={`w-3.5 h-3.5 ${offlineQueueLength > 0 && isOnline ? "animate-spin text-primary-600 dark:text-primary-400" : "text-surface-400"
               }`}
           />
           <span>
             Cola:{" "}
-            <strong className={offlineQueueLength > 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-700 dark:text-slate-200"}>
+            <strong className={offlineQueueLength > 0 ? "text-amber-600 dark:text-amber-400" : "text-surface-700 dark:text-surface-200"}>
               {offlineQueueLength} pt.
             </strong>
           </span>
         </div>
-        <div className="h-5 w-px bg-slate-200 dark:bg-white/10 mx-1"></div>
+        <div className="h-5 w-px bg-surface-200 dark:bg-white/10 mx-1"></div>
 
-        <div className="flex items-center gap-1.5 bg-white/90 dark:bg-slate-900/60 p-1 rounded-xl border border-slate-200/90 dark:border-white/10 shadow-sm dark:shadow-none transition-colors">
+        <div className="flex items-center gap-1.5 bg-white/90 dark:bg-surface-900/60 p-1 rounded-xl border border-surface-200/90 dark:border-white/10 shadow-sm dark:shadow-none transition-colors">
           <button
             type="button"
             onClick={onToggleCameraFacing}
@@ -133,7 +133,7 @@ export function KioskTopbar({
             type="button"
             onClick={onToggleSound}
             aria-label={soundEnabled ? "Silenciar sonido del kiosk" : "Activar sonido del kiosk"}
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-700 text-surface-600 dark:text-surface-300 hover:text-surface-900 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
             title={soundEnabled ? "Silenciar" : "Activar sonido"}
           >
             {soundEnabled ? (
@@ -146,7 +146,7 @@ export function KioskTopbar({
             type="button"
             onClick={onToggleFullscreen}
             aria-label={isFullscreen ? "Salir de pantalla completa" : "Activar pantalla completa"}
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-700 text-surface-600 dark:text-surface-300 hover:text-surface-900 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
             title="Modo Pantalla Completa"
           >
             {isFullscreen ? <Minimize className="w-4 h-4" aria-hidden="true" /> : <Maximize className="w-4 h-4" aria-hidden="true" />}
@@ -156,7 +156,7 @@ export function KioskTopbar({
             onClick={onToggleTheme}
             aria-label={getThemeToggleTitle(mounted, isAuto, theme)}
             suppressHydrationWarning
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-700 text-surface-600 dark:text-surface-300 hover:text-surface-900 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
             title={getThemeToggleTitle(mounted, isAuto, theme)}
           >
             {mounted && theme === "dark" ? (
@@ -169,7 +169,7 @@ export function KioskTopbar({
             type="button"
             onClick={onOpenConfig}
             aria-label="Ajustes de terminal y calibración"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-surface-100 dark:hover:bg-surface-700 text-surface-600 dark:text-surface-300 hover:text-surface-900 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
             title="Ajustes de Terminal y Calibración"
           >
             <Settings className="w-4 h-4" aria-hidden="true" />
@@ -238,7 +238,7 @@ export function KioskScannerHud({
           <div className="p-4 rounded-3xl bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 mb-4 shadow-sm dark:shadow-[0_0_20px_rgba(244,63,94,0.4)]">
             <ShieldAlert className="w-12 h-12" />
           </div>
-          <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
+          <h3 className="text-xl font-bold text-surface-900 dark:text-white mb-2">
             Código Inválido o No Reconocido
           </h3>
           <p className="text-sm text-rose-700 dark:text-rose-300 leading-relaxed mb-6 font-medium">
@@ -246,7 +246,7 @@ export function KioskScannerHud({
           </p>
           <button
             onClick={onClearError}
-            className="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white/10 dark:hover:bg-white/20 border border-transparent dark:border-white/20 text-white text-sm font-semibold transition-colors cursor-pointer"
+            className="px-6 py-3 rounded-xl bg-surface-900 hover:bg-surface-800 dark:bg-white/10 dark:hover:bg-white/20 border border-transparent dark:border-white/20 text-white text-sm font-semibold transition-colors cursor-pointer"
           >
             Reintentar Escaneo
           </button>
@@ -259,12 +259,12 @@ export function KioskScannerHud({
     <section className="lg:col-span-6 flex flex-col items-center justify-center relative w-full h-full min-h-[400px]">
       <div className="w-full flex flex-col items-center">
         <div
-          className="relative w-full max-w-[460px] aspect-[4/3.8] rounded-3xl bg-white dark:bg-black/80 p-3.5 shadow-2xl shadow-slate-300/60 dark:shadow-[0_0_50px_rgba(0,0,0,0.8)] border border-slate-200/90 dark:border-white/10 backdrop-blur-md cursor-pointer group transition-all"
+          className="relative w-full max-w-[460px] aspect-[4/3.8] rounded-3xl bg-white dark:bg-black/80 p-3.5 shadow-2xl shadow-slate-300/60 dark:shadow-[0_0_50px_rgba(0,0,0,0.8)] border border-surface-200/90 dark:border-white/10 backdrop-blur-md cursor-pointer group transition-all"
           onClick={onTriggerFocus}
         >
           <div className="absolute -inset-0.5 rounded-[26px] bg-gradient-to-b from-primary-500/30 via-transparent to-primary-600/20 dark:from-primary-400/40 dark:via-transparent dark:to-primary-600/30 -z-10 blur-sm opacity-60 pointer-events-none"></div>
 
-          <div className="relative w-full h-full rounded-2xl overflow-hidden bg-slate-950 flex items-center justify-center border border-black/10 dark:border-white/15">
+          <div className="relative w-full h-full rounded-2xl overflow-hidden bg-surface-950 flex items-center justify-center border border-black/10 dark:border-white/15">
             <div
               id="qr-reader"
               className="absolute inset-0 w-full h-full object-cover [&>video]:w-full [&>video]:h-full [&>video]:object-cover"
@@ -316,7 +316,7 @@ export function KioskScannerHud({
                   onTriggerFocus();
                 }}
                 aria-label="Re-enfocar cámara"
-                className="min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-black/75 hover:bg-black/90 backdrop-blur-md border border-white/15 text-xs text-slate-100 transition-colors cursor-pointer"
+                className="min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-black/75 hover:bg-black/90 backdrop-blur-md border border-white/15 text-xs text-surface-100 transition-colors cursor-pointer"
               >
                 <Focus className="w-4 h-4 text-primary-400" aria-hidden="true" />
                 <span>Re-enfocar</span>
@@ -347,14 +347,14 @@ export function KioskScannerHud({
         </div>
 
         <div className="mt-4 flex flex-col items-center gap-2">
-          <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+          <div className="flex items-center gap-2 text-xs text-surface-600 dark:text-surface-400">
             <ScanLine className="w-4 h-4 text-primary-600 dark:text-primary-400 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
             <span>
               Sensor óptico continuo activo: <strong>Detectando colaborador...</strong>
             </span>
           </div>
           {zoomCapabilities && (
-            <div className="flex items-center gap-1 mt-1 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl p-1 shadow-sm dark:shadow-none">
+            <div className="flex items-center gap-1 mt-1 bg-white dark:bg-white/5 border border-surface-200 dark:border-white/10 rounded-xl p-1 shadow-sm dark:shadow-none">
               {ZOOM_LEVELS.filter((z) => z <= zoomCapabilities.max).map((lvl) => (
                 <button
                   key={lvl}
@@ -364,7 +364,7 @@ export function KioskScannerHud({
                   aria-pressed={zoomLevel === lvl}
                   className={`min-w-[44px] min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${zoomLevel === lvl
                       ? "bg-primary-500 text-white dark:bg-primary-400 dark:text-[#07090e] shadow-sm"
-                      : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                      : "text-surface-600 hover:text-surface-900 dark:text-surface-400 dark:hover:text-white"
                     }`}
                 >
                   {lvl}x

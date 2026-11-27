@@ -260,7 +260,7 @@ export default function KiosksPage() {
       <PageHeader
         title="Terminales Kiosk y Puntos de Acceso"
         titleBadge={
-          <span className="text-[10px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-400 border border-primary-200 dark:border-primary-500/20 whitespace-nowrap">
+          <span className="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-400 border border-primary-200 dark:border-primary-500/20 whitespace-nowrap">
             {stats.total} Nodos Registrados
           </span>
         }
@@ -330,11 +330,11 @@ export default function KiosksPage() {
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div className="text-xs">
-            <p className="font-semibold text-surface-900 dark:text-slate-100 flex items-center gap-2">
+            <p className="font-semibold text-surface-900 dark:text-surface-100 flex items-center gap-2">
               Protocolo de Contingencia Offline &amp; Búfer Local Activo
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 border border-primary-300 dark:border-primary-500/40">FIRMWARE v2.4.2 UP-TO-DATE</span>
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 border border-primary-300 dark:border-primary-500/40">FIRMWARE v2.4.2 UP-TO-DATE</span>
             </p>
-            <p className="text-surface-600 dark:text-slate-400 text-[11px] mt-1 max-w-4xl">
+            <p className="text-surface-600 dark:text-surface-400 text-[11px] mt-1 max-w-4xl">
               En caso de corte de red, los tótems retienen hasta 5,000 marcaciones con sello de tiempo criptográfico inmutable y sincronizan por lotes cada 10s al reestablecer enlace.
             </p>
           </div>
@@ -342,7 +342,7 @@ export default function KiosksPage() {
         <button
           type="button"
           onClick={() => setIsDiagnosticOpen(true)}
-          className="shrink-0 min-h-[40px] text-xs px-4 py-2 rounded-xl bg-white dark:bg-white/5 hover:bg-surface-50 dark:hover:bg-white/10 hover:border-info-400 dark:hover:border-cyan-500/30 border border-surface-300 dark:border-white/10 text-surface-800 dark:text-slate-200 transition flex items-center gap-2 font-semibold cursor-pointer active:scale-95 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          className="shrink-0 min-h-[40px] text-xs px-4 py-2 rounded-xl bg-white dark:bg-white/5 hover:bg-surface-50 dark:hover:bg-white/10 hover:border-info-400 dark:hover:border-cyan-500/30 border border-surface-300 dark:border-white/10 text-surface-800 dark:text-surface-200 transition flex items-center gap-2 font-semibold cursor-pointer active:scale-95 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
         >
           <Sparkles className="w-4 h-4 text-info-600 dark:text-cyan-400" />
           <span>Diagnóstico de Red Kiosks</span>
@@ -371,8 +371,8 @@ export default function KiosksPage() {
                   onClick={() => setSelectedStatus(f.id)}
                   className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all cursor-pointer ${
                     selectedStatus === f.id
-                      ? f.id === 'ONLINE' ? 'bg-primary-100 dark:bg-emerald-500/20 text-primary-700 dark:text-emerald-400 border border-primary-200 dark:border-emerald-500/30' : 'bg-surface-200 dark:bg-slate-800 text-surface-900 dark:text-white'
-                      : 'text-surface-500 dark:text-slate-400 hover:text-surface-900 dark:hover:text-white border border-transparent'
+                      ? f.id === 'ONLINE' ? 'bg-primary-100 dark:bg-emerald-500/20 text-primary-700 dark:text-emerald-400 border border-primary-200 dark:border-emerald-500/30' : 'bg-surface-200 dark:bg-surface-800 text-surface-900 dark:text-white'
+                      : 'text-surface-500 dark:text-surface-400 hover:text-surface-900 dark:hover:text-white border border-transparent'
                   }`}
                 >
                   {f.label}
@@ -394,12 +394,12 @@ export default function KiosksPage() {
           {isLoading ? (
             <div className="text-center py-12">
               <RefreshCw className="w-8 h-8 text-primary-500 animate-spin mx-auto mb-4" />
-              <p className="text-surface-500 dark:text-slate-400">Cargando terminales kiosk...</p>
+              <p className="text-surface-500 dark:text-surface-400">Cargando terminales kiosk...</p>
             </div>
           ) : filteredKiosks.length === 0 ? (
             <div className="text-center py-12 bg-surface-50 dark:bg-white/[0.02] rounded-3xl border border-dashed border-surface-200 dark:border-white/10">
-              <Tablet className="w-12 h-12 text-surface-400 dark:text-slate-600 mx-auto mb-4" />
-              <p className="text-surface-500 dark:text-slate-400 text-lg font-semibold">Sin terminales encontrados</p>
+              <Tablet className="w-12 h-12 text-surface-400 dark:text-surface-600 mx-auto mb-4" />
+              <p className="text-surface-500 dark:text-surface-400 text-lg font-semibold">Sin terminales encontrados</p>
             </div>
           ) : (
             filteredKiosks.map((k) => {
@@ -427,31 +427,31 @@ export default function KiosksPage() {
                         <h3 className="font-bold text-base text-surface-900 dark:text-white">{k.name}</h3>
                         {k.isActive ? (
                           online ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary-100 dark:bg-emerald-500/20 text-primary-700 dark:text-emerald-400 border border-primary-200 dark:border-emerald-500/30 font-mono">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary-100 dark:bg-emerald-500/20 text-primary-700 dark:text-emerald-400 border border-primary-200 dark:border-emerald-500/30 font-mono">
                               <span className="w-1.5 h-1.5 rounded-full bg-primary-500 dark:bg-emerald-400 animate-pulse-dot"></span>
                               Online
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-warning-100 dark:bg-amber-500/20 text-warning-700 dark:text-amber-400 border border-warning-200 dark:border-amber-500/30 font-mono">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-warning-100 dark:bg-amber-500/20 text-warning-700 dark:text-amber-400 border border-warning-200 dark:border-amber-500/30 font-mono">
                               <span className="w-1.5 h-1.5 rounded-full bg-warning-500 dark:bg-amber-400"></span>
                               Offline Local
                             </span>
                           )
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-danger-100 dark:bg-rose-500/20 text-danger-700 dark:text-rose-300 border border-danger-200 dark:border-rose-500/30 font-mono">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-danger-100 dark:bg-rose-500/20 text-danger-700 dark:text-rose-300 border border-danger-200 dark:border-rose-500/30 font-mono">
                             <span className="w-1.5 h-1.5 rounded-full bg-danger-500 dark:bg-rose-400"></span>
                             Inactivo / Pendiente
                           </span>
                         )}
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-100 dark:bg-command-bg text-surface-700 dark:text-slate-300 border border-surface-200 dark:border-white/5">ID: {k.id.slice(0, 8)}</span>
+                        <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-100 dark:bg-command-bg text-surface-700 dark:text-surface-300 border border-surface-200 dark:border-white/5">ID: {k.id.slice(0, 8)}</span>
                         {isSelectedForPairing && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded bg-info-100 dark:bg-cyan-500/20 text-info-700 dark:text-cyan-300 border border-info-200 dark:border-cyan-500/30">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded bg-info-100 dark:bg-cyan-500/20 text-info-700 dark:text-cyan-300 border border-info-200 dark:border-cyan-500/30">
                             <QrCode className="w-3 h-3" /> Activo en Fast-Pair
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-surface-500 dark:text-slate-400 flex items-center gap-1.5">
-                        <Building className="w-3.5 h-3.5 text-surface-400 dark:text-slate-500" />
+                      <p className="text-xs text-surface-500 dark:text-surface-400 flex items-center gap-1.5">
+                        <Building className="w-3.5 h-3.5 text-surface-400 dark:text-surface-500" />
                         {k.location.name} {k.location.address ? `· ${k.location.address}` : ''}
                       </p>
                     </div>
@@ -495,32 +495,32 @@ export default function KiosksPage() {
                     <>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4 text-xs">
                         <div className="p-2.5 rounded-xl bg-surface-100 dark:bg-command-bg border border-surface-200 dark:border-white/5">
-                          <span className="text-[10px] text-surface-500 dark:text-slate-500 block font-medium mb-0.5">Dirección IP Local</span>
-                          <span className="font-mono text-surface-800 dark:text-slate-200 font-semibold">{k.ipAddress || '192.168.x.x'}</span>
+                          <span className="text-[11px] text-surface-500 dark:text-surface-500 block font-medium mb-0.5">Dirección IP Local</span>
+                          <span className="font-mono text-surface-800 dark:text-surface-200 font-semibold">{k.ipAddress || '192.168.x.x'}</span>
                         </div>
                         <div className="p-2.5 rounded-xl bg-surface-100 dark:bg-command-bg border border-surface-200 dark:border-white/5">
-                          <span className="text-[10px] text-surface-500 dark:text-slate-500 block font-medium mb-0.5">Latencia</span>
-                          <span className="font-mono text-primary-600 dark:text-emerald-400 font-semibold">{online ? '12ms' : '--'} <span className="text-[9px] text-surface-400 dark:text-slate-500"></span></span>
+                          <span className="text-[11px] text-surface-500 dark:text-surface-500 block font-medium mb-0.5">Latencia</span>
+                          <span className="font-mono text-primary-600 dark:text-emerald-400 font-semibold">{online ? '12ms' : '--'} <span className="text-[9px] text-surface-400 dark:text-surface-500"></span></span>
                         </div>
                         <div className="p-2.5 rounded-xl bg-surface-100 dark:bg-command-bg border border-surface-200 dark:border-white/5">
-                          <span className="text-[10px] text-surface-500 dark:text-slate-500 block font-medium mb-0.5">Último Heartbeat</span>
-                          <span className="font-mono text-surface-700 dark:text-slate-300 capitalize">{k.lastSeenAt ? formatDistanceToNow(parseISO(k.lastSeenAt), { addSuffix: true, locale: es }) : 'N/A'}</span>
+                          <span className="text-[11px] text-surface-500 dark:text-surface-500 block font-medium mb-0.5">Último Heartbeat</span>
+                          <span className="font-mono text-surface-700 dark:text-surface-300 capitalize">{k.lastSeenAt ? formatDistanceToNow(parseISO(k.lastSeenAt), { addSuffix: true, locale: es }) : 'N/A'}</span>
                         </div>
                         <div className="p-2.5 rounded-xl bg-surface-100 dark:bg-command-bg border border-surface-200 dark:border-white/5">
-                          <span className="text-[10px] text-surface-500 dark:text-slate-500 block font-medium mb-0.5">Marcaciones Procesadas</span>
+                          <span className="text-[11px] text-surface-500 dark:text-surface-500 block font-medium mb-0.5">Marcaciones Procesadas</span>
                           <span className="font-mono text-surface-900 dark:text-white font-bold">{k._count?.attendances || 0}</span>
                         </div>
                       </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-surface-200 dark:border-white/5 text-[11px] text-surface-500 dark:text-slate-400">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-surface-200 dark:border-white/5 text-[11px] text-surface-500 dark:text-surface-400">
                         <div className="flex items-center gap-3">
-                          <span className="flex items-center gap-1.5 text-surface-700 dark:text-slate-300">
+                          <span className="flex items-center gap-1.5 text-surface-700 dark:text-surface-300">
                             <span className="w-1.5 h-1.5 rounded-full bg-primary-500 dark:bg-emerald-400"></span>
                             Tótem Kiosk Hardware
                           </span>
                           <span>•</span>
                           <span>Cámara QR HD + Lector NFC</span>
                         </div>
-                        <div className="flex items-center gap-2 font-mono text-[10px]">
+                        <div className="flex items-center gap-2 font-mono text-[11px]">
                           {online ? (
                             <span className="text-primary-700 dark:text-emerald-400 bg-primary-100 dark:bg-emerald-500/10 px-2 py-0.5 rounded border border-primary-200 dark:border-emerald-500/20">100% Sincronizado</span>
                           ) : (
@@ -532,8 +532,8 @@ export default function KiosksPage() {
                   ) : (
                     <div className="py-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
                       <div className="space-y-1">
-                        <p className="text-surface-700 dark:text-slate-300 font-medium">Dispositivo inactivo o pendiente de aprovisionamiento</p>
-                        <p className="text-surface-500 dark:text-slate-500 text-[11px]">En espera de reactivación o escaneo del Master QR para inyectar token de sede.</p>
+                        <p className="text-surface-700 dark:text-surface-300 font-medium">Dispositivo inactivo o pendiente de aprovisionamiento</p>
+                        <p className="text-surface-500 dark:text-surface-500 text-[11px]">En espera de reactivación o escaneo del Master QR para inyectar token de sede.</p>
                       </div>
                       <button 
                         onClick={(e) => {
@@ -564,7 +564,7 @@ export default function KiosksPage() {
                 <span className="w-2.5 h-2.5 rounded-full bg-primary-500 dark:bg-emerald-400 shrink-0" aria-hidden="true" />
                 <h2 className="font-bold text-sm uppercase tracking-wider text-surface-900 dark:text-white">Emparejamiento Rápido</h2>
               </div>
-              <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-surface-100 dark:bg-white/5 text-surface-600 dark:text-slate-300 border border-surface-200 dark:border-white/10 shrink-0">
+              <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-surface-100 dark:bg-white/5 text-surface-600 dark:text-surface-300 border border-surface-200 dark:border-white/10 shrink-0">
                 FAST-PAIR
               </span>
             </div>
@@ -573,7 +573,7 @@ export default function KiosksPage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="fast-pair-kiosk-select"
-                  className="text-[11px] font-semibold text-surface-600 dark:text-slate-300 uppercase tracking-wider block"
+                  className="text-[11px] font-semibold text-surface-600 dark:text-surface-300 uppercase tracking-wider block"
                 >
                   Kiosk Seleccionado
                 </label>
@@ -607,7 +607,7 @@ export default function KiosksPage() {
                         <RefreshCw className="w-8 h-8 text-primary-500 dark:text-emerald-500 animate-spin" />
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-surface-900/60 dark:bg-slate-950/60 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity rounded-2xl flex flex-col items-center justify-center text-white gap-1">
+                    <div className="absolute inset-0 bg-surface-900/60 dark:bg-surface-950/60 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity rounded-2xl flex flex-col items-center justify-center text-white gap-1">
                       <ExternalLink className="w-5 h-5 text-primary-400 dark:text-emerald-400" />
                       <span className="text-[11px] font-bold">Ampliar QR</span>
                     </div>
@@ -616,10 +616,10 @@ export default function KiosksPage() {
                   <span className="text-xs font-mono text-primary-700 dark:text-emerald-400 font-semibold tracking-wider uppercase">
                     {activeFastPairKiosk.name}
                   </span>
-                  <p className="text-xs text-surface-600 dark:text-slate-400 mt-1 max-w-xs leading-relaxed">
-                    Sede: <span className="font-medium text-surface-800 dark:text-slate-200">{activeFastPairKiosk.location.name}</span>
+                  <p className="text-xs text-surface-600 dark:text-surface-400 mt-1 max-w-xs leading-relaxed">
+                    Sede: <span className="font-medium text-surface-800 dark:text-surface-200">{activeFastPairKiosk.location.name}</span>
                   </p>
-                  <p className="text-[11px] text-surface-500 dark:text-slate-400 mt-1">
+                  <p className="text-[11px] text-surface-500 dark:text-surface-400 mt-1">
                     Escanea desde el kiosk o toca el QR para ampliar
                   </p>
 
@@ -632,9 +632,9 @@ export default function KiosksPage() {
                         toast.success("Clave API copiada al portapapeles");
                         setTimeout(() => setIsCopiedFastKey(false), 2000);
                       }}
-                      className="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-white dark:bg-white/5 hover:bg-surface-50 dark:hover:bg-white/10 text-surface-800 dark:text-slate-200 border border-surface-300 dark:border-white/10 shadow-xs text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                      className="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-white dark:bg-white/5 hover:bg-surface-50 dark:hover:bg-white/10 text-surface-800 dark:text-surface-200 border border-surface-300 dark:border-white/10 shadow-xs text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                     >
-                      {isCopiedFastKey ? <Check className="w-3.5 h-3.5 text-primary-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-surface-600 dark:text-slate-400" />}
+                      {isCopiedFastKey ? <Check className="w-3.5 h-3.5 text-primary-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-surface-600 dark:text-surface-400" />}
                       <span>{isCopiedFastKey ? "Copiada" : "Copiar Clave"}</span>
                     </button>
 
@@ -653,8 +653,8 @@ export default function KiosksPage() {
                 </>
               ) : (
                 <div className="py-6 space-y-3">
-                  <Tablet className="w-12 h-12 text-surface-400 dark:text-slate-600 mx-auto" />
-                  <p className="text-xs text-surface-600 dark:text-slate-400">Sin kioskos registrados para vincular</p>
+                  <Tablet className="w-12 h-12 text-surface-400 dark:text-surface-600 mx-auto" />
+                  <p className="text-xs text-surface-600 dark:text-surface-400">Sin kioskos registrados para vincular</p>
                   <button
                     type="button"
                     onClick={() => {
@@ -673,7 +673,7 @@ export default function KiosksPage() {
           {/* Peripherals Status Card */}
           <div className="glass-panel rounded-2xl border border-surface-200 dark:border-white/5 p-5 space-y-4 bg-surface-50 dark:bg-surface-900/60 backdrop-blur-xl">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-bold text-xs uppercase tracking-wider text-surface-700 dark:text-slate-300">
+              <h2 className="font-bold text-xs uppercase tracking-wider text-surface-700 dark:text-surface-300">
                 Telemetría &amp; Periféricos
               </h2>
               <button
@@ -718,14 +718,14 @@ export default function KiosksPage() {
                   onClick={() => setIsDiagnosticOpen(true)}
                   className={`w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl bg-surface-100 dark:bg-command-bg border border-surface-200 dark:border-white/5 ${item.hoverBorderClass} transition cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500`}
                 >
-                  <span className="text-surface-800 dark:text-slate-200 flex items-center gap-2 min-w-0">
+                  <span className="text-surface-800 dark:text-surface-200 flex items-center gap-2 min-w-0">
                     <span className={`w-2 h-2 rounded-full shrink-0 ${item.dotClass}`} aria-hidden="true" />
                     <span className="truncate">{item.label}</span>
                     <span className="sr-only">({item.statusText})</span>
                   </span>
                   <span className="flex items-center gap-1.5 shrink-0">
                     <span className={`font-mono ${item.valueClass}`}>{item.value}</span>
-                    <ChevronRight className="w-3.5 h-3.5 text-surface-400 dark:text-slate-500 group-hover:text-surface-600 dark:group-hover:text-slate-300 transition-colors" aria-hidden="true" />
+                    <ChevronRight className="w-3.5 h-3.5 text-surface-400 dark:text-surface-500 group-hover:text-surface-600 dark:group-hover:text-surface-300 transition-colors" aria-hidden="true" />
                   </span>
                 </button>
               ))}
@@ -798,19 +798,19 @@ export default function KiosksPage() {
                             <div className="flex items-center gap-1.5 font-bold text-sm text-surface-900 dark:text-white">
                               {k.name}
                               {isSelectedForPairing && (
-                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-info-100 dark:bg-cyan-500/20 text-info-700 dark:text-cyan-300 font-mono">
+                                <span className="text-[11px] px-1.5 py-0.2 rounded bg-info-100 dark:bg-cyan-500/20 text-info-700 dark:text-cyan-300 font-mono">
                                   Fast-Pair
                                 </span>
                               )}
                             </div>
-                            <span className="text-[11px] font-mono text-surface-500 dark:text-slate-400">
+                            <span className="text-[11px] font-mono text-surface-500 dark:text-surface-400">
                               ID: {k.id.slice(0, 8)}
                             </span>
                           </div>
                         </div>
                       </DataTableCell>
                       <DataTableCell>
-                        <div className="flex items-center gap-1.5 text-xs text-surface-700 dark:text-slate-300">
+                        <div className="flex items-center gap-1.5 text-xs text-surface-700 dark:text-surface-300">
                           <Building className="w-3.5 h-3.5 text-surface-400 shrink-0" />
                           <span className="truncate max-w-[180px]">{k.location.name}</span>
                         </div>
@@ -836,7 +836,7 @@ export default function KiosksPage() {
                         )}
                       </DataTableCell>
                       <DataTableCell>
-                        <span className="text-xs text-surface-600 dark:text-slate-400 font-mono">
+                        <span className="text-xs text-surface-600 dark:text-surface-400 font-mono">
                           {k.lastSeenAt ? (
                             formatDistanceToNow(parseISO(k.lastSeenAt), { addSuffix: true, locale: es })
                           ) : (
@@ -845,13 +845,13 @@ export default function KiosksPage() {
                         </span>
                       </DataTableCell>
                       <DataTableCell>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-slate-300 border border-surface-200 dark:border-surface-700 font-mono">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 border border-surface-200 dark:border-surface-700 font-mono">
                           <QrCode className="w-3.5 h-3.5 text-amber-500" />
                           <span>{k._count?.attendances || 0}</span>
                         </span>
                       </DataTableCell>
                       <DataTableCell>
-                        <span className="text-xs font-mono text-surface-600 dark:text-slate-400 bg-surface-100 dark:bg-surface-800 px-2 py-0.5 rounded border border-surface-200 dark:border-surface-700">
+                        <span className="text-xs font-mono text-surface-600 dark:text-surface-400 bg-surface-100 dark:bg-surface-800 px-2 py-0.5 rounded border border-surface-200 dark:border-surface-700">
                           {k.ipAddress || "127.0.0.1"}
                         </span>
                       </DataTableCell>

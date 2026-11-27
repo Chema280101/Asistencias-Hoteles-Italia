@@ -112,7 +112,7 @@ export function FormField({
           )}
         </label>
         {optional && (
-          <span className="text-[10px] text-surface-400 dark:text-surface-500 font-normal">
+          <span className="text-[11px] text-surface-600 dark:text-surface-400 font-normal">
             (Opcional)
           </span>
         )}

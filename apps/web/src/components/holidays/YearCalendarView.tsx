@@ -223,11 +223,11 @@ export function YearCalendarView({
                   {monthName}
                 </h3>
                 {monthHolidaysCount > 0 ? (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-500/20">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold font-mono bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-500/20">
                     {monthHolidaysCount} {monthHolidaysCount === 1 ? "feriado" : "feriados"}
                   </span>
                 ) : (
-                  <span className="text-[10px] text-surface-400 dark:text-surface-500 font-mono">
+                  <span className="text-[11px] text-surface-400 dark:text-surface-500 font-mono">
                     0 feriados
                   </span>
                 )}
@@ -238,7 +238,7 @@ export function YearCalendarView({
                 {WEEKDAYS.map((wd, i) => (
                   <div
                     key={`${monthName}-wd-${i}`}
-                    className={`text-[10px] font-bold font-mono py-0.5 ${
+                    className={`text-[11px] font-bold font-mono py-0.5 ${
                       i >= 5
                         ? "text-surface-400 dark:text-surface-500"
                         : "text-surface-500 dark:text-surface-400"
@@ -320,7 +320,7 @@ export function YearCalendarView({
                 </div>
                 <div>
                   <span
-                    className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md ${
+                    className={`text-[11px] font-mono font-bold uppercase px-2 py-0.5 rounded-md ${
                       selectedHoliday.locationId
                         ? "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/20"
                         : "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20"

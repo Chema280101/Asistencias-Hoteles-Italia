@@ -75,14 +75,14 @@ export function DataTablePagination({
       )}
     >
       {/* Left: Summary Counter */}
-      <div className="text-surface-600 dark:text-slate-400 flex flex-wrap items-center gap-2">
+      <div className="text-surface-600 dark:text-surface-400 flex flex-wrap items-center gap-2">
         <span>
           Mostrando{" "}
-          <strong className="text-surface-900 dark:text-slate-200 font-mono font-tabular font-bold">
+          <strong className="text-surface-900 dark:text-surface-200 font-mono font-tabular font-bold">
             {startItem} - {endItem}
           </strong>{" "}
           de{" "}
-          <strong className="text-surface-900 dark:text-slate-200 font-mono font-tabular font-bold">
+          <strong className="text-surface-900 dark:text-surface-200 font-mono font-tabular font-bold">
             {totalItems}
           </strong>{" "}
           {itemLabel}
@@ -102,7 +102,7 @@ export function DataTablePagination({
       <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
         {/* Page Size Selector */}
         {showPageSizeSelector && onPageSizeChange && (
-          <div className="flex items-center gap-1.5 text-surface-600 dark:text-slate-400">
+          <div className="flex items-center gap-1.5 text-surface-600 dark:text-surface-400">
             <span className="text-[11px]">Filas:</span>
             <select
               value={pageSize}
@@ -110,7 +110,7 @@ export function DataTablePagination({
               aria-label="Registros por página"
               className={clsx(
                 "h-8 px-2 py-0 rounded-lg text-base sm:text-xs font-mono font-tabular font-medium",
-                "bg-white dark:bg-surface-800 text-surface-800 dark:text-slate-200",
+                "bg-white dark:bg-surface-800 text-surface-800 dark:text-surface-200",
                 "border border-surface-300 dark:border-surface-700",
                 "shadow-2xs focus:border-primary-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 transition cursor-pointer"
               )}
@@ -137,7 +137,7 @@ export function DataTablePagination({
               className={clsx(
                 "w-8 h-8 rounded-lg flex items-center justify-center transition cursor-pointer",
                 "border border-surface-200 dark:border-surface-700/80 bg-white dark:bg-surface-800",
-                "hover:bg-surface-100 dark:hover:bg-surface-700 text-surface-700 dark:text-slate-300",
+                "hover:bg-surface-100 dark:hover:bg-surface-700 text-surface-700 dark:text-surface-300",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
                 "disabled:opacity-35 disabled:cursor-not-allowed disabled:pointer-events-none"
               )}
@@ -155,7 +155,7 @@ export function DataTablePagination({
             className={clsx(
               "h-8 px-2.5 rounded-lg flex items-center gap-1 transition cursor-pointer text-xs font-medium",
               "border border-surface-200 dark:border-surface-700/80 bg-white dark:bg-surface-800",
-              "hover:bg-surface-100 dark:hover:bg-surface-700 text-surface-700 dark:text-slate-300",
+              "hover:bg-surface-100 dark:hover:bg-surface-700 text-surface-700 dark:text-surface-300",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
               "disabled:opacity-35 disabled:cursor-not-allowed disabled:pointer-events-none"
             )}
@@ -172,7 +172,7 @@ export function DataTablePagination({
                   <span
                     key={`dots-${idx}`}
                     aria-hidden="true"
-                    className="w-7 h-8 flex items-center justify-center text-surface-400 dark:text-slate-500 font-mono text-xs select-none"
+                    className="w-7 h-8 flex items-center justify-center text-surface-400 dark:text-surface-500 font-mono text-xs select-none"
                   >
                     •••
                   </span>
@@ -192,8 +192,8 @@ export function DataTablePagination({
                     "min-w-8 h-8 px-2 rounded-lg text-xs font-mono font-tabular font-bold transition cursor-pointer flex items-center justify-center",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
                     isCurrent
-                      ? "bg-primary-600 text-white shadow-xs border border-primary-600 dark:bg-primary-500 dark:text-slate-950 dark:border-primary-500"
-                      : "bg-white hover:bg-surface-100 text-surface-700 border border-surface-200 dark:bg-surface-800 dark:hover:bg-surface-700 dark:text-slate-300 dark:border-surface-700/80"
+                      ? "bg-primary-600 text-white shadow-xs border border-primary-600 dark:bg-primary-500 dark:text-surface-950 dark:border-primary-500"
+                      : "bg-white hover:bg-surface-100 text-surface-700 border border-surface-200 dark:bg-surface-800 dark:hover:bg-surface-700 dark:text-surface-300 dark:border-surface-700/80"
                   )}
                 >
                   {pageNumber}
@@ -211,7 +211,7 @@ export function DataTablePagination({
             className={clsx(
               "h-8 px-2.5 rounded-lg flex items-center gap-1 transition cursor-pointer text-xs font-medium",
               "border border-surface-200 dark:border-surface-700/80 bg-white dark:bg-surface-800",
-              "hover:bg-surface-100 dark:hover:bg-surface-700 text-surface-700 dark:text-slate-300",
+              "hover:bg-surface-100 dark:hover:bg-surface-700 text-surface-700 dark:text-surface-300",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
               "disabled:opacity-35 disabled:cursor-not-allowed disabled:pointer-events-none"
             )}
@@ -231,7 +231,7 @@ export function DataTablePagination({
               className={clsx(
                 "w-8 h-8 rounded-lg flex items-center justify-center transition cursor-pointer",
                 "border border-surface-200 dark:border-surface-700/80 bg-white dark:bg-surface-800",
-                "hover:bg-surface-100 dark:hover:bg-surface-700 text-surface-700 dark:text-slate-300",
+                "hover:bg-surface-100 dark:hover:bg-surface-700 text-surface-700 dark:text-surface-300",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
                 "disabled:opacity-35 disabled:cursor-not-allowed disabled:pointer-events-none"
               )}

@@ -258,12 +258,12 @@ export function StatusBadge({
       return (
         <span
           className={clsx(
-            "inline-flex items-center rounded-full bg-surface-100 dark:bg-slate-500/15 text-surface-700 dark:text-slate-300 border border-surface-200 dark:border-slate-500/30 font-semibold",
+            "inline-flex items-center rounded-full bg-surface-100 dark:bg-surface-500/15 text-surface-700 dark:text-surface-300 border border-surface-200 dark:border-surface-500/30 font-semibold",
             sizeClasses,
             className
           )}
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-surface-400 dark:bg-slate-400" />
+          <span className="w-1.5 h-1.5 rounded-full bg-surface-400 dark:bg-surface-400" />
           Pendiente
         </span>
       );
@@ -280,7 +280,7 @@ export function RoleBadge({ role, size = "md", className }: RoleBadgeProps) {
   const normRole = (role || "").toUpperCase();
   const sizeClasses =
     size === "sm"
-      ? "px-2 py-0.5 text-[10px] tracking-wider"
+      ? "px-2 py-0.5 text-[11px] tracking-wider"
       : "px-2.5 py-1 text-xs tracking-wider";
 
   switch (normRole) {

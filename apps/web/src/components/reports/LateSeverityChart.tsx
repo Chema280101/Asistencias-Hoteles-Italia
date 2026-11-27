@@ -31,7 +31,7 @@ export function LateSeverityChart({ data, totalLates }: LateSeverityChartProps) 
           <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           Severidad de Tardanzas
         </h3>
-        <p className="text-xs text-surface-600 dark:text-slate-400">
+        <p className="text-xs text-surface-600 dark:text-surface-400">
           Distribución de los {totalLates} retrasos por rangos de tiempo
         </p>
       </div>
@@ -42,9 +42,9 @@ export function LateSeverityChart({ data, totalLates }: LateSeverityChartProps) 
           return (
             <div key={item.label} className="space-y-1.5">
               <div className="flex justify-between text-xs font-medium">
-                <span className="text-surface-700 dark:text-slate-300">{item.label}</span>
+                <span className="text-surface-700 dark:text-surface-300">{item.label}</span>
                 <span className="font-bold text-surface-900 dark:text-white font-mono">
-                  {item.value} <span className="text-surface-500 dark:text-slate-400 text-[10px] ml-1">({Math.round(percent)}%)</span>
+                  {item.value} <span className="text-surface-500 dark:text-surface-400 text-[11px] ml-1">({Math.round(percent)}%)</span>
                 </span>
               </div>
               <div className={`w-full ${item.bg} rounded-full h-2 overflow-hidden`}>

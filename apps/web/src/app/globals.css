@@ -84,8 +84,8 @@
   --color-command-card: #1f1f1f;
 
   /* ── Tipografía ───────────────────────────────── */
-  --font-sans: var(--font-sans), "system-ui", sans-serif;
-  --font-heading: var(--font-heading), "system-ui", sans-serif;
+  --font-sans: var(--font-work-sans), "system-ui", sans-serif;
+  --font-heading: var(--font-outfit), "system-ui", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
   /* ── Radio ────────────────────────────────────── */
@@ -122,7 +122,6 @@ body {
   background-image: 
     radial-gradient(at 10% 10%, rgba(0, 166, 80, 0.04) 0px, transparent 50%),
     radial-gradient(at 90% 90%, rgba(237, 27, 36, 0.03) 0px, transparent 50%);
-  background-attachment: fixed;
   color: var(--color-surface-900);
   font-family: var(--font-sans);
 }
@@ -297,57 +296,35 @@ a:active {
   scrollbar-width: none;
 }
 
-/* ── Glow Effects ─────────────────────────────────── */
-.glow-lime {
-  box-shadow: 0 0 25px -4px rgba(163, 230, 53, 0.3);
+/* ── Shell Ambient Glow & Subtle Scrollbar ──────── */
+.radial-glow-brand {
+  background: radial-gradient(circle at 18% 10%, rgba(0, 166, 80, 0.05) 0%, transparent 45%),
+              radial-gradient(circle at 85% 85%, rgba(0, 166, 80, 0.03) 0%, transparent 40%);
+}
+.dark .radial-glow-brand {
+  background: radial-gradient(circle at 18% 10%, rgba(0, 166, 80, 0.08) 0%, transparent 45%),
+              radial-gradient(circle at 85% 85%, rgba(0, 166, 80, 0.05) 0%, transparent 40%);
 }
 
-.glow-lime-sm {
-  box-shadow: 0 0 14px -2px rgba(163, 230, 53, 0.25);
+.scrollbar-subtle::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
 }
-
-.glow-subtle {
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+.scrollbar-subtle::-webkit-scrollbar-track {
+  background: rgba(163, 163, 163, 0.05);
 }
-
-.border-glow-lime {
-  border-color: rgba(163, 230, 53, 0.4);
-  box-shadow: inset 0 0 12px rgba(163, 230, 53, 0.1);
+.dark .scrollbar-subtle::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
 }
-
-/* ── Custom Login Backgrounds ────────────────────── */
-.bg-grid-cyber {
-  background-size: 44px 44px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+.scrollbar-subtle::-webkit-scrollbar-thumb {
+  background: rgba(163, 163, 163, 0.3);
+  border-radius: 9999px;
 }
-
-.glow-radial-emerald {
-  background: radial-gradient(circle 650px at 50% 40%, rgba(16, 185, 129, 0.14), rgba(6, 78, 59, 0.05) 55%, transparent 80%);
+.dark .scrollbar-subtle::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
 }
-
-/* ── Gradientes de marca ──────────────────────────── */
-.gradient-brand {
-  background: linear-gradient(135deg, #a3e635 0%, #84cc16 100%);
-  color: #060e17;
-  font-weight: 600;
-}
-
-.gradient-brand-navy {
-  background: linear-gradient(135deg, #102a43 0%, #183b5e 100%);
-  color: #ffffff;
-}
-
-.gradient-brand-text {
-  background: linear-gradient(135deg, #a3e635 0%, #bef264 50%, #ffffff 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.gradient-dark-card {
-  background: linear-gradient(180deg, rgba(16, 42, 67, 0.9) 0%, rgba(10, 27, 44, 0.95) 100%);
+.scrollbar-subtle::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 166, 80, 0.4);
 }
 
 /* ── Status badges ───────────────────────────────── */
@@ -356,7 +333,7 @@ a:active {
 .badge-ausente     { @apply bg-rose-50 text-rose-700 ring-1 ring-rose-600/25 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-500/35 font-medium; }
 .badge-abandono    { @apply bg-red-100 text-red-800 ring-1 ring-red-600/30 dark:bg-red-600/20 dark:text-rose-300 dark:ring-red-600/45 font-medium; }
 .badge-incompleto  { @apply bg-amber-50 text-amber-800 ring-1 ring-amber-600/25 dark:bg-amber-600/15 dark:text-amber-300 dark:ring-amber-600/35 font-medium; }
-.badge-pendiente   { @apply bg-surface-100 text-surface-700 ring-1 ring-surface-300 dark:bg-surface-700/50 dark:text-slate-300 dark:ring-slate-600/40 font-medium; }
+.badge-pendiente   { @apply bg-surface-100 text-surface-700 ring-1 ring-surface-300 dark:bg-surface-700/50 dark:text-surface-300 dark:ring-surface-600/40 font-medium; }
 .badge-justificado { @apply bg-sky-50 text-sky-700 ring-1 ring-sky-600/25 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-500/35 font-medium; }
 .badge-permiso     { @apply bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/25 dark:bg-lime-500/15 dark:text-lime-300 dark:ring-lime-500/35 font-medium; }
 
@@ -546,13 +523,23 @@ select option {
 
 /* ── Accessible Motion (WCAG 2.1 AAA) ────────────── */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-pulse-dot,
+  .animate-pulse-ring,
+  .animate-fade-in-up,
+  .animate-bounce,
+  .skeleton-shimmer {
+    animation: none !important;
+  }
+
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active,
+  a:active,
+  .card-surface-interactive:hover {
+    transform: none !important;
   }
 }
 

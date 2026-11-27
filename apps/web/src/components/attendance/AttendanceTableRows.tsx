@@ -156,7 +156,7 @@ function AttendanceEntryCell({
   return (
     <DataTableCell>
       <div className={`font-mono font-bold ${timeClass}`}>{entryFormatted}</div>
-      <div className={`inline-flex items-center space-x-1 text-[10px] px-1.5 py-0.5 rounded border font-medium ${badgeClass}`}>
+      <div className={`inline-flex items-center space-x-1 text-[11px] px-1.5 py-0.5 rounded border font-medium ${badgeClass}`}>
         {isManual ? (
           <span>Manual DNI{lateSuffix}</span>
         ) : (
@@ -214,18 +214,18 @@ function AttendanceExitCell({
     const t2Str = record.exitTime2 ? format(new Date(record.exitTime2), "hh:mm a") : t2Fallback;
 
     return (
-      <DataTableCell className="font-mono text-surface-700 dark:text-slate-300">
+      <DataTableCell className="font-mono text-surface-700 dark:text-surface-300">
         <div>T1: {t1Str}</div>
-        <div className="text-[10px] text-surface-500 dark:text-slate-500">T2: {t2Str}</div>
+        <div className="text-[11px] text-surface-500 dark:text-surface-500">T2: {t2Str}</div>
       </DataTableCell>
     );
   }
 
   if (record.status === "ABANDONO_PUESTO") {
     return (
-      <DataTableCell className="font-mono text-surface-700 dark:text-slate-300">
+      <DataTableCell className="font-mono text-surface-700 dark:text-surface-300">
         <div className="font-bold text-danger-600 dark:text-danger-400">Salida No Marcada</div>
-        <div className="text-[10px] text-danger-500 dark:text-danger-300 font-sans">
+        <div className="text-[11px] text-danger-500 dark:text-danger-300 font-sans">
           {record.entryTime ? "Ausente tras ingreso" : "Ausente"}
         </div>
       </DataTableCell>
@@ -234,18 +234,18 @@ function AttendanceExitCell({
 
   if (record.status === "AUSENTE") {
     return (
-      <DataTableCell className="font-mono text-surface-700 dark:text-slate-300">
-        <div className="text-surface-400 dark:text-slate-500">-</div>
-        <div className="text-[10px] text-surface-400 dark:text-slate-500 font-sans">No asistió</div>
+      <DataTableCell className="font-mono text-surface-700 dark:text-surface-300">
+        <div className="text-surface-400 dark:text-surface-500">-</div>
+        <div className="text-[11px] text-surface-400 dark:text-surface-500 font-sans">No asistió</div>
       </DataTableCell>
     );
   }
 
   if (record.status === "JUSTIFICADO" || record.status === "PERMISO") {
     return (
-      <DataTableCell className="font-mono text-surface-700 dark:text-slate-300">
-        <div className="text-surface-400 dark:text-slate-500">-</div>
-        <div className="text-[10px] text-info-600 dark:text-info-400 font-sans">Justificado</div>
+      <DataTableCell className="font-mono text-surface-700 dark:text-surface-300">
+        <div className="text-surface-400 dark:text-surface-500">-</div>
+        <div className="text-[11px] text-info-600 dark:text-info-400 font-sans">Justificado</div>
       </DataTableCell>
     );
   }
@@ -259,7 +259,7 @@ function AttendanceExitCell({
             record.overtimeStatus === "APPROVED"
               ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
               : record.overtimeStatus === "REJECTED"
-              ? "bg-slate-200/70 dark:bg-white/10 text-slate-500 line-through"
+              ? "bg-surface-200/70 dark:bg-white/10 text-surface-500 line-through"
               : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
           }`}
         >
@@ -273,9 +273,9 @@ function AttendanceExitCell({
       ) : null;
 
     return (
-      <DataTableCell className="font-mono text-surface-700 dark:text-slate-300">
+      <DataTableCell className="font-mono text-surface-700 dark:text-surface-300">
         <div className="font-bold text-surface-900 dark:text-white">{exitFormatted}</div>
-        <div className="text-[10px] text-surface-500 dark:text-slate-400 font-sans">
+        <div className="text-[11px] text-surface-500 dark:text-surface-400 font-sans">
           {getContinuousExitSubtext(record, schedExitFormatted)}
         </div>
         {otBadge}
@@ -284,21 +284,21 @@ function AttendanceExitCell({
   }
 
   return (
-    <DataTableCell className="font-mono text-surface-700 dark:text-slate-300">
-      <div className="text-surface-600 dark:text-slate-300">Prog: {schedExitFormatted}</div>
+    <DataTableCell className="font-mono text-surface-700 dark:text-surface-300">
+      <div className="text-surface-600 dark:text-surface-300">Prog: {schedExitFormatted}</div>
       {isTodayDate && (
-        <span className="inline-flex items-center space-x-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-sans font-medium">
+        <span className="inline-flex items-center space-x-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-sans font-medium">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
           <span>Turno en curso</span>
         </span>
       )}
       {!isTodayDate && isPastDate && (
-        <span className="block text-[10px] text-warning-600 dark:text-warning-400 font-sans font-medium">
+        <span className="block text-[11px] text-warning-600 dark:text-warning-400 font-sans font-medium">
           Sin marcación de salida
         </span>
       )}
       {!isTodayDate && !isPastDate && (
-        <span className="block text-[10px] text-surface-400 dark:text-slate-500 font-sans">Programada</span>
+        <span className="block text-[11px] text-surface-400 dark:text-surface-500 font-sans">Programada</span>
       )}
     </DataTableCell>
   );
@@ -364,12 +364,12 @@ function AttendanceOperationalBadge({
 
 function ToleranceSubtitle({ record }: { record: AttendanceRecordItem }) {
   if (record.exceededTolerance) {
-    return <div className="text-[10px] text-danger-500 font-medium">Límite de tolerancia excedido (semanal)</div>;
+    return <div className="text-[11px] text-danger-500 font-medium">Límite de tolerancia excedido (semanal)</div>;
   }
   if (record.usedTolerance) {
-    return <div className="text-[10px] text-warning-600 dark:text-warning-400 font-medium">Tolerancia usada (llegó en rango)</div>;
+    return <div className="text-[11px] text-warning-600 dark:text-warning-400 font-medium">Tolerancia usada (llegó en rango)</div>;
   }
-  return <div className="text-[10px] text-surface-500 dark:text-slate-500">Puntual sin usar tolerancia</div>;
+  return <div className="text-[11px] text-surface-500 dark:text-surface-500">Puntual sin usar tolerancia</div>;
 }
 
 function AttendanceAuditCell({
@@ -383,7 +383,7 @@ function AttendanceAuditCell({
     return (
       <DataTableCell>
         <div className="text-[11px] text-warning-700 dark:text-warning-200 font-medium">Marcó DNI por olvido de tarjeta</div>
-        <div className="text-[10px] text-surface-500 dark:text-slate-400">Captura fotográfica disponible en Kiosk</div>
+        <div className="text-[11px] text-surface-500 dark:text-surface-400">Captura fotográfica disponible en Kiosk</div>
       </DataTableCell>
     );
   }
@@ -391,8 +391,8 @@ function AttendanceAuditCell({
   if (record.status === "TARDE") {
     return (
       <DataTableCell>
-        <div className="text-[11px] text-surface-700 dark:text-slate-300 font-medium">Alerta enviada a Jefatura de Turno</div>
-        <div className="text-[10px] text-surface-500 dark:text-slate-500">Registrado en el reporte de asistencia</div>
+        <div className="text-[11px] text-surface-700 dark:text-surface-300 font-medium">Alerta enviada a Jefatura de Turno</div>
+        <div className="text-[11px] text-surface-500 dark:text-surface-500">Registrado en el reporte de asistencia</div>
       </DataTableCell>
     );
   }
@@ -401,7 +401,7 @@ function AttendanceAuditCell({
     return (
       <DataTableCell>
         <div className="text-[11px] text-danger-700 dark:text-danger-300 font-semibold">Geocerca violada ({">"}180 min sin retorno)</div>
-        <div className="text-[10px] text-surface-500 dark:text-slate-400">Notificación levantada a RRHH</div>
+        <div className="text-[11px] text-surface-500 dark:text-surface-400">Notificación levantada a RRHH</div>
       </DataTableCell>
     );
   }
@@ -409,15 +409,15 @@ function AttendanceAuditCell({
   if (record.status === "JUSTIFICADO") {
     return (
       <DataTableCell>
-        <div className="text-[11px] text-surface-700 dark:text-slate-300 font-mono">CITT ESSALUD #48920-26</div>
-        <div className="text-[10px] text-info-600 dark:text-info-400">Subsidio cubierto por empleador</div>
+        <div className="text-[11px] text-surface-700 dark:text-surface-300 font-mono">CITT ESSALUD #48920-26</div>
+        <div className="text-[11px] text-info-600 dark:text-info-400">Subsidio cubierto por empleador</div>
       </DataTableCell>
     );
   }
 
   return (
     <DataTableCell>
-      <div className="text-[11px] text-surface-700 dark:text-slate-300 flex items-center space-x-1 font-mono">
+      <div className="text-[11px] text-surface-700 dark:text-surface-300 flex items-center space-x-1 font-mono">
         <svg className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
             d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
@@ -562,20 +562,20 @@ export function AttendanceMobileCard({
 
       <div className="grid grid-cols-2 gap-2 pt-2 border-t border-surface-100 dark:border-surface-800/80 text-xs">
         <div className="p-2.5 rounded-xl bg-surface-50 dark:bg-surface-950 border border-surface-200/60 dark:border-surface-800/60">
-          <span className="text-[10px] uppercase font-bold text-surface-400">Entrada</span>
+          <span className="text-[11px] uppercase font-bold text-surface-400">Entrada</span>
           <div className="font-bold text-surface-900 dark:text-white mt-0.5 font-mono">{entryFormatted}</div>
           {Boolean(record.lateMinutes && record.lateMinutes > 0) && (
-            <span className="text-[10px] text-warning-600 dark:text-warning-400 font-semibold font-mono block">
+            <span className="text-[11px] text-warning-600 dark:text-warning-400 font-semibold font-mono block">
               +{record.lateMinutes}m tardanza
             </span>
           )}
         </div>
 
         <div className="p-2.5 rounded-xl bg-surface-50 dark:bg-surface-950 border border-surface-200/60 dark:border-surface-800/60">
-          <span className="text-[10px] uppercase font-bold text-surface-400">Salida</span>
+          <span className="text-[11px] uppercase font-bold text-surface-400">Salida</span>
           <div className="font-bold text-surface-900 dark:text-white mt-0.5 font-mono">{exitFormatted || "—"}</div>
           {Boolean(record.workedMinutes && record.workedMinutes > 0) && (
-            <span className="text-[10px] text-surface-500 dark:text-surface-400 font-mono block">
+            <span className="text-[11px] text-surface-500 dark:text-surface-400 font-mono block">
               {Math.floor((record.workedMinutes || 0) / 60)}h {(record.workedMinutes || 0) % 60}m
             </span>
           )}
@@ -588,7 +588,7 @@ export function AttendanceMobileCard({
           <span className="truncate">{locationLabel}</span>
         </span>
         {record.kiosk?.name && (
-          <span className="text-[10px] font-mono shrink-0 text-surface-400">{record.kiosk.name}</span>
+          <span className="text-[11px] font-mono shrink-0 text-surface-400">{record.kiosk.name}</span>
         )}
       </div>
 
@@ -677,10 +677,10 @@ export function AttendanceDesktopRow({
                 </span>
               )}
             </div>
-            <div className="text-[11px] text-surface-500 dark:text-slate-400 font-mono flex items-center space-x-1.5 flex-wrap">
+            <div className="text-[11px] text-surface-500 dark:text-surface-400 font-mono flex items-center space-x-1.5 flex-wrap">
               <span>DNI {record.user.documentId || "—"}</span>
               <span>•</span>
-              <span className="text-surface-700 dark:text-slate-300 truncate max-w-[150px]">{record.user.role}</span>
+              <span className="text-surface-700 dark:text-surface-300 truncate max-w-[150px]">{record.user.role}</span>
               {record.user.department?.name && (
                 <>
                   <span>•</span>
@@ -695,12 +695,12 @@ export function AttendanceDesktopRow({
       </DataTableCell>
 
       <DataTableCell>
-        <div className="text-surface-800 dark:text-slate-200 font-medium truncate max-w-[150px]">
+        <div className="text-surface-800 dark:text-surface-200 font-medium truncate max-w-[150px]">
           {record.location?.name || "Miraflores Central"}
         </div>
         <div
           className={`text-[11px] font-mono flex items-center space-x-1 ${
-            isPendingDni ? "text-warning-600 dark:text-warning-400" : "text-surface-500 dark:text-slate-400"
+            isPendingDni ? "text-warning-600 dark:text-warning-400" : "text-surface-500 dark:text-surface-400"
           }`}
         >
           <span className={`w-1.5 h-1.5 rounded-full ${getKioskDotColor(isPendingDni, record.status)}`} />
@@ -728,7 +728,7 @@ export function AttendanceDesktopRow({
               href={record.verificationPhotoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 dark:text-amber-300 hover:underline"
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:underline"
               title="Ver foto antifraude capturada en kiosko"
             >
               <Eye className="w-3 h-3" />

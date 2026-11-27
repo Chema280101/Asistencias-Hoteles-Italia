@@ -135,7 +135,7 @@ export function LocationCard({ location, onEdit, onToggleStatus }: LocationCardP
         {/* Metric 1: Colaboradores */}
         <div className="p-3 sm:p-3.5 rounded-xl bg-surface-50 dark:bg-surface-800/40 border border-surface-200 dark:border-surface-800 flex flex-col justify-between">
           <div className="flex items-center justify-between text-surface-500 dark:text-surface-400 mb-1">
-            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider">Colaboradores</span>
+            <span className="text-[11px] sm:text-[11px] font-semibold uppercase tracking-wider">Colaboradores</span>
             <Users className="w-3.5 h-3.5 text-surface-400 dark:text-surface-500" />
           </div>
           <span className="text-xl sm:text-2xl font-black text-surface-900 dark:text-white tabular-nums">
@@ -146,7 +146,7 @@ export function LocationCard({ location, onEdit, onToggleStatus }: LocationCardP
         {/* Metric 2: Kiosks */}
         <div className="p-3 sm:p-3.5 rounded-xl bg-surface-50 dark:bg-surface-800/40 border border-surface-200 dark:border-surface-800 flex flex-col justify-between">
           <div className="flex items-center justify-between text-surface-500 dark:text-surface-400 mb-1">
-            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider">Kioskos</span>
+            <span className="text-[11px] sm:text-[11px] font-semibold uppercase tracking-wider">Kioskos</span>
             <QrCode className="w-3.5 h-3.5 text-primary-500 dark:text-primary-400" />
           </div>
           <span className="text-xl sm:text-2xl font-black text-primary-600 dark:text-primary-400 tabular-nums">
@@ -157,7 +157,7 @@ export function LocationCard({ location, onEdit, onToggleStatus }: LocationCardP
         {/* Metric 3: Transacciones */}
         <div className="p-3 sm:p-3.5 rounded-xl bg-surface-50 dark:bg-surface-800/40 border border-surface-200 dark:border-surface-800 flex flex-col justify-between">
           <div className="flex items-center justify-between text-surface-500 dark:text-surface-400 mb-1">
-            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider">Marcaciones</span>
+            <span className="text-[11px] sm:text-[11px] font-semibold uppercase tracking-wider">Marcaciones</span>
             <Activity className="w-3.5 h-3.5 text-info-500 dark:text-info-400" />
           </div>
           <span className="text-xl sm:text-2xl font-black text-info-600 dark:text-info-400 tabular-nums">

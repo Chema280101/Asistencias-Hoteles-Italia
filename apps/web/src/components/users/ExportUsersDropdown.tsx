@@ -53,7 +53,7 @@ export function ExportUsersDropdown({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="h-9 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-2 bg-surface-100 hover:bg-surface-200 text-surface-700 hover:text-surface-900 border border-surface-200/90 hover:border-surface-300 shadow-2xs dark:bg-surface-850 dark:hover:bg-surface-800 dark:text-slate-300 dark:hover:text-white dark:border-surface-700/70 dark:hover:border-surface-600 transition-all duration-150 cursor-pointer active:scale-95 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 select-none"
+        className="h-9 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-2 bg-surface-100 hover:bg-surface-200 text-surface-700 hover:text-surface-900 border border-surface-200/90 hover:border-surface-300 shadow-2xs dark:bg-surface-850 dark:hover:bg-surface-800 dark:text-surface-300 dark:hover:text-white dark:border-surface-700/70 dark:hover:border-surface-600 transition-all duration-150 cursor-pointer active:scale-95 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 select-none"
         aria-expanded={isOpen}
         aria-haspopup="true"
       >

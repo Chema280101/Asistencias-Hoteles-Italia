@@ -126,7 +126,7 @@ function DesktopAttendanceRows({
   if (isLoading) {
     return (
       <DataTableRow>
-        <DataTableCell colSpan={7} align="center" className="p-8 text-slate-600 dark:text-slate-400">Cargando registros de asistencias...</DataTableCell>
+        <DataTableCell colSpan={7} align="center" className="p-8 text-surface-600 dark:text-surface-400">Cargando registros de asistencias...</DataTableCell>
       </DataTableRow>
     );
   }
@@ -592,7 +592,7 @@ export default function AttendancePage() {
     smartMenuItems.push(
       {
         label: `Copiar DNI (${record.user.documentId || "Sin DNI"})`,
-        icon: <Copy className="w-3.5 h-3.5 text-surface-500 dark:text-slate-400" />,
+        icon: <Copy className="w-3.5 h-3.5 text-surface-500 dark:text-surface-400" />,
         disabled: !record.user.documentId,
         divider: true,
         onClick: () => {
@@ -676,7 +676,7 @@ export default function AttendancePage() {
                 className="relative flex items-center space-x-2 px-2.5 py-1 rounded-lg hover:bg-surface-200/50 dark:hover:bg-white/[0.08] cursor-pointer transition-colors group"
                 title="Clic para abrir calendario y elegir cualquier fecha"
               >
-                <span className="font-mono text-xs font-bold text-surface-900 dark:text-slate-200 tracking-wide select-none group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+                <span className="font-mono text-xs font-bold text-surface-900 dark:text-surface-200 tracking-wide select-none group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
                   {format(parseISO(selectedDate), "dd / MM / yyyy")}
                 </span>
                 <Calendar className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400 group-hover:scale-110 transition-transform" />
@@ -724,7 +724,7 @@ export default function AttendancePage() {
               </Button>
               {showDatePresets && (
                 <div className="absolute right-0 sm:left-0 mt-1.5 w-52 rounded-xl bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-800 shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 backdrop-blur-md">
-                  <div className="px-3 py-1 text-[10px] font-semibold text-surface-400 dark:text-slate-500 uppercase tracking-wider">
+                  <div className="px-3 py-1 text-[11px] font-semibold text-surface-400 dark:text-surface-500 uppercase tracking-wider">
                     Saltos Rápidos
                   </div>
                   {quickDateJumps.map((jump) => {
@@ -739,14 +739,14 @@ export default function AttendancePage() {
                         className={`w-full text-left px-3 py-1.5 text-xs flex items-center justify-between transition-colors ${
                           isCurrent 
                             ? "bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 font-semibold" 
-                            : "text-surface-700 dark:text-slate-300 hover:bg-surface-100 dark:hover:bg-white/[0.06] hover:text-surface-900 dark:hover:text-white"
+                            : "text-surface-700 dark:text-surface-300 hover:bg-surface-100 dark:hover:bg-white/[0.06] hover:text-surface-900 dark:hover:text-white"
                         }`}
                       >
                         <div className="flex flex-col">
                           <span>{jump.label}</span>
-                          <span className="text-[10px] text-surface-400 dark:text-slate-500 font-normal">{jump.sub}</span>
+                          <span className="text-[11px] text-surface-400 dark:text-surface-500 font-normal">{jump.sub}</span>
                         </div>
-                        <span className="font-mono text-[10px] text-surface-500 dark:text-slate-400">
+                        <span className="font-mono text-[11px] text-surface-500 dark:text-surface-400">
                           {format(parseISO(jump.value), "dd/MM")}
                         </span>
                       </button>
@@ -802,23 +802,23 @@ export default function AttendancePage() {
               <div>
                 <h2 className="text-sm font-bold text-surface-900 dark:text-white flex items-center gap-2">
                   Consola de Tareas y Cron Jobs{" "}
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono border ${
+                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-mono border ${
                     schedulerStatus?.online
                       ? "bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400 border-primary-200 dark:border-primary-500/20"
-                      : "bg-surface-100 dark:bg-slate-500/10 text-surface-600 dark:text-slate-400 border-surface-200 dark:border-slate-500/20"
+                      : "bg-surface-100 dark:bg-surface-500/10 text-surface-600 dark:text-surface-400 border-surface-200 dark:border-surface-500/20"
                   }`}>
                     {schedulerStatus?.online ? "Scheduler Activo" : "Scheduler Standby"}
                   </span>
                 </h2>
-                <p className="text-xs text-surface-500 dark:text-slate-400">
+                <p className="text-xs text-surface-500 dark:text-surface-400">
                   Ejecuta manualmente las tareas de inicio (SOD), monitoreo y cierre de jornada (EOD).
                 </p>
               </div>
             </div>
             {schedulerStatus && (
-              <div className="flex items-center gap-4 text-xs text-surface-600 dark:text-slate-400 font-mono">
+              <div className="flex items-center gap-4 text-xs text-surface-600 dark:text-surface-400 font-mono">
                 <span className="flex items-center gap-1.5">
-                  <Activity className={`w-3.5 h-3.5 ${schedulerStatus.online ? "text-primary-500 dark:text-emerald-400" : "text-surface-400 dark:text-slate-500"}`} />
+                  <Activity className={`w-3.5 h-3.5 ${schedulerStatus.online ? "text-primary-500 dark:text-emerald-400" : "text-surface-400 dark:text-surface-500"}`} />
                   SOD: {schedulerStatus.sodCount || 0} | EOD: {schedulerStatus.eodCount || 0}
                 </span>
               </div>
@@ -834,10 +834,10 @@ export default function AttendancePage() {
                     <Sunrise className="w-4 h-4" />
                     <span>Apertura de Jornada (SOD)</span>
                   </div>
-                  <span className="text-[10px] font-mono text-surface-500 dark:text-surface-400">00:01 AM</span>
+                  <span className="text-[11px] font-mono text-surface-500 dark:text-surface-400">00:01 AM</span>
                 </div>
-                <p className="text-xs text-surface-600 dark:text-slate-400 mt-1.5">
-                  Crea los registros <span className="text-surface-900 dark:text-slate-300 font-semibold">PENDIENTE</span> para todos los colaboradores según su turno.
+                <p className="text-xs text-surface-600 dark:text-surface-400 mt-1.5">
+                  Crea los registros <span className="text-surface-900 dark:text-surface-300 font-semibold">PENDIENTE</span> para todos los colaboradores según su turno.
                 </p>
               </div>
               <button
@@ -861,9 +861,9 @@ export default function AttendancePage() {
                     <BellRing className="w-4 h-4" />
                     <span>Monitor de Tardanzas</span>
                   </div>
-                  <span className="text-[10px] font-mono text-surface-500 dark:text-surface-400">Cada 15 min</span>
+                  <span className="text-[11px] font-mono text-surface-500 dark:text-surface-400">Cada 15 min</span>
                 </div>
-                <p className="text-xs text-surface-600 dark:text-slate-400 mt-1.5">
+                <p className="text-xs text-surface-600 dark:text-surface-400 mt-1.5">
                   Detecta personal sin marcar entrada (según tolerancia) y despacha <span className="text-primary-700 dark:text-emerald-300 font-semibold">Push a Supervisores</span>.
                 </p>
               </div>
@@ -888,10 +888,10 @@ export default function AttendancePage() {
                     <Sunset className="w-4 h-4" />
                     <span>Cierre de Fin de Día (EOD)</span>
                   </div>
-                  <span className="text-[10px] font-mono text-surface-500 dark:text-surface-400">10:00 AM (+1d)</span>
+                  <span className="text-[11px] font-mono text-surface-500 dark:text-surface-400">10:00 AM (+1d)</span>
                 </div>
-                <p className="text-xs text-surface-600 dark:text-slate-400 mt-1.5">
-                  Calcula horas trabajadas, marca <span className="text-danger-600 dark:text-rose-300 font-semibold">AUSENTE</span>, <span className="text-surface-700 dark:text-slate-300 font-semibold">INCOMPLETO</span> y tardanzas.
+                <p className="text-xs text-surface-600 dark:text-surface-400 mt-1.5">
+                  Calcula horas trabajadas, marca <span className="text-danger-600 dark:text-rose-300 font-semibold">AUSENTE</span>, <span className="text-surface-700 dark:text-surface-300 font-semibold">INCOMPLETO</span> y tardanzas.
                 </p>
               </div>
               <button
@@ -964,22 +964,22 @@ export default function AttendancePage() {
         return (
           <section className="glass-panel-glow rounded-xl p-3 border-warning-200 dark:border-warning-500/30 bg-gradient-to-r from-warning-50 dark:from-warning-500/10 via-surface-50 dark:via-surface-900/60 to-surface-100 dark:to-surface-950 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 transition-colors" data-purpose="dni-validation-alert">
             <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 rounded-lg bg-warning-100 dark:bg-warning-500/20 border border-warning-300 dark:border-warning-500/40 flex items-center justify-center text-warning-600 dark:text-warning-400 flex-shrink-0 animate-bounce">
+              <div className="w-8 h-8 rounded-lg bg-warning-100 dark:bg-warning-500/20 border border-warning-300 dark:border-warning-500/40 flex items-center justify-center text-warning-600 dark:text-warning-400 flex-shrink-0">
                 <svg aria-hidden="true" className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
               </div>
               <div>
                 <div className="flex items-center space-x-2">
                   <span className="text-xs font-bold text-warning-700 dark:text-warning-300">Revisión de Seguridad: 1 Marcación Manual con DNI</span>
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-warning-100 dark:bg-warning-400/20 text-warning-700 dark:text-warning-200 border border-warning-300 dark:border-warning-400/30">Sin Fotocheck NFC</span>
+                  <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-warning-100 dark:bg-warning-400/20 text-warning-700 dark:text-warning-200 border border-warning-300 dark:border-warning-400/30">Sin Fotocheck NFC</span>
                 </div>
-                <p className="text-[11px] text-surface-700 dark:text-slate-300">
-                  Colaborador: <strong className="text-surface-900 dark:text-white">{pendingRecord?.user.firstName} {pendingRecord?.user.lastName}</strong> ({pendingRecord?.user.role}) ingresó por teclado en <span className="font-mono text-surface-800 dark:text-slate-200">{pendingRecord?.kiosk?.name || 'Kiosk'}</span> a las {pendingRecord?.entryTime ? format(new Date(pendingRecord.entryTime), "hh:mm a") : ''}.
+                <p className="text-[11px] text-surface-700 dark:text-surface-300">
+                  Colaborador: <strong className="text-surface-900 dark:text-white">{pendingRecord?.user.firstName} {pendingRecord?.user.lastName}</strong> ({pendingRecord?.user.role}) ingresó por teclado en <span className="font-mono text-surface-800 dark:text-surface-200">{pendingRecord?.kiosk?.name || 'Kiosk'}</span> a las {pendingRecord?.entryTime ? format(new Date(pendingRecord.entryTime), "hh:mm a") : ''}.
                 </p>
               </div>
             </div>
             <div className="flex items-center space-x-2 self-end md:self-center">
-              <button className="px-2.5 py-1 rounded-lg bg-surface-200 dark:bg-white/[0.06] hover:bg-surface-300 dark:hover:bg-white/[0.1] text-xs font-medium text-surface-800 dark:text-slate-200 border border-surface-300 dark:border-white/[0.1] transition-colors flex items-center space-x-1.5" type="button">
-                <svg aria-hidden="true" className="w-3.5 h-3.5 text-surface-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
+              <button className="px-2.5 py-1 rounded-lg bg-surface-200 dark:bg-white/[0.06] hover:bg-surface-300 dark:hover:bg-white/[0.1] text-xs font-medium text-surface-800 dark:text-surface-200 border border-surface-300 dark:border-white/[0.1] transition-colors flex items-center space-x-1.5" type="button">
+                <svg aria-hidden="true" className="w-3.5 h-3.5 text-surface-500 dark:text-surface-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
                 <span>Ver Foto Kiosk</span>
               </button>
               <button onClick={() => pendingRecord && handleVerifyDni(pendingRecord.id, "APPROVE", `${pendingRecord.user.firstName} ${pendingRecord.user.lastName}`)} className="px-3 py-1 rounded-lg bg-primary-500 hover:bg-primary-600 text-white text-xs font-bold transition-all shadow-md shadow-primary-500/20 flex items-center space-x-1.5" type="button">
@@ -1046,7 +1046,7 @@ export default function AttendancePage() {
           <button className="px-2.5 py-2 rounded-lg bg-warning-50 dark:bg-warning-500/10 border border-warning-200 dark:border-warning-500/30 hover:bg-warning-100 dark:hover:bg-warning-500/20 text-warning-700 dark:text-warning-300 text-xs font-semibold transition-all flex items-center space-x-1.5" type="button">
             <span className="w-2 h-2 rounded-full bg-warning-500 dark:bg-warning-400 animate-ping"></span>
             <span>DNI por Validar</span>
-            <span className="ml-1 px-1.5 py-0.2 bg-warning-200 dark:bg-warning-500/30 text-warning-800 dark:text-warning-200 rounded-full font-mono text-[10px]">{attendances.filter(r => r.requiresManagerApproval || r.notes?.includes("[PENDIENTE_VALIDACION_DNI]")).length}</span>
+            <span className="ml-1 px-1.5 py-0.2 bg-warning-200 dark:bg-warning-500/30 text-warning-800 dark:text-warning-200 rounded-full font-mono text-[11px]">{attendances.filter(r => r.requiresManagerApproval || r.notes?.includes("[PENDIENTE_VALIDACION_DNI]")).length}</span>
           </button>
         </div>
       )}
@@ -1111,7 +1111,7 @@ export default function AttendancePage() {
           footer={
             <button
               onClick={() => setJobResultModal(null)}
-              className="bg-emerald-500 hover:bg-emerald-400 w-full py-2.5 rounded-xl text-slate-950 font-semibold text-xs shadow-lg transition-colors"
+              className="bg-emerald-500 hover:bg-emerald-400 w-full py-2.5 rounded-xl text-surface-950 font-semibold text-xs shadow-lg transition-colors"
             >
               Entendido
             </button>
@@ -1120,7 +1120,7 @@ export default function AttendancePage() {
           <div className="divide-y divide-surface-200 dark:divide-white/5 rounded-2xl bg-surface-100 dark:bg-black/40 border border-surface-200 dark:border-white/5 p-3 text-xs">
             {Object.entries(jobResultModal.details).map(([key, val]) => (
               <div key={key} className="py-2.5 flex justify-between items-center">
-                <span className="text-surface-600 dark:text-slate-400">{key}:</span>
+                <span className="text-surface-600 dark:text-surface-400">{key}:</span>
                 <span className="font-semibold text-surface-900 dark:text-white font-mono">{String(val)}</span>
               </div>
             ))}

@@ -268,7 +268,7 @@ export function TimeOffRequestModal({ isOpen, onClose, onSuccess }: TimeOffReque
 
           <div className="space-y-1.5">
             <span className="block text-xs font-semibold text-surface-900 dark:text-surface-100">
-              Adjuntar Sustento (Foto o PDF) <span className="text-[10px] text-surface-400 font-normal">(Opcional)</span>
+              Adjuntar Sustento (Foto o PDF) <span className="text-[11px] text-surface-400 font-normal">(Opcional)</span>
             </span>
             <button
               type="button"
@@ -292,7 +292,7 @@ export function TimeOffRequestModal({ isOpen, onClose, onSuccess }: TimeOffReque
                   <p className="text-sm font-bold text-primary-700 dark:text-primary-300 text-center truncate max-w-xs">
                     {file.name}
                   </p>
-                  <p className="text-[10px] font-semibold text-primary-600/70 dark:text-primary-400/70 mt-1 uppercase">
+                  <p className="text-[11px] font-semibold text-primary-600/70 dark:text-primary-400/70 mt-1 uppercase">
                     {(file.size / 1024 / 1024).toFixed(2)} MB • Toca para cambiar
                   </p>
                 </>

@@ -246,7 +246,7 @@ export function EmployeeProfileModal({
         <button
           type="button"
           onClick={onClose}
-          className="h-10 px-4 rounded-xl bg-surface-100 hover:bg-surface-200 text-surface-700 dark:bg-surface-800 dark:hover:bg-surface-700 dark:text-slate-300 text-xs font-semibold transition cursor-pointer"
+          className="h-10 px-4 rounded-xl bg-surface-100 hover:bg-surface-200 text-surface-700 dark:bg-surface-800 dark:hover:bg-surface-700 dark:text-surface-300 text-xs font-semibold transition cursor-pointer"
         >
           Cerrar
         </button>
@@ -286,15 +286,15 @@ export function EmployeeProfileModal({
                 <h3 className="font-bold text-base text-surface-900 dark:text-white">
                   {fullName}
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-primary-100 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase bg-primary-100 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-500/30">
                   {user?.role || "EMPLEADO"}
                 </span>
               </div>
-              <p className="text-xs text-surface-500 dark:text-slate-400 font-sans">
+              <p className="text-xs text-surface-500 dark:text-surface-400 font-sans">
                 {user?.email}
               </p>
               <div className="flex items-center gap-2 mt-1">
-                <span className="text-[11px] font-mono text-surface-700 dark:text-slate-300 bg-surface-200/60 dark:bg-surface-800 px-2 py-0.5 rounded">
+                <span className="text-[11px] font-mono text-surface-700 dark:text-surface-300 bg-surface-200/60 dark:bg-surface-800 px-2 py-0.5 rounded">
                   DNI: {dni}
                 </span>
                 {user?.documentId && (
@@ -314,7 +314,7 @@ export function EmployeeProfileModal({
           {/* Quick Indicator Badge (Historial Global 90 días) */}
           {incidentsData && (
             <div className="flex sm:flex-col items-end gap-1.5 justify-between border-t sm:border-t-0 pt-2 sm:pt-0 border-surface-200 dark:border-white/5">
-              <span className="text-[11px] text-surface-500 dark:text-slate-400 font-medium">
+              <span className="text-[11px] text-surface-500 dark:text-surface-400 font-medium">
                 Puntualidad Global (90 días)
               </span>
               <div className="flex items-center gap-2">
@@ -329,7 +329,7 @@ export function EmployeeProfileModal({
                   {incidentsData.periods.all90Days.metrics.punctualityRate}%
                 </span>
                 <span className={clsx(
-                  "px-2 py-0.5 rounded-full text-[10px] font-bold",
+                  "px-2 py-0.5 rounded-full text-[11px] font-bold",
                   totalIncidentsCount === 0
                     ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/20"
                     : "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/20"
@@ -352,7 +352,7 @@ export function EmployeeProfileModal({
               "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer",
               activeTab === "perfil"
                 ? "bg-white dark:bg-surface-700 text-surface-900 dark:text-white shadow-xs"
-                : "text-surface-600 dark:text-slate-400 hover:text-surface-900 dark:hover:text-white"
+                : "text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-white"
             )}
           >
             <Clock className="w-3.5 h-3.5 text-primary-500" />
@@ -365,17 +365,17 @@ export function EmployeeProfileModal({
               "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer",
               activeTab === "incidencias"
                 ? "bg-white dark:bg-surface-700 text-surface-900 dark:text-white shadow-xs"
-                : "text-surface-600 dark:text-slate-400 hover:text-surface-900 dark:hover:text-white"
+                : "text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-white"
             )}
           >
             <AlertTriangle className="w-3.5 h-3.5 text-warning-500" />
             <span>Historial de Incidencias</span>
             {totalIncidentsCount > 0 ? (
-              <span className="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
+              <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
                 {totalIncidentsCount} registradas
               </span>
             ) : (
-              <span className="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+              <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
                 0 incidencias
               </span>
             )}
@@ -396,12 +396,12 @@ export function EmployeeProfileModal({
                 <div className="font-semibold text-sm text-surface-900 dark:text-white">
                   {sched?.name || "Horario Regular Administrativo"}
                 </div>
-                <div className="text-xs text-surface-600 dark:text-slate-400 font-mono">
-                  Entrada: <span className="font-bold text-surface-800 dark:text-slate-200">{schedEntry}</span>
+                <div className="text-xs text-surface-600 dark:text-surface-400 font-mono">
+                  Entrada: <span className="font-bold text-surface-800 dark:text-surface-200">{schedEntry}</span>
                   {" • "}
-                  Salida: <span className="font-bold text-surface-800 dark:text-slate-200">{schedExit}</span>
+                  Salida: <span className="font-bold text-surface-800 dark:text-surface-200">{schedExit}</span>
                 </div>
-                <div className="text-[11px] text-surface-500 dark:text-slate-500">
+                <div className="text-[11px] text-surface-500 dark:text-surface-500">
                   Tolerancia: {sched?.toleranceMinutes ?? 5} min • {sched?.isSplit ? "Jornada Partida (2 Tramos)" : "Jornada Continua"}
                 </div>
               </div>
@@ -415,11 +415,11 @@ export function EmployeeProfileModal({
                 <div className="font-semibold text-sm text-surface-900 dark:text-white">
                   {record.location?.name || "Miraflores Central"}
                 </div>
-                <div className="text-xs text-surface-600 dark:text-slate-400 flex items-center gap-1.5">
+                <div className="text-xs text-surface-600 dark:text-surface-400 flex items-center gap-1.5">
                   <MapPin className="w-3 h-3 text-surface-400" />
                   <span>{record.location?.address || "Av. Pardo 540, Miraflores"}</span>
                 </div>
-                <div className="text-[11px] text-surface-500 dark:text-slate-500">
+                <div className="text-[11px] text-surface-500 dark:text-surface-500">
                   Dispositivo: {record.kiosk?.name || "Tótem Lobby #01"}
                 </div>
               </div>
@@ -428,7 +428,7 @@ export function EmployeeProfileModal({
             {/* Section 2: Detalle de la Marcación del Día */}
             <div className="p-4 rounded-xl bg-surface-50 dark:bg-surface-900/40 border border-surface-200 dark:border-white/5 space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-surface-200 dark:border-white/5">
-                <div className="flex items-center gap-2 text-xs font-bold text-surface-800 dark:text-slate-200 uppercase tracking-wider">
+                <div className="flex items-center gap-2 text-xs font-bold text-surface-800 dark:text-surface-200 uppercase tracking-wider">
                   <Calendar className="w-3.5 h-3.5 text-warning-500" />
                   <span>Registro del Día: {dateFormatted}</span>
                 </div>
@@ -437,21 +437,21 @@ export function EmployeeProfileModal({
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div className="p-2.5 rounded-lg bg-surface-100 dark:bg-surface-800/60">
-                  <span className="text-[10px] text-surface-500 dark:text-slate-400 block mb-0.5">Entrada Real</span>
+                  <span className="text-[11px] text-surface-500 dark:text-surface-400 block mb-0.5">Entrada Real</span>
                   <span className="font-mono font-bold text-surface-900 dark:text-white">{entryTimeFormatted}</span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-surface-100 dark:bg-surface-800/60">
-                  <span className="text-[10px] text-surface-500 dark:text-slate-400 block mb-0.5">Salida Real</span>
+                  <span className="text-[11px] text-surface-500 dark:text-surface-400 block mb-0.5">Salida Real</span>
                   <span className="font-mono font-bold text-surface-900 dark:text-white">{exitTimeFormatted}</span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-surface-100 dark:bg-surface-800/60">
-                  <span className="text-[10px] text-surface-500 dark:text-slate-400 block mb-0.5">Tardanza</span>
+                  <span className="text-[11px] text-surface-500 dark:text-surface-400 block mb-0.5">Tardanza</span>
                   <span className={`font-mono font-bold ${record.lateMinutes ? 'text-warning-600 dark:text-warning-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                     {record.lateMinutes ? `+${record.lateMinutes} min` : "0 min (Puntual)"}
                   </span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-surface-100 dark:bg-surface-800/60">
-                  <span className="text-[10px] text-surface-500 dark:text-slate-400 block mb-0.5">Horas Laboradas</span>
+                  <span className="text-[11px] text-surface-500 dark:text-surface-400 block mb-0.5">Horas Laboradas</span>
                   <span className="font-mono font-bold text-surface-900 dark:text-white">
                     {record.workedMinutes ? `${Math.floor(record.workedMinutes / 60)}h ${record.workedMinutes % 60}m` : "-"}
                   </span>
@@ -461,7 +461,7 @@ export function EmployeeProfileModal({
               {record.notes && (
                 <div className="p-2.5 rounded-lg bg-info-50/60 dark:bg-info-950/20 border border-info-200/50 dark:border-info-500/20 text-xs">
                   <span className="font-semibold text-info-800 dark:text-info-300">Nota de auditoría: </span>
-                  <span className="text-surface-700 dark:text-slate-300">{record.notes}</span>
+                  <span className="text-surface-700 dark:text-surface-300">{record.notes}</span>
                 </div>
               )}
             </div>
@@ -472,7 +472,7 @@ export function EmployeeProfileModal({
         {activeTab === "incidencias" && (
           <div className="space-y-4 animate-fade-in">
             {isLoadingIncidents ? (
-              <div className="py-12 flex flex-col items-center justify-center gap-3 text-surface-500 dark:text-slate-400">
+              <div className="py-12 flex flex-col items-center justify-center gap-3 text-surface-500 dark:text-surface-400">
                 <Loader2 className="w-8 h-8 animate-spin text-primary-500" />
                 <p className="text-xs font-semibold">Cargando métricas de incidencias...</p>
               </div>
@@ -480,7 +480,7 @@ export function EmployeeProfileModal({
               <>
                 {/* Period Selector Bar */}
                 <div className="p-2 rounded-xl bg-surface-100/80 dark:bg-surface-800/60 border border-surface-200/60 dark:border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="text-xs font-bold text-surface-700 dark:text-slate-300 flex items-center gap-1.5 pl-1.5">
+                  <div className="text-xs font-bold text-surface-700 dark:text-surface-300 flex items-center gap-1.5 pl-1.5">
                     <CalendarDays className="w-3.5 h-3.5 text-primary-500" />
                     <span>Filtrar por período:</span>
                   </div>
@@ -492,11 +492,11 @@ export function EmployeeProfileModal({
                         "px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5",
                         selectedPeriod === "all90Days"
                           ? "bg-white dark:bg-surface-700 text-surface-900 dark:text-white shadow-xs font-bold ring-1 ring-black/5 dark:ring-white/10"
-                          : "text-surface-600 dark:text-slate-400 hover:text-surface-900 dark:hover:text-white"
+                          : "text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-white"
                       )}
                     >
                       <span>Últimos 90 días</span>
-                      <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-surface-200 dark:bg-surface-800 font-mono font-bold">
+                      <span className="px-1.5 py-0.2 rounded-full text-[11px] bg-surface-200 dark:bg-surface-800 font-mono font-bold">
                         {incidentsData.totalIncidentsCount}
                       </span>
                     </button>
@@ -507,15 +507,15 @@ export function EmployeeProfileModal({
                         "px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5",
                         selectedPeriod === "previousMonth"
                           ? "bg-white dark:bg-surface-700 text-surface-900 dark:text-white shadow-xs font-bold ring-1 ring-black/5 dark:ring-white/10"
-                          : "text-surface-600 dark:text-slate-400 hover:text-surface-900 dark:hover:text-white"
+                          : "text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-white"
                       )}
                     >
                       <span className="capitalize">{incidentsData.periods.previousMonth.shortName}</span>
                       <span className={clsx(
-                        "px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold",
+                        "px-1.5 py-0.2 rounded-full text-[11px] font-mono font-bold",
                         incidentsData.periods.previousMonth.metrics.latesCount > 0
                           ? "bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300"
-                          : "bg-surface-200 dark:bg-surface-800 text-surface-600 dark:text-slate-400"
+                          : "bg-surface-200 dark:bg-surface-800 text-surface-600 dark:text-surface-400"
                       )}>
                         {incidentsData.periods.previousMonth.metrics.latesCount}
                       </span>
@@ -527,12 +527,12 @@ export function EmployeeProfileModal({
                         "px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5",
                         selectedPeriod === "currentMonth"
                           ? "bg-white dark:bg-surface-700 text-surface-900 dark:text-white shadow-xs font-bold ring-1 ring-black/5 dark:ring-white/10"
-                          : "text-surface-600 dark:text-slate-400 hover:text-surface-900 dark:hover:text-white"
+                          : "text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-white"
                       )}
                     >
                       <span className="capitalize">{incidentsData.periods.currentMonth.shortName} (Actual)</span>
                       <span className={clsx(
-                        "px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold",
+                        "px-1.5 py-0.2 rounded-full text-[11px] font-mono font-bold",
                         incidentsData.periods.currentMonth.metrics.latesCount > 0
                           ? "bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300"
                           : "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
@@ -552,23 +552,23 @@ export function EmployeeProfileModal({
                         <Timer className="w-3.5 h-3.5" />
                         <span>Esta Semana</span>
                       </div>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-200/60 dark:bg-surface-800 text-surface-600 dark:text-slate-300 font-mono">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-surface-200/60 dark:bg-surface-800 text-surface-600 dark:text-surface-300 font-mono">
                         {incidentsData.periods.week.rangeLabel || "Lun - Dom"}
                       </span>
                     </div>
 
                     <div className="space-y-1.5">
                       <div className="flex items-baseline justify-between">
-                        <span className="text-xs text-surface-600 dark:text-slate-400">Tardanzas:</span>
+                        <span className="text-xs text-surface-600 dark:text-surface-400">Tardanzas:</span>
                         <div className="text-right">
                           <span className={clsx(
                             "text-sm font-bold font-mono",
-                            incidentsData.periods.week.metrics.latesCount > 0 ? "text-amber-600 dark:text-amber-400" : "text-surface-800 dark:text-slate-200"
+                            incidentsData.periods.week.metrics.latesCount > 0 ? "text-amber-600 dark:text-amber-400" : "text-surface-800 dark:text-surface-200"
                           )}>
                             {incidentsData.periods.week.metrics.latesCount} {incidentsData.periods.week.metrics.latesCount === 1 ? "vez" : "veces"}
                           </span>
                           {incidentsData.periods.week.metrics.lateMinutesTotal > 0 && (
-                            <span className="text-[10px] text-amber-600 dark:text-amber-400 block font-mono">
+                            <span className="text-[11px] text-amber-600 dark:text-amber-400 block font-mono">
                               +{incidentsData.periods.week.metrics.lateMinutesTotal} min totales
                             </span>
                           )}
@@ -576,17 +576,17 @@ export function EmployeeProfileModal({
                       </div>
 
                       <div className="flex items-baseline justify-between border-t border-surface-200/60 dark:border-white/5 pt-1.5">
-                        <span className="text-xs text-surface-600 dark:text-slate-400">Inasistencias:</span>
+                        <span className="text-xs text-surface-600 dark:text-surface-400">Inasistencias:</span>
                         <span className={clsx(
                           "text-sm font-bold font-mono",
-                          incidentsData.periods.week.metrics.absencesCount > 0 ? "text-rose-600 dark:text-rose-400" : "text-surface-800 dark:text-slate-200"
+                          incidentsData.periods.week.metrics.absencesCount > 0 ? "text-rose-600 dark:text-rose-400" : "text-surface-800 dark:text-surface-200"
                         )}>
                           {incidentsData.periods.week.metrics.absencesCount} {incidentsData.periods.week.metrics.absencesCount === 1 ? "falta" : "faltas"}
                         </span>
                       </div>
 
                       <div className="flex items-baseline justify-between border-t border-surface-200/60 dark:border-white/5 pt-1.5">
-                        <span className="text-xs text-surface-600 dark:text-slate-400">A tiempo:</span>
+                        <span className="text-xs text-surface-600 dark:text-surface-400">A tiempo:</span>
                         <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
                           {incidentsData.periods.week.metrics.presentsCount} días
                         </span>
@@ -601,23 +601,23 @@ export function EmployeeProfileModal({
                         <CalendarDays className="w-3.5 h-3.5" />
                         <span>{activePeriodData.label}</span>
                       </div>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-200/60 dark:bg-surface-800 text-surface-600 dark:text-slate-300 font-mono">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-surface-200/60 dark:bg-surface-800 text-surface-600 dark:text-surface-300 font-mono">
                         {activePeriodData.metrics.totalRecords} días reg.
                       </span>
                     </div>
 
                     <div className="space-y-1.5">
                       <div className="flex items-baseline justify-between">
-                        <span className="text-xs text-surface-600 dark:text-slate-400">Tardanzas:</span>
+                        <span className="text-xs text-surface-600 dark:text-surface-400">Tardanzas:</span>
                         <div className="text-right">
                           <span className={clsx(
                             "text-sm font-bold font-mono",
-                            activePeriodData.metrics.latesCount > 0 ? "text-amber-600 dark:text-amber-400" : "text-surface-800 dark:text-slate-200"
+                            activePeriodData.metrics.latesCount > 0 ? "text-amber-600 dark:text-amber-400" : "text-surface-800 dark:text-surface-200"
                           )}>
                             {activePeriodData.metrics.latesCount} {activePeriodData.metrics.latesCount === 1 ? "vez" : "veces"}
                           </span>
                           {activePeriodData.metrics.lateMinutesTotal > 0 && (
-                            <span className="text-[10px] text-amber-600 dark:text-amber-400 block font-mono">
+                            <span className="text-[11px] text-amber-600 dark:text-amber-400 block font-mono">
                               +{activePeriodData.metrics.lateMinutesTotal} min totales
                             </span>
                           )}
@@ -625,17 +625,17 @@ export function EmployeeProfileModal({
                       </div>
 
                       <div className="flex items-baseline justify-between border-t border-surface-200/60 dark:border-white/5 pt-1.5">
-                        <span className="text-xs text-surface-600 dark:text-slate-400">Inasistencias:</span>
+                        <span className="text-xs text-surface-600 dark:text-surface-400">Inasistencias:</span>
                         <span className={clsx(
                           "text-sm font-bold font-mono",
-                          activePeriodData.metrics.absencesCount > 0 ? "text-rose-600 dark:text-rose-400" : "text-surface-800 dark:text-slate-200"
+                          activePeriodData.metrics.absencesCount > 0 ? "text-rose-600 dark:text-rose-400" : "text-surface-800 dark:text-surface-200"
                         )}>
                           {activePeriodData.metrics.absencesCount} {activePeriodData.metrics.absencesCount === 1 ? "falta" : "faltas"}
                         </span>
                       </div>
 
                       <div className="flex items-baseline justify-between border-t border-surface-200/60 dark:border-white/5 pt-1.5">
-                        <span className="text-xs text-surface-600 dark:text-slate-400">Justificados:</span>
+                        <span className="text-xs text-surface-600 dark:text-surface-400">Justificados:</span>
                         <span className="text-xs font-semibold text-sky-600 dark:text-sky-400 font-mono">
                           {activePeriodData.metrics.justifiedCount} permisos
                         </span>
@@ -650,7 +650,7 @@ export function EmployeeProfileModal({
                         <Percent className="w-3.5 h-3.5" />
                         <span>Puntualidad</span>
                       </div>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-200/60 dark:bg-surface-800 text-surface-600 dark:text-slate-300 font-mono">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-surface-200/60 dark:bg-surface-800 text-surface-600 dark:text-surface-300 font-mono">
                         {activePeriodData.label.slice(0, 15)}
                       </span>
                     </div>
@@ -667,7 +667,7 @@ export function EmployeeProfileModal({
                         )}>
                           {activePeriodData.metrics.punctualityRate}%
                         </span>
-                        <span className="text-[11px] text-surface-500 dark:text-slate-400 text-right">
+                        <span className="text-[11px] text-surface-500 dark:text-surface-400 text-right">
                           {activePeriodData.metrics.presentsCount} a tiempo
                         </span>
                       </div>
@@ -687,7 +687,7 @@ export function EmployeeProfileModal({
                         />
                       </div>
 
-                      <div className="text-[11px] text-surface-500 dark:text-slate-400 truncate">
+                      <div className="text-[11px] text-surface-500 dark:text-surface-400 truncate">
                         {activePeriodData.metrics.totalRecords} días evaluados en este período
                       </div>
                     </div>
@@ -716,13 +716,13 @@ export function EmployeeProfileModal({
                 {/* Timeline / Incidents List */}
                 <div className="space-y-2.5 pt-1">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-xs font-bold text-surface-800 dark:text-slate-200 uppercase tracking-wider">
+                    <div className="flex items-center gap-2 text-xs font-bold text-surface-800 dark:text-surface-200 uppercase tracking-wider">
                       <History className="w-3.5 h-3.5 text-primary-500" />
                       <span>
                         Historial de Incidencias: {activePeriodData.label}
                       </span>
                     </div>
-                    <span className="text-[11px] text-surface-500 dark:text-slate-400">
+                    <span className="text-[11px] text-surface-500 dark:text-surface-400">
                       {displayedIncidents.length} {displayedIncidents.length === 1 ? "registro encontrado" : "registros encontrados"}
                     </span>
                   </div>
@@ -735,7 +735,7 @@ export function EmployeeProfileModal({
                       <h4 className="font-bold text-sm text-surface-900 dark:text-white">
                         ¡Sin incidencias en {activePeriodData.label}!
                       </h4>
-                      <p className="text-xs text-surface-500 dark:text-slate-400 max-w-sm mx-auto">
+                      <p className="text-xs text-surface-500 dark:text-surface-400 max-w-sm mx-auto">
                         Este colaborador no registra tardanzas ni inasistencias en el período seleccionado ({activePeriodData.label}).
                       </p>
                       {selectedPeriod === "currentMonth" && incidentsData.totalIncidentsCount > 0 && (
@@ -772,7 +772,7 @@ export function EmployeeProfileModal({
                                   {incidentDateFormatted}
                                 </span>
                                 {incident.locationName && (
-                                  <span className="text-[10px] text-surface-500 dark:text-slate-400 flex items-center gap-1">
+                                  <span className="text-[11px] text-surface-500 dark:text-surface-400 flex items-center gap-1">
                                     • {incident.locationName}
                                   </span>
                                 )}
@@ -784,9 +784,9 @@ export function EmployeeProfileModal({
                               />
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-surface-600 dark:text-slate-400 font-mono">
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-surface-600 dark:text-surface-400 font-mono">
                               <div>
-                                Entrada: <span className="font-bold text-surface-800 dark:text-slate-200">{entryFormatted}</span>
+                                Entrada: <span className="font-bold text-surface-800 dark:text-surface-200">{entryFormatted}</span>
                                 {incident.lateMinutes && incident.lateMinutes > 0 && (
                                   <span className="text-warning-600 dark:text-warning-400 font-bold ml-1">
                                     (+{incident.lateMinutes} min tarde)
@@ -794,12 +794,12 @@ export function EmployeeProfileModal({
                                 )}
                               </div>
                               <div>
-                                Salida: <span className="font-bold text-surface-800 dark:text-slate-200">{exitFormatted}</span>
+                                Salida: <span className="font-bold text-surface-800 dark:text-surface-200">{exitFormatted}</span>
                               </div>
                             </div>
 
                             {incident.notes && (
-                              <div className="p-2 rounded-lg bg-surface-100 dark:bg-surface-800/80 text-[11px] text-surface-700 dark:text-slate-300 flex items-start gap-1.5">
+                              <div className="p-2 rounded-lg bg-surface-100 dark:bg-surface-800/80 text-[11px] text-surface-700 dark:text-surface-300 flex items-start gap-1.5">
                                 <FileText className="w-3.5 h-3.5 text-surface-400 shrink-0 mt-0.5" />
                                 <span>{incident.notes}</span>
                               </div>
@@ -812,7 +812,7 @@ export function EmployeeProfileModal({
                 </div>
               </>
             ) : (
-              <div className="p-6 text-center text-xs text-surface-500 dark:text-slate-400">
+              <div className="p-6 text-center text-xs text-surface-500 dark:text-surface-400">
                 No se pudo cargar la información de incidencias.
               </div>
             )}

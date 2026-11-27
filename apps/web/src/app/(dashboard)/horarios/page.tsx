@@ -321,16 +321,16 @@ export default function SchedulesPage() {
           <div>
             <div className="flex items-center space-x-2">
               <h3 className="text-sm font-bold text-surface-900 dark:text-white">Esquema de Rotativas y Horarios Partidos Activo</h3>
-              <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-primary-100 dark:bg-emerald-500/20 text-primary-700 dark:text-emerald-300 border border-primary-200 dark:border-emerald-500/30">AUDITADO</span>
+              <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-primary-100 dark:bg-emerald-500/20 text-primary-700 dark:text-emerald-300 border border-primary-200 dark:border-emerald-500/30">AUDITADO</span>
             </div>
-            <p className="text-xs text-surface-600 dark:text-slate-300 mt-1 max-w-3xl">
+            <p className="text-xs text-surface-600 dark:text-surface-300 mt-1 max-w-3xl">
               Los turnos partidos registran doble tramo de marcación en kiosk con validación horaria de entrada, receso y salida efectiva de la jornada.
             </p>
           </div>
         </div>
         <Link 
           href="/horarios/matriz"
-          className="shrink-0 px-4 py-2 bg-surface-200 dark:bg-white/5 hover:bg-surface-300 dark:hover:bg-white/10 text-surface-800 dark:text-slate-200 border border-surface-300 dark:border-white/10 rounded-xl text-xs font-semibold transition flex items-center space-x-2 cursor-pointer"
+          className="shrink-0 px-4 py-2 bg-surface-200 dark:bg-white/5 hover:bg-surface-300 dark:hover:bg-white/10 text-surface-800 dark:text-surface-200 border border-surface-300 dark:border-white/10 rounded-xl text-xs font-semibold transition flex items-center space-x-2 cursor-pointer"
         >
           <span>Ver Matriz de Rotación Semanal</span>
           <ChevronDown className="w-3.5 h-3.5 -rotate-90" />
@@ -382,12 +382,12 @@ export default function SchedulesPage() {
             {isLoading ? (
               <div className="text-center py-12">
                 <RefreshCw className="w-8 h-8 text-primary-500 dark:text-emerald-500 animate-spin mx-auto mb-4" />
-                <p className="text-surface-500 dark:text-slate-400">Cargando horarios...</p>
+                <p className="text-surface-500 dark:text-surface-400">Cargando horarios...</p>
               </div>
             ) : filteredSchedules.length === 0 ? (
               <div className="text-center py-12 bg-surface-50 dark:bg-white/[0.02] rounded-3xl border border-dashed border-surface-200 dark:border-white/10">
-                <ClockAlert className="w-12 h-12 text-surface-400 dark:text-slate-600 mx-auto mb-4" />
-                <p className="text-surface-500 dark:text-slate-400 text-lg font-semibold">Sin horarios encontrados</p>
+                <ClockAlert className="w-12 h-12 text-surface-400 dark:text-surface-600 mx-auto mb-4" />
+                <p className="text-surface-500 dark:text-surface-400 text-lg font-semibold">Sin horarios encontrados</p>
               </div>
             ) : (
               filteredSchedules.map((sch) => {
@@ -420,23 +420,23 @@ export default function SchedulesPage() {
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-lg font-bold text-surface-900 dark:text-white tracking-tight">{sch.name}</h3>
                           {sch.isActive ? (
-                            <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full border ${
+                            <span className={`px-2 py-0.5 text-[11px] font-bold rounded-full border ${
                               accentColor === 'cyan' ? 'bg-info-50 dark:bg-cyan-500/15 text-info-700 dark:text-cyan-300 border-info-200 dark:border-cyan-500/30' :
                               accentColor === 'indigo' ? 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/30' :
                               'bg-primary-50 dark:bg-emerald-500/15 text-primary-700 dark:text-emerald-300 border-primary-200 dark:border-emerald-500/30'
                             }`}>Activo</span>
                           ) : (
-                            <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-surface-200 dark:bg-slate-800 text-surface-600 dark:text-slate-400 border border-surface-300 dark:border-slate-700">Inactivo</span>
+                            <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-surface-200 dark:bg-surface-800 text-surface-600 dark:text-surface-400 border border-surface-300 dark:border-surface-700">Inactivo</span>
                           )}
                           {sch.isSplit && (
-                            <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-info-50 dark:bg-cyan-500/20 text-info-700 dark:text-cyan-300 border border-info-200 dark:border-cyan-500/30">Partido (2 Tramos)</span>
+                            <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-info-50 dark:bg-cyan-500/20 text-info-700 dark:text-cyan-300 border border-info-200 dark:border-cyan-500/30">Partido (2 Tramos)</span>
                           )}
                           {isNightShift && !sch.isSplit && (
-                            <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">Nocturno</span>
+                            <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">Nocturno</span>
                           )}
                         </div>
-                        <p className="text-xs text-surface-500 dark:text-slate-400 mt-1">
-                          Sede: <span className="text-surface-800 dark:text-slate-200 font-medium">{sch.location ? sch.location.name : "Global"}</span> • Jornada neta: <span className={`font-semibold ${
+                        <p className="text-xs text-surface-500 dark:text-surface-400 mt-1">
+                          Sede: <span className="text-surface-800 dark:text-surface-200 font-medium">{sch.location ? sch.location.name : "Global"}</span> • Jornada neta: <span className={`font-semibold ${
                             accentColor === 'cyan' ? 'text-info-600 dark:text-cyan-400' : accentColor === 'indigo' ? 'text-indigo-600 dark:text-indigo-400' : 'text-primary-600 dark:text-emerald-400'
                           }`}>{duration}</span> • Tol: <span className="text-warning-600 dark:text-amber-300 font-mono">{sch.toleranceMinutes} min</span>
                         </p>
@@ -470,23 +470,23 @@ export default function SchedulesPage() {
                         {/* Tramo 1 */}
                         <div className="bg-surface-100 dark:bg-command-bg p-4 rounded-2xl border border-surface-200 dark:border-white/5">
                           <div className="flex items-center justify-between mb-2">
-                            <span className="text-[10px] font-bold uppercase text-info-600 dark:text-cyan-400 tracking-wider">Tramo 1 (Ingreso)</span>
+                            <span className="text-[11px] font-bold uppercase text-info-600 dark:text-cyan-400 tracking-wider">Tramo 1 (Ingreso)</span>
                           </div>
                           <div className="flex items-center justify-between">
-                            <div><span className="text-[10px] text-surface-500 dark:text-slate-400 block">Entrada 1</span><span className="text-xl font-black text-surface-900 dark:text-white font-mono">{entryStr}</span></div>
-                            <span className="text-xs text-surface-400 dark:text-slate-600">→</span>
-                            <div className="text-right"><span className="text-[10px] text-surface-500 dark:text-slate-400 block">Salida 1</span><span className="text-xl font-black text-surface-900 dark:text-white font-mono">{exitStr}</span></div>
+                            <div><span className="text-[11px] text-surface-500 dark:text-surface-400 block">Entrada 1</span><span className="text-xl font-black text-surface-900 dark:text-white font-mono">{entryStr}</span></div>
+                            <span className="text-xs text-surface-400 dark:text-surface-600">→</span>
+                            <div className="text-right"><span className="text-[11px] text-surface-500 dark:text-surface-400 block">Salida 1</span><span className="text-xl font-black text-surface-900 dark:text-white font-mono">{exitStr}</span></div>
                           </div>
                         </div>
                         {/* Tramo 2 */}
                         <div className="bg-surface-100 dark:bg-command-bg p-4 rounded-2xl border border-surface-200 dark:border-white/5">
                           <div className="flex items-center justify-between mb-2">
-                            <span className="text-[10px] font-bold uppercase text-primary-600 dark:text-emerald-400 tracking-wider">Tramo 2 (Retorno)</span>
+                            <span className="text-[11px] font-bold uppercase text-primary-600 dark:text-emerald-400 tracking-wider">Tramo 2 (Retorno)</span>
                           </div>
                           <div className="flex items-center justify-between">
-                            <div><span className="text-[10px] text-surface-500 dark:text-slate-400 block">Entrada 2</span><span className="text-xl font-black text-surface-900 dark:text-white font-mono">{entryStr2 || "--:--"}</span></div>
-                            <span className="text-xs text-surface-400 dark:text-slate-600">→</span>
-                            <div className="text-right"><span className="text-[10px] text-surface-500 dark:text-slate-400 block">Salida 2</span><span className="text-xl font-black text-surface-900 dark:text-white font-mono">{exitStr2 || "--:--"}</span></div>
+                            <div><span className="text-[11px] text-surface-500 dark:text-surface-400 block">Entrada 2</span><span className="text-xl font-black text-surface-900 dark:text-white font-mono">{entryStr2 || "--:--"}</span></div>
+                            <span className="text-xs text-surface-400 dark:text-surface-600">→</span>
+                            <div className="text-right"><span className="text-[11px] text-surface-500 dark:text-surface-400 block">Salida 2</span><span className="text-xl font-black text-surface-900 dark:text-white font-mono">{exitStr2 || "--:--"}</span></div>
                           </div>
                         </div>
                       </div>
@@ -500,7 +500,7 @@ export default function SchedulesPage() {
                             {isNightShift ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
                           </div>
                           <div>
-                            <span className="text-[10px] uppercase font-bold text-surface-500 dark:text-slate-400 block tracking-wider">Entrada Oficial</span>
+                            <span className="text-[11px] uppercase font-bold text-surface-500 dark:text-surface-400 block tracking-wider">Entrada Oficial</span>
                             <div className="flex items-baseline space-x-2">
                               <span className="text-2xl font-black text-surface-900 dark:text-white font-mono">{entryStr}</span>
                             </div>
@@ -514,7 +514,7 @@ export default function SchedulesPage() {
                             {isNightShift ? <Sun className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
                           </div>
                           <div>
-                            <span className="text-[10px] uppercase font-bold text-surface-500 dark:text-slate-400 block tracking-wider">Salida Oficial</span>
+                            <span className="text-[11px] uppercase font-bold text-surface-500 dark:text-surface-400 block tracking-wider">Salida Oficial</span>
                             <div className="flex items-baseline space-x-2">
                               <span className="text-2xl font-black text-surface-900 dark:text-white font-mono">{exitStr}</span>
                             </div>
@@ -526,7 +526,7 @@ export default function SchedulesPage() {
                     {/* Days Badges & Assignment Footer */}
                     <div className="pt-4 border-t border-surface-200 dark:border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-center space-x-1.5">
-                        <span className="text-xs text-surface-500 dark:text-slate-400 mr-2 font-medium">Días:</span>
+                        <span className="text-xs text-surface-500 dark:text-surface-400 mr-2 font-medium">Días:</span>
                         {DAYS.map((d) => {
                           const active = Boolean(sch.workdaysMask & d.bit);
                           return (
@@ -535,7 +535,7 @@ export default function SchedulesPage() {
                               className={`w-7 h-7 rounded-lg font-mono text-[11px] font-bold flex items-center justify-center transition-colors ${
                                 active
                                   ? `bg-primary-100 dark:bg-emerald-500/20 text-primary-700 dark:text-emerald-300 border border-primary-300 dark:border-emerald-500/30`
-                                  : `bg-surface-100 dark:bg-white/[0.02] text-surface-400 dark:text-slate-600 border border-surface-200 dark:border-white/5`
+                                  : `bg-surface-100 dark:bg-white/[0.02] text-surface-400 dark:text-surface-600 border border-surface-200 dark:border-white/5`
                               }`}
                             >
                               {d.label}
@@ -544,12 +544,12 @@ export default function SchedulesPage() {
                         })}
                       </div>
                       <div className="flex items-center space-x-3">
-                        <div className="flex items-center space-x-2 text-sm text-surface-800 dark:text-slate-300">
+                        <div className="flex items-center space-x-2 text-sm text-surface-800 dark:text-surface-300">
                           <Users className={`w-4 h-4 ${
                             accentColor === 'cyan' ? 'text-info-600 dark:text-cyan-400' : accentColor === 'indigo' ? 'text-indigo-600 dark:text-indigo-400' : 'text-primary-600 dark:text-emerald-400'
                           }`} />
                           <span className="font-bold text-surface-900 dark:text-white">{sch._count?.userSchedules || 0}</span>
-                          <span className="text-surface-500 dark:text-slate-400 text-xs">asignados</span>
+                          <span className="text-surface-500 dark:text-surface-400 text-xs">asignados</span>
                         </div>
                       </div>
                     </div>
@@ -566,24 +566,24 @@ export default function SchedulesPage() {
                   <div className="w-3 h-3 rounded-full bg-primary-500 dark:bg-emerald-400 animate-pulse"></div>
                   <h3 className="text-base font-extrabold text-surface-900 dark:text-white">Inspector &amp; Reglas Operativas</h3>
                 </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-primary-50 dark:bg-emerald-500/10 text-primary-700 dark:text-emerald-400 border border-primary-200 dark:border-emerald-500/30">EN VIVO</span>
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-primary-50 dark:bg-emerald-500/10 text-primary-700 dark:text-emerald-400 border border-primary-200 dark:border-emerald-500/30">EN VIVO</span>
               </div>
 
               <div className="grid grid-cols-3 gap-2.5">
                 <div className="p-3 rounded-2xl bg-surface-100/80 dark:bg-white/[0.03] border border-surface-200 dark:border-white/5 text-center">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-surface-500 dark:text-slate-400">Activos</span>
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-surface-400">Activos</span>
                   <span className="mt-1 block text-base font-extrabold tabular-nums text-surface-900 dark:text-white">
-                    {stats.active}<span className="text-xs font-semibold text-surface-400 dark:text-slate-500">/{stats.total}</span>
+                    {stats.active}<span className="text-xs font-semibold text-surface-400 dark:text-surface-500">/{stats.total}</span>
                   </span>
                 </div>
                 <div className="p-3 rounded-2xl bg-surface-100/80 dark:bg-white/[0.03] border border-surface-200 dark:border-white/5 text-center">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-surface-500 dark:text-slate-400">Turno Partido</span>
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-surface-400">Turno Partido</span>
                   <span className="mt-1 block text-base font-extrabold tabular-nums text-info-600 dark:text-cyan-400">
                     {stats.splitCount}
                   </span>
                 </div>
                 <div className="p-3 rounded-2xl bg-surface-100/80 dark:bg-white/[0.03] border border-surface-200 dark:border-white/5 text-center">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-surface-500 dark:text-slate-400">Tol. Prom.</span>
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-surface-500 dark:text-surface-400">Tol. Prom.</span>
                   <span className="mt-1 block text-base font-extrabold tabular-nums text-warning-600 dark:text-amber-400">
                     {stats.avgTolerance}m
                   </span>
@@ -591,7 +591,7 @@ export default function SchedulesPage() {
               </div>
 
               <div className="space-y-3 pt-1">
-                <h4 className="text-xs font-bold uppercase text-surface-500 dark:text-slate-400 tracking-wider">Reglas de Control &amp; Tolerancia</h4>
+                <h4 className="text-xs font-bold uppercase text-surface-500 dark:text-surface-400 tracking-wider">Reglas de Control &amp; Tolerancia</h4>
                 
                 <div className="p-4 rounded-2xl bg-surface-100 dark:bg-command-bg border border-surface-200 dark:border-white/5 flex items-start space-x-3.5">
                   <div className="w-8 h-8 rounded-xl bg-warning-50 dark:bg-amber-500/10 text-warning-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
@@ -600,12 +600,12 @@ export default function SchedulesPage() {
                   <div className="text-xs flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-bold text-surface-900 dark:text-white text-sm">Cálculo de Tardanza Automático</span>
-                      <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-warning-50 dark:bg-amber-500/10 text-warning-700 dark:text-amber-300 border border-warning-200/70 dark:border-amber-500/20 tabular-nums">
+                      <span className="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-warning-50 dark:bg-amber-500/10 text-warning-700 dark:text-amber-300 border border-warning-200/70 dark:border-amber-500/20 tabular-nums">
                         {stats.withTolerance} con tol.
                       </span>
                     </div>
-                    <p className="text-surface-500 dark:text-slate-400 mt-1 leading-relaxed">
-                      El Totem Kiosk marca tardanza <strong className="font-semibold text-surface-700 dark:text-slate-200">inmediatamente post-tolerancia</strong> y registra los minutos acumulados para cálculo automático de reportes.
+                    <p className="text-surface-500 dark:text-surface-400 mt-1 leading-relaxed">
+                      El Totem Kiosk marca tardanza <strong className="font-semibold text-surface-700 dark:text-surface-200">inmediatamente post-tolerancia</strong> y registra los minutos acumulados para cálculo automático de reportes.
                     </p>
                   </div>
                 </div>
@@ -617,12 +617,12 @@ export default function SchedulesPage() {
                   <div className="text-xs flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-bold text-surface-900 dark:text-white text-sm">Validación de Turno Partido</span>
-                      <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-info-50 dark:bg-cyan-500/10 text-info-700 dark:text-cyan-300 border border-info-200/70 dark:border-cyan-500/20 tabular-nums">
+                      <span className="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-info-50 dark:bg-cyan-500/10 text-info-700 dark:text-cyan-300 border border-info-200/70 dark:border-cyan-500/20 tabular-nums">
                         {stats.splitCount} {stats.splitCount === 1 ? "turno" : "turnos"}
                       </span>
                     </div>
-                    <p className="text-surface-500 dark:text-slate-400 mt-1 leading-relaxed">
-                      Exige <strong className="font-semibold text-surface-700 dark:text-slate-200">4 marcaciones obligatorias</strong>. Si falta 1 registro, el cierre nocturno SOD lo categoriza como <strong className="font-semibold text-surface-700 dark:text-slate-200">&quot;JORNADA INCOMPLETA&quot;</strong>.
+                    <p className="text-surface-500 dark:text-surface-400 mt-1 leading-relaxed">
+                      Exige <strong className="font-semibold text-surface-700 dark:text-surface-200">4 marcaciones obligatorias</strong>. Si falta 1 registro, el cierre nocturno SOD lo categoriza como <strong className="font-semibold text-surface-700 dark:text-surface-200">&quot;JORNADA INCOMPLETA&quot;</strong>.
                     </p>
                   </div>
                 </div>
@@ -634,20 +634,20 @@ export default function SchedulesPage() {
                   <div className="text-xs flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-bold text-surface-900 dark:text-white text-sm">Validación Antifraude Activa</span>
-                      <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary-50 dark:bg-emerald-500/10 text-primary-700 dark:text-emerald-300 border border-primary-200/70 dark:border-emerald-500/20">
+                      <span className="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-50 dark:bg-emerald-500/10 text-primary-700 dark:text-emerald-300 border border-primary-200/70 dark:border-emerald-500/20">
                         Activa
                       </span>
                     </div>
-                    <p className="text-surface-500 dark:text-slate-400 mt-1 leading-relaxed">
-                      Marcación validada con <strong className="font-semibold text-surface-700 dark:text-slate-200">sello de tiempo criptográfico del hardware</strong>, independiente de la hora local del dispositivo del usuario.
+                    <p className="text-surface-500 dark:text-surface-400 mt-1 leading-relaxed">
+                      Marcación validada con <strong className="font-semibold text-surface-700 dark:text-surface-200">sello de tiempo criptográfico del hardware</strong>, independiente de la hora local del dispositivo del usuario.
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-transparent border border-dashed border-surface-200 dark:border-white/10 flex items-start space-x-3 text-xs text-surface-500 dark:text-slate-400">
+              <div className="p-3.5 rounded-2xl bg-transparent border border-dashed border-surface-200 dark:border-white/10 flex items-start space-x-3 text-xs text-surface-500 dark:text-surface-400">
                 <Sliders className="w-4 h-4 text-primary-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                <span><strong className="text-surface-700 dark:text-slate-300">Control de Asistencia:</strong> Las tolerancias configuradas determinan el cálculo automático de tardanzas y los minutos efectivos trabajados en cada jornada.</span>
+                <span><strong className="text-surface-700 dark:text-surface-300">Control de Asistencia:</strong> Las tolerancias configuradas determinan el cálculo automático de tardanzas y los minutos efectivos trabajados en cada jornada.</span>
               </div>
 
               <button 
@@ -666,8 +666,8 @@ export default function SchedulesPage() {
             <SkeletonTable rows={5} cols={8} />
           ) : filteredSchedules.length === 0 ? (
             <div className="text-center py-12 bg-surface-50 dark:bg-white/[0.02] rounded-3xl border border-dashed border-surface-200 dark:border-white/10">
-              <ClockAlert className="w-12 h-12 text-surface-400 dark:text-slate-600 mx-auto mb-4" />
-              <p className="text-surface-500 dark:text-slate-400 text-lg font-semibold">Sin horarios encontrados</p>
+              <ClockAlert className="w-12 h-12 text-surface-400 dark:text-surface-600 mx-auto mb-4" />
+              <p className="text-surface-500 dark:text-surface-400 text-lg font-semibold">Sin horarios encontrados</p>
             </div>
           ) : (
             <DataTableContainer
@@ -744,13 +744,13 @@ export default function SchedulesPage() {
                           <div className="space-y-1">
                             <div className="flex items-center gap-1.5">
                               {sch.isSplit && (
-                                <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-info-50 dark:bg-cyan-500/20 text-info-700 dark:text-cyan-300 border border-info-200 dark:border-cyan-500/30">Partido</span>
+                                <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-info-50 dark:bg-cyan-500/20 text-info-700 dark:text-cyan-300 border border-info-200 dark:border-cyan-500/30">Partido</span>
                               )}
                               {isNightShift && !sch.isSplit && (
-                                <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">Nocturno</span>
+                                <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">Nocturno</span>
                               )}
                               {!sch.isSplit && !isNightShift && (
-                                <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-primary-50 dark:bg-emerald-500/20 text-primary-700 dark:text-emerald-300 border border-primary-200 dark:border-emerald-500/30">Ordinario</span>
+                                <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-primary-50 dark:bg-emerald-500/20 text-primary-700 dark:text-emerald-300 border border-primary-200 dark:border-emerald-500/30">Ordinario</span>
                               )}
                             </div>
                             <span className="text-xs text-surface-500 dark:text-surface-400 flex items-center gap-1">
@@ -766,7 +766,7 @@ export default function SchedulesPage() {
                               return (
                                 <span
                                   key={d.bit}
-                                  className={`w-6 h-6 rounded text-[10px] font-mono font-bold flex items-center justify-center ${
+                                  className={`w-6 h-6 rounded text-[11px] font-mono font-bold flex items-center justify-center ${
                                     active
                                       ? `bg-primary-100 dark:bg-emerald-500/20 text-primary-700 dark:text-emerald-300 border border-primary-300 dark:border-emerald-500/30`
                                       : `bg-surface-100 dark:bg-surface-800 text-surface-400 dark:text-surface-600`
@@ -855,7 +855,7 @@ export default function SchedulesPage() {
               </div>
               <div>
                 <h4 className="text-sm font-bold text-surface-900 dark:text-white">Asignación Masiva de Horarios</h4>
-                <p className="text-xs text-surface-500 dark:text-slate-400">Distribuye turnos y rotaciones de forma simultánea a múltiples colaboradores por sede o departamento.</p>
+                <p className="text-xs text-surface-500 dark:text-surface-400">Distribuye turnos y rotaciones de forma simultánea a múltiples colaboradores por sede o departamento.</p>
               </div>
             </div>
             <button 

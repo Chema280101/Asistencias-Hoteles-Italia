@@ -45,37 +45,6 @@ export function DashboardShell({ session, organization, children }: DashboardShe
 
   return (
     <div className="flex h-[100dvh] bg-surface-50 dark:bg-surface-950 text-surface-900 dark:text-surface-100 font-sans antialiased overflow-hidden selection:bg-primary-500/30 selection:text-primary-800 dark:selection:text-primary-200 transition-colors">
-      <style dangerouslySetInnerHTML={{__html: `
-        /* Custom subtle glass gradient and glow */
-        .radial-glow-brand {
-          background: radial-gradient(circle at 18% 10%, rgba(0, 166, 80, 0.05) 0%, transparent 45%),
-                      radial-gradient(circle at 85% 85%, rgba(0, 166, 80, 0.03) 0%, transparent 40%);
-        }
-        .dark .radial-glow-brand {
-          background: radial-gradient(circle at 18% 10%, rgba(0, 166, 80, 0.08) 0%, transparent 45%),
-                      radial-gradient(circle at 85% 85%, rgba(0, 166, 80, 0.05) 0%, transparent 40%);
-        }
-        .scrollbar-subtle::-webkit-scrollbar {
-          width: 5px;
-          height: 5px;
-        }
-        .scrollbar-subtle::-webkit-scrollbar-track {
-          background: rgba(163, 163, 163, 0.05); /* surface-400 at 5% */
-        }
-        .dark .scrollbar-subtle::-webkit-scrollbar-track {
-          background: rgba(255, 255, 255, 0.02);
-        }
-        .scrollbar-subtle::-webkit-scrollbar-thumb {
-          background: rgba(163, 163, 163, 0.3); /* surface-400 at 30% */
-          border-radius: 9999px;
-        }
-        .dark .scrollbar-subtle::-webkit-scrollbar-thumb {
-          background: rgba(255, 255, 255, 0.12);
-        }
-        .scrollbar-subtle::-webkit-scrollbar-thumb:hover {
-          background: rgba(0, 166, 80, 0.4);
-        }
-      `}} />
       {/* Skip Link para navegación por teclado */}
       <a
         href="#main-content"
@@ -104,10 +73,10 @@ export function DashboardShell({ session, organization, children }: DashboardShe
             <img 
               src={logoUrl} 
               alt="Watermark" 
-              className="w-[120%] h-[120%] max-w-[900px] max-h-[900px] object-contain opacity-[0.03] dark:opacity-[0.02] transform-gpu -rotate-[4deg] blur-[1px] grayscale mix-blend-luminosity" 
+              className="w-[120%] h-[120%] max-w-[900px] max-h-[900px] object-contain opacity-[0.03] dark:opacity-[0.02] transform-gpu -rotate-[4deg] grayscale mix-blend-luminosity" 
             />
           ) : (
-            <PresenxaIcon className="w-[120%] h-[120%] max-w-[900px] max-h-[900px] text-primary-900 dark:text-white opacity-[0.03] dark:opacity-[0.02] transform-gpu -rotate-[4deg] blur-[1px]" />
+            <PresenxaIcon className="w-[120%] h-[120%] max-w-[900px] max-h-[900px] text-primary-900 dark:text-white opacity-[0.03] dark:opacity-[0.02] transform-gpu -rotate-[4deg]" />
           )}
         </div>
 

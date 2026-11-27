@@ -81,14 +81,14 @@ export function Toast({ toast, onDismiss }: ToastProps) {
         <Icon className={clsx("w-4 h-4", config.iconColor)} />
       </div>
 
-      <p className="flex-1 text-xs sm:text-sm text-slate-200 leading-snug">
+      <p className="flex-1 text-xs sm:text-sm text-surface-200 leading-snug">
         {toast.message}
       </p>
 
       <button
         type="button"
         onClick={() => onDismiss(toast.id)}
-        className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0 cursor-pointer"
+        className="p-1 rounded-lg text-surface-400 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0 cursor-pointer"
         aria-label="Cerrar notificación"
       >
         <X className="w-3.5 h-3.5" />

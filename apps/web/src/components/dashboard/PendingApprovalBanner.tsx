@@ -77,13 +77,13 @@ export function PendingApprovalBanner({
                   : "Marcación Manual por DNI Requiere Validación"}
               </span>
               {!approved && (
-                <span className="px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider">
                   {pendingCount} PENDIENTE
                 </span>
               )}
             </div>
 
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-xs text-surface-300 leading-relaxed">
               {approved ? (
                 <span>
                   La asistencia de <strong className="text-white">{collaboratorName}</strong> ha sido registrada como <span className="text-emerald-400 font-semibold">PUNTUAL (con justificación manual)</span>.
@@ -93,7 +93,7 @@ export function PendingApprovalBanner({
                   <strong className="text-amber-100">{collaboratorName}</strong> ({role} {code}) marcó vía teclado en{" "}
                   <span className="text-white font-medium">{kioskName}</span> a las{" "}
                   <span className="font-mono text-amber-300 font-bold">{timeStr}</span> por{" "}
-                  <span className="text-slate-200 underline decoration-amber-500/40">{reason}</span>.
+                  <span className="text-surface-200 underline decoration-amber-500/40">{reason}</span>.
                 </span>
               )}
             </p>
@@ -106,17 +106,17 @@ export function PendingApprovalBanner({
             <button
               onClick={handleApprove}
               disabled={loading}
-              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-amber-950/50 hover:shadow-amber-500/20 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-surface-950 font-bold text-xs sm:text-sm shadow-md shadow-amber-950/50 hover:shadow-amber-500/20 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
-              <CheckCircle2 className="w-4 h-4 text-slate-950" />
+              <CheckCircle2 className="w-4 h-4 text-surface-950" />
               <span>{loading ? "Aprobando..." : "Aprobar Marcación"}</span>
             </button>
 
             <button
               onClick={() => setIsPhotoModalOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 hover:text-white border border-white/10 font-semibold text-xs sm:text-sm active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-surface-200 hover:text-white border border-white/10 font-semibold text-xs sm:text-sm active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer"
             >
-              <Eye className="w-3.5 h-3.5 text-slate-400" />
+              <Eye className="w-3.5 h-3.5 text-surface-400" />
               <span>Revisar Foto</span>
             </button>
           </div>
@@ -132,12 +132,12 @@ export function PendingApprovalBanner({
                 <Camera className="w-5 h-5 text-amber-400" />
                 <div>
                   <h3 className="text-base font-bold text-white">Auditoría Biométrica Kiosk</h3>
-                  <p className="text-[11px] text-slate-400">Captura instantánea de cámara de seguridad</p>
+                  <p className="text-[11px] text-surface-400">Captura instantánea de cámara de seguridad</p>
                 </div>
               </div>
               <button
                 onClick={() => setIsPhotoModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-surface-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -147,14 +147,14 @@ export function PendingApprovalBanner({
               <div className="grid grid-cols-2 gap-3.5">
                 {/* Foto perfil */}
                 <div className="space-y-1.5 text-center">
-                  <div className="text-[11px] font-semibold text-slate-400">Foto en Padrón RR.HH.</div>
-                  <div className="w-full aspect-square rounded-xl bg-slate-900 border border-white/10 overflow-hidden relative flex items-center justify-center">
+                  <div className="text-[11px] font-semibold text-surface-400">Foto en Padrón RR.HH.</div>
+                  <div className="w-full aspect-square rounded-xl bg-surface-900 border border-white/10 overflow-hidden relative flex items-center justify-center">
                     <img
                       src={`https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(collaboratorName)}&backgroundColor=0ea5e9&textColor=ffffff`}
                       alt="Padrón"
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/70 text-[10px] font-mono text-white">
+                    <div className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/70 text-[11px] font-mono text-white">
                       Activo #44892
                     </div>
                   </div>
@@ -166,13 +166,13 @@ export function PendingApprovalBanner({
                     <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
                     Captura Tótem {timeStr}
                   </div>
-                  <div className="w-full aspect-square rounded-xl bg-slate-900 border border-amber-500/40 overflow-hidden relative flex items-center justify-center">
+                  <div className="w-full aspect-square rounded-xl bg-surface-900 border border-amber-500/40 overflow-hidden relative flex items-center justify-center">
                     <img
                       src={`https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(collaboratorName)}&backgroundColor=f59e0b&textColor=060e17`}
                       alt="Captura Kiosk"
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-amber-500/90 text-[10px] font-mono font-bold text-slate-950">
+                    <div className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-amber-500/90 text-[11px] font-mono font-bold text-surface-950">
                       Coincidencia 98.4%
                     </div>
                   </div>
@@ -180,17 +180,17 @@ export function PendingApprovalBanner({
               </div>
 
               {/* Detalles de Auditoría */}
-              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5 space-y-1 text-xs text-slate-300 font-mono">
+              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5 space-y-1 text-xs text-surface-300 font-mono">
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Ubicación Tótem:</span>
+                  <span className="text-surface-400">Ubicación Tótem:</span>
                   <span className="text-white font-semibold">{kioskName}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Método de Marcación:</span>
+                  <span className="text-surface-400">Método de Marcación:</span>
                   <span className="text-amber-400 font-bold">DNI Pin Manual (Teclado)</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Verificación Liveness:</span>
+                  <span className="text-surface-400">Verificación Liveness:</span>
                   <span className="text-emerald-400 font-semibold">Humano Real (Anti-Spoofing OK)</span>
                 </div>
               </div>
@@ -199,7 +199,7 @@ export function PendingApprovalBanner({
             <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-white/10">
               <button
                 onClick={() => setIsPhotoModalOpen(false)}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-surface-300 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
               >
                 Cerrar
               </button>
@@ -208,7 +208,7 @@ export function PendingApprovalBanner({
                   setIsPhotoModalOpen(false);
                   handleApprove();
                 }}
-                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all shadow-md shadow-emerald-950/50 cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-surface-950 font-bold text-xs transition-all shadow-md shadow-emerald-950/50 cursor-pointer flex items-center gap-1.5"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Aprobar y Registrar</span>

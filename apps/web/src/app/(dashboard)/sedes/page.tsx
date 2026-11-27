@@ -177,7 +177,7 @@ export default function LocationsPage() {
       <PageHeader 
         title="Sedes y Zonas Operativas"
         titleBadge={
-          <span className="text-[10px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 whitespace-nowrap">
+          <span className="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 whitespace-nowrap">
             {stats.active} / {stats.total} Sedes Activas
           </span>
         }
@@ -250,7 +250,7 @@ export default function LocationsPage() {
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
               <span className="text-sm text-surface-900 dark:text-surface-100 font-bold">Red de Terminales Físicos y Puntos de Marcación</span>
-              <span className="px-2 py-0.5 rounded-full bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 font-mono text-[10px] font-bold border border-primary-200 dark:border-primary-500/30">HARDWARE OK</span>
+              <span className="px-2 py-0.5 rounded-full bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 font-mono text-[11px] font-bold border border-primary-200 dark:border-primary-500/30">HARDWARE OK</span>
             </div>
             <p className="text-xs text-surface-500 dark:text-surface-400 mt-1 max-w-2xl">
               {stats.totalKiosks} tótems de acceso sincronizando en tiempo real. Protocolo offline activado para asegurar continuidad operativa.
@@ -392,32 +392,32 @@ export default function LocationsPage() {
                             <span className="font-bold text-sm text-surface-900 dark:text-white">
                               {loc.name}
                             </span>
-                            <p className="text-[11px] font-mono text-surface-500 dark:text-slate-400">
+                            <p className="text-[11px] font-mono text-surface-500 dark:text-surface-400">
                               ID: {loc.id.slice(0, 8)}
                             </p>
                           </div>
                         </div>
                       </DataTableCell>
                       <DataTableCell>
-                        <div className="flex items-center gap-1.5 text-xs text-surface-700 dark:text-slate-300">
+                        <div className="flex items-center gap-1.5 text-xs text-surface-700 dark:text-surface-300">
                           <MapPin className="w-3.5 h-3.5 text-surface-400 shrink-0" />
                           <span className="truncate max-w-[220px]">{loc.address || "Sin dirección registrada"}</span>
                         </div>
                       </DataTableCell>
                       <DataTableCell>
-                        <div className="flex items-center gap-1.5 text-xs font-mono text-surface-600 dark:text-slate-400">
+                        <div className="flex items-center gap-1.5 text-xs font-mono text-surface-600 dark:text-surface-400">
                           <Globe className="w-3.5 h-3.5 text-surface-400 shrink-0" />
                           <span>{loc.timezone}</span>
                         </div>
                       </DataTableCell>
                       <DataTableCell>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-slate-300 border border-surface-200 dark:border-surface-700">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 border border-surface-200 dark:border-surface-700">
                           <Users className="w-3.5 h-3.5 text-indigo-500" />
                           <span>{loc._count?.users || 0}</span>
                         </span>
                       </DataTableCell>
                       <DataTableCell>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-slate-300 border border-surface-200 dark:border-surface-700">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 border border-surface-200 dark:border-surface-700">
                           <QrCode className="w-3.5 h-3.5 text-amber-500" />
                           <span>{loc._count?.kiosks || 0}</span>
                         </span>

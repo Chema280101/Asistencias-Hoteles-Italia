@@ -545,7 +545,7 @@ export function UserFormModal({
                     "h-11 px-4 rounded-xl text-xs font-bold border flex items-center gap-2 transition-all cursor-pointer shrink-0 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
                     isNfcScanning
                       ? "bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400 border-primary-200 dark:border-primary-500/30 animate-pulse"
-                      : "bg-surface-50 hover:bg-surface-100 dark:bg-white/5 dark:hover:bg-white/10 text-surface-700 dark:text-slate-200 border-surface-200 dark:border-white/10"
+                      : "bg-surface-50 hover:bg-surface-100 dark:bg-white/5 dark:hover:bg-white/10 text-surface-700 dark:text-surface-200 border-surface-200 dark:border-white/10"
                   )}
                 >
                   <Radio className={clsx("w-4 h-4", isNfcScanning ? "animate-spin text-primary-500" : "text-primary-500")} aria-hidden="true" />

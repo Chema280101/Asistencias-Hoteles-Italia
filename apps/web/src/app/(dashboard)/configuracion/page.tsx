@@ -459,15 +459,15 @@ export default function ConfiguracionPage() {
                   {logoUrl ? (
                     <div className="space-y-2">
                       <img src={logoUrl} alt="Logo de la empresa" className="max-h-24 max-w-full object-contain mx-auto rounded-lg" />
-                      <div className="flex items-center gap-2 text-[10px] text-surface-500 dark:text-surface-400 font-mono mt-3 justify-center">
+                      <div className="flex items-center gap-2 text-[11px] text-surface-500 dark:text-surface-400 font-mono mt-3 justify-center">
                         <span className="bg-surface-200/70 dark:bg-surface-800 px-2 py-0.5 rounded-md border border-surface-300 dark:border-surface-700">Personalizado</span>
                         <span className="bg-surface-200/70 dark:bg-surface-800 px-2 py-0.5 rounded-md border border-surface-300 dark:border-surface-700">Optimizado WebP</span>
                       </div>
                     </div>
                   ) : (
                     <div className="flex flex-col items-center justify-center gap-3">
-                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-warning-500/20 via-primary-500/20 to-info-500/10 border border-warning-500/40 flex items-center justify-center shadow-sm">
-                        <span className="font-serif text-2xl font-black bg-gradient-to-tr from-amber-400 to-primary-500 bg-clip-text text-transparent">P</span>
+                      <div className="w-12 h-12 rounded-2xl bg-primary-500/15 border border-primary-500/30 flex items-center justify-center shadow-sm">
+                        <span className="font-heading text-2xl font-black text-primary-600 dark:text-primary-400">P</span>
                       </div>
                       <div>
                         <div className="text-[11px] font-semibold text-surface-500 dark:text-surface-400">Logo por defecto</div>
@@ -697,7 +697,7 @@ export default function ConfiguracionPage() {
                   </div>
                   <h2 className="text-sm font-bold text-surface-900 dark:text-white uppercase tracking-wider">Parámetros Operativos de Marcación en Kiosks</h2>
                 </div>
-                <span className="text-[10px] bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-300 font-mono px-2.5 py-0.5 rounded-full border border-surface-200 dark:border-surface-700">Zero-GPS Protocol</span>
+                <span className="text-[11px] bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-300 font-mono px-2.5 py-0.5 rounded-full border border-surface-200 dark:border-surface-700">Zero-GPS Protocol</span>
               </div>
               <p className="text-xs text-surface-500 dark:text-surface-400 mb-4">
                 Reglas de negocio para validación de ingresos y sincronización de terminales físicos.
@@ -840,11 +840,11 @@ export default function ConfiguracionPage() {
                     )}
                     <div>
                       <div className="text-[11px] font-bold text-surface-900 dark:text-white uppercase tracking-tight truncate max-w-[120px]">{name || "Empresa"}</div>
-                      <div className="text-[10px] text-surface-500 dark:text-surface-400 font-mono">{ruc ? `RUC: ${ruc}` : "RUC: 20XXXXXXXXX"} · Sede</div>
+                      <div className="text-[11px] text-surface-500 dark:text-surface-400 font-mono">{ruc ? `RUC: ${ruc}` : "RUC: 20XXXXXXXXX"} · Sede</div>
                     </div>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-primary-50 dark:bg-primary-950/50 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-800/40 uppercase">
+                    <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-primary-50 dark:bg-primary-950/50 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-800/40 uppercase">
                       Reporte Certificado
                     </span>
                     <div className="text-[9px] text-surface-400 dark:text-surface-500 font-mono mt-0.5">Emitido: Hoy</div>
@@ -855,7 +855,7 @@ export default function ConfiguracionPage() {
                   <div className="h-1.5 bg-surface-200 dark:bg-surface-800 rounded w-full"></div>
                   <div className="h-1.5 bg-surface-100 dark:bg-surface-800/60 rounded w-4/6"></div>
                 </div>
-                <div className="mt-2.5 pt-1.5 border-t border-surface-200 dark:border-surface-800 text-[10px] text-surface-500 dark:text-surface-400 text-center font-mono truncate px-1">
+                <div className="mt-2.5 pt-1.5 border-t border-surface-200 dark:border-surface-800 text-[11px] text-surface-500 dark:text-surface-400 text-center font-mono truncate px-1">
                   {footerText || "Validez de Auditoría Interna · Registro Criptográfico SHA-256"}
                 </div>
               </div>
@@ -879,19 +879,19 @@ export default function ConfiguracionPage() {
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="p-3.5 rounded-xl bg-surface-50 dark:bg-surface-950/60 border border-surface-200 dark:border-surface-800 text-center transition hover:border-primary-500/30">
                   <div className="text-lg font-bold font-mono text-surface-900 dark:text-white">{org?._count?.users ?? 0}</div>
-                  <div className="text-[10px] text-surface-500 dark:text-surface-400 font-medium">Colaboradores</div>
+                  <div className="text-[11px] text-surface-500 dark:text-surface-400 font-medium">Colaboradores</div>
                 </div>
                 <div className="p-3.5 rounded-xl bg-surface-50 dark:bg-surface-950/60 border border-surface-200 dark:border-surface-800 text-center transition hover:border-primary-500/30">
                   <div className="text-lg font-bold font-mono text-primary-600 dark:text-primary-400">{org?._count?.locations ?? 0}</div>
-                  <div className="text-[10px] text-surface-500 dark:text-surface-400 font-medium">Sedes Físicas</div>
+                  <div className="text-[11px] text-surface-500 dark:text-surface-400 font-medium">Sedes Físicas</div>
                 </div>
                 <div className="p-3.5 rounded-xl bg-surface-50 dark:bg-surface-950/60 border border-surface-200 dark:border-surface-800 text-center transition hover:border-primary-500/30">
                   <div className="text-lg font-bold font-mono text-surface-900 dark:text-white">{org?._count?.schedules ?? 0}</div>
-                  <div className="text-[10px] text-surface-500 dark:text-surface-400 font-medium">Horarios Activos</div>
+                  <div className="text-[11px] text-surface-500 dark:text-surface-400 font-medium">Horarios Activos</div>
                 </div>
                 <div className="p-3.5 rounded-xl bg-surface-50 dark:bg-surface-950/60 border border-surface-200 dark:border-surface-800 text-center transition hover:border-primary-500/30">
                   <div className="text-lg font-bold font-mono text-primary-600 dark:text-primary-400">{org?._count?.attendances ?? 0}</div>
-                  <div className="text-[10px] text-surface-500 dark:text-surface-400 font-medium">Marcaciones Hist.</div>
+                  <div className="text-[11px] text-surface-500 dark:text-surface-400 font-medium">Marcaciones Hist.</div>
                 </div>
               </div>
             </section>

@@ -341,13 +341,13 @@ export function ScheduleFormModal({
                   "p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3",
                   !isSplit
                     ? "bg-primary-50 dark:bg-primary-500/10 border-primary-500 text-primary-900 dark:text-primary-100 shadow-sm ring-1 ring-primary-500/50"
-                    : "bg-surface-50 dark:bg-surface-800 border-surface-200 dark:border-white/10 text-surface-600 dark:text-slate-400 hover:text-surface-900 hover:bg-surface-100 dark:hover:text-white dark:hover:bg-white/5"
+                    : "bg-surface-50 dark:bg-surface-800 border-surface-200 dark:border-white/10 text-surface-600 dark:text-surface-400 hover:text-surface-900 hover:bg-surface-100 dark:hover:text-white dark:hover:bg-white/5"
                 )}
               >
                 <div
                   className={clsx(
                     "p-2 rounded-xl",
-                    !isSplit ? "bg-primary-500 text-white" : "bg-surface-200 dark:bg-white/10 text-surface-500 dark:text-slate-400"
+                    !isSplit ? "bg-primary-500 text-white" : "bg-surface-200 dark:bg-white/10 text-surface-500 dark:text-surface-400"
                   )}
                 >
                   <Sun className="w-4 h-4" />
@@ -365,13 +365,13 @@ export function ScheduleFormModal({
                   "p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3",
                   isSplit
                     ? "bg-primary-50 dark:bg-primary-500/10 border-primary-500 text-primary-900 dark:text-primary-100 shadow-sm ring-1 ring-primary-500/50"
-                    : "bg-surface-50 dark:bg-surface-800 border-surface-200 dark:border-white/10 text-surface-600 dark:text-slate-400 hover:text-surface-900 hover:bg-surface-100 dark:hover:text-white dark:hover:bg-white/5"
+                    : "bg-surface-50 dark:bg-surface-800 border-surface-200 dark:border-white/10 text-surface-600 dark:text-surface-400 hover:text-surface-900 hover:bg-surface-100 dark:hover:text-white dark:hover:bg-white/5"
                 )}
               >
                 <div
                   className={clsx(
                     "p-2 rounded-xl",
-                    isSplit ? "bg-primary-500 text-white" : "bg-surface-200 dark:bg-white/10 text-surface-500 dark:text-slate-400"
+                    isSplit ? "bg-primary-500 text-white" : "bg-surface-200 dark:bg-white/10 text-surface-500 dark:text-surface-400"
                   )}
                 >
                   <Layers className="w-4 h-4" />
@@ -398,7 +398,7 @@ export function ScheduleFormModal({
                     "text-xs px-2.5 py-1 rounded-lg font-medium border transition-colors cursor-pointer",
                     workdaysMask === 31
                       ? "bg-primary-100 dark:bg-primary-500/20 text-primary-700 dark:text-primary-300 border-primary-300 dark:border-primary-500/40"
-                      : "bg-surface-100 dark:bg-white/5 text-surface-600 dark:text-slate-400 border-surface-200 dark:border-white/10 hover:text-surface-900 dark:hover:text-white hover:bg-surface-200 dark:hover:bg-white/10"
+                      : "bg-surface-100 dark:bg-white/5 text-surface-600 dark:text-surface-400 border-surface-200 dark:border-white/10 hover:text-surface-900 dark:hover:text-white hover:bg-surface-200 dark:hover:bg-white/10"
                   )}
                 >
                   Lun - Vie
@@ -410,7 +410,7 @@ export function ScheduleFormModal({
                     "text-xs px-2.5 py-1 rounded-lg font-medium border transition-colors cursor-pointer",
                     workdaysMask === 63
                       ? "bg-primary-100 dark:bg-primary-500/20 text-primary-700 dark:text-primary-300 border-primary-300 dark:border-primary-500/40"
-                      : "bg-surface-100 dark:bg-white/5 text-surface-600 dark:text-slate-400 border-surface-200 dark:border-white/10 hover:text-surface-900 dark:hover:text-white hover:bg-surface-200 dark:hover:bg-white/10"
+                      : "bg-surface-100 dark:bg-white/5 text-surface-600 dark:text-surface-400 border-surface-200 dark:border-white/10 hover:text-surface-900 dark:hover:text-white hover:bg-surface-200 dark:hover:bg-white/10"
                   )}
                 >
                   Lun - Sáb
@@ -422,7 +422,7 @@ export function ScheduleFormModal({
                     "text-xs px-2.5 py-1 rounded-lg font-medium border transition-colors cursor-pointer",
                     workdaysMask === 127
                       ? "bg-primary-100 dark:bg-primary-500/20 text-primary-700 dark:text-primary-300 border-primary-300 dark:border-primary-500/40"
-                      : "bg-surface-100 dark:bg-white/5 text-surface-600 dark:text-slate-400 border-surface-200 dark:border-white/10 hover:text-surface-900 dark:hover:text-white hover:bg-surface-200 dark:hover:bg-white/10"
+                      : "bg-surface-100 dark:bg-white/5 text-surface-600 dark:text-surface-400 border-surface-200 dark:border-white/10 hover:text-surface-900 dark:hover:text-white hover:bg-surface-200 dark:hover:bg-white/10"
                   )}
                 >
                   Todos
@@ -442,7 +442,7 @@ export function ScheduleFormModal({
                       "py-2.5 rounded-xl text-xs font-semibold flex flex-col items-center justify-center transition-all cursor-pointer border",
                       isSelected
                         ? "bg-primary-500 text-white shadow-sm border-primary-600"
-                        : "bg-surface-50 dark:bg-white/5 text-surface-500 dark:text-slate-400 hover:text-surface-800 dark:hover:text-slate-200 hover:bg-surface-100 dark:hover:bg-white/10 border-surface-200 dark:border-white/10"
+                        : "bg-surface-50 dark:bg-white/5 text-surface-500 dark:text-surface-400 hover:text-surface-800 dark:hover:text-surface-200 hover:bg-surface-100 dark:hover:bg-white/10 border-surface-200 dark:border-white/10"
                     )}
                   >
                     <span>{d.label}</span>
@@ -470,7 +470,7 @@ export function ScheduleFormModal({
                     const rem = mins % 60;
                     const durText = rem > 0 ? `${hrs}h ${rem}m` : `${hrs}h`;
                     return (
-                      <span className="inline-flex items-center gap-1 text-[10px] px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-200 dark:border-indigo-500/30">
+                      <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-200 dark:border-indigo-500/30">
                         <Moon className="w-3 h-3" />
                         Turno Nocturno (+1 día · {durText})
                       </span>
@@ -479,7 +479,7 @@ export function ScheduleFormModal({
                   return null;
                 })()}
                 {isSplit && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-warning-100 dark:bg-warning-500/15 text-warning-700 dark:text-warning-300 font-semibold border border-warning-200 dark:border-warning-500/30">
+                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-warning-100 dark:bg-warning-500/15 text-warning-700 dark:text-warning-300 font-semibold border border-warning-200 dark:border-warning-500/30">
                     Bloque 1
                   </span>
                 )}
@@ -513,7 +513,7 @@ export function ScheduleFormModal({
             </div>
 
             <div className="flex items-center justify-between pt-1 border-t border-surface-200 dark:border-white/10 mt-2">
-              <label className="text-xs text-surface-600 dark:text-slate-400 font-medium">
+              <label className="text-xs text-surface-600 dark:text-surface-400 font-medium">
                 Tolerancia de Tardanza Tramo 1:
               </label>
               <div className="flex items-center gap-1.5 mt-2">
@@ -527,7 +527,7 @@ export function ScheduleFormModal({
                   }
                   className="w-16 px-2 py-1.5 rounded-lg bg-white dark:bg-[#1A2333] border border-surface-200 dark:border-white/10 text-surface-900 dark:text-white text-xs font-mono text-center outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
                 />
-                <span className="text-xs text-surface-500 dark:text-slate-500 font-medium">minutos</span>
+                <span className="text-xs text-surface-500 dark:text-surface-500 font-medium">minutos</span>
               </div>
             </div>
           </div>
@@ -541,7 +541,7 @@ export function ScheduleFormModal({
                     Tramo 2 (Turno Tarde)
                   </h4>
                 </div>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-info-100 dark:bg-info-500/20 text-info-700 dark:text-info-300 font-semibold border border-info-200 dark:border-info-500/30">
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-info-100 dark:bg-info-500/20 text-info-700 dark:text-info-300 font-semibold border border-info-200 dark:border-info-500/30">
                   Bloque 2
                 </span>
               </div>
@@ -569,7 +569,7 @@ export function ScheduleFormModal({
               </div>
 
               <div className="flex items-center justify-between pt-1 border-t border-info-200/50 dark:border-info-500/20 mt-2">
-                <label className="text-xs text-surface-600 dark:text-slate-400 font-medium">
+                <label className="text-xs text-surface-600 dark:text-surface-400 font-medium">
                   Tolerancia de Tardanza Tramo 2:
                 </label>
                 <div className="flex items-center gap-1.5 mt-2">
@@ -583,7 +583,7 @@ export function ScheduleFormModal({
                     }
                     className="w-16 px-2 py-1.5 rounded-lg bg-white dark:bg-[#1A2333] border border-surface-200 dark:border-white/10 text-surface-900 dark:text-white text-xs font-mono text-center outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
                   />
-                  <span className="text-xs text-surface-500 dark:text-slate-500 font-medium">minutos</span>
+                  <span className="text-xs text-surface-500 dark:text-surface-500 font-medium">minutos</span>
                 </div>
               </div>
             </div>
@@ -597,9 +597,9 @@ export function ScheduleFormModal({
               onChange={(e) => setIsTemplate(e.target.checked)}
               className="w-5 h-5 rounded-md bg-white dark:bg-[#1A2333] border-surface-300 dark:border-white/20 text-primary-500 focus:ring-primary-500/20 cursor-pointer"
             />
-            <label htmlFor="isTemplate" className="text-sm text-surface-700 dark:text-slate-300 font-medium cursor-pointer select-none flex-1">
+            <label htmlFor="isTemplate" className="text-sm text-surface-700 dark:text-surface-300 font-medium cursor-pointer select-none flex-1">
               <span className="block text-surface-900 dark:text-white font-semibold">Guardar como Plantilla Base</span>
-              <span className="text-xs text-surface-500 dark:text-slate-400 block mt-0.5">No se asignará directamente, servirá para clonar horarios rápidamente.</span>
+              <span className="text-xs text-surface-500 dark:text-surface-400 block mt-0.5">No se asignará directamente, servirá para clonar horarios rápidamente.</span>
             </label>
           </div>
         </div>

@@ -86,7 +86,7 @@ export function ViewModeToggle<T extends string = string>({
             {opt.badge !== undefined && (
               <span
                 className={clsx(
-                  "ml-0.5 text-[10px] px-1.5 py-0.2 rounded-full font-semibold transition-colors",
+                  "ml-0.5 text-[11px] px-1.5 py-0.2 rounded-full font-semibold transition-colors",
                   isActive
                     ? "bg-primary-50 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300"
                     : "bg-surface-200/80 dark:bg-surface-700 text-surface-600 dark:text-surface-400"

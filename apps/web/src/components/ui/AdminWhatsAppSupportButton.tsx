@@ -92,7 +92,7 @@ export function AdminWhatsAppSupportButton({
           </div>
           <div className="truncate text-left">
             <span className="block font-bold text-[11px] leading-tight">Soporte Hotel Italia</span>
-            <span className="text-[10px] opacity-80 font-mono">951 171 534</span>
+            <span className="text-[11px] opacity-80 font-mono">951 171 534</span>
           </div>
         </div>
         <ExternalLink className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform shrink-0" />
@@ -147,7 +147,7 @@ export function AdminWhatsAppSupportButton({
             <div>
               <h3 className="text-sm font-bold text-surface-900 dark:text-white tracking-tight flex items-center gap-2">
                 <span>Soporte Directo — Hotel Italia</span>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                   WHATSAPP
                 </span>
               </h3>
@@ -197,7 +197,7 @@ export function AdminWhatsAppSupportButton({
         <WhatsAppIcon className="w-2.5 h-2.5" />
       </div>
       <span>Soporte WhatsApp</span>
-      <span className="text-[10px] font-mono opacity-80">951 171 534</span>
+      <span className="text-[11px] font-mono opacity-80">951 171 534</span>
     </a>
   );
 }

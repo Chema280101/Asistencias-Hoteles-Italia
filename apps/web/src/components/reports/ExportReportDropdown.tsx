@@ -54,7 +54,7 @@ export function ExportReportDropdown({
   const buttonStyle =
     variant === "primary"
       ? "bg-primary-500 hover:bg-primary-600 text-white font-bold shadow-sm shadow-primary-500/25 border border-primary-600/30"
-      : "bg-surface-100 hover:bg-surface-200 text-surface-700 hover:text-surface-900 border border-surface-200/90 hover:border-surface-300 shadow-2xs dark:bg-surface-850 dark:hover:bg-surface-800 dark:text-slate-300 dark:hover:text-white dark:border-surface-700/70 dark:hover:border-surface-600";
+      : "bg-surface-100 hover:bg-surface-200 text-surface-700 hover:text-surface-900 border border-surface-200/90 hover:border-surface-300 shadow-2xs dark:bg-surface-850 dark:hover:bg-surface-800 dark:text-surface-300 dark:hover:text-white dark:border-surface-700/70 dark:hover:border-surface-600";
 
   return (
     <div className="relative inline-block text-left" ref={containerRef}>

@@ -159,7 +159,7 @@ export function BulkAssignModal({ isOpen, onClose, onSuccess }: BulkAssignModalP
 
   const footer = (
     <div className="flex items-center justify-between w-full">
-      <span className="text-sm font-medium text-surface-500 dark:text-slate-400">
+      <span className="text-sm font-medium text-surface-500 dark:text-surface-400">
         <strong className="text-surface-900 dark:text-white mr-1">{selectedUserIds.size}</strong> 
         seleccionados
       </span>
@@ -167,7 +167,7 @@ export function BulkAssignModal({ isOpen, onClose, onSuccess }: BulkAssignModalP
         <button
           type="button"
           onClick={onClose}
-          className="h-10 px-5 rounded-xl bg-surface-100 hover:bg-surface-200 text-surface-700 hover:text-surface-900 border border-surface-200/90 hover:border-surface-300 dark:bg-surface-850 dark:hover:bg-surface-800 dark:text-slate-300 dark:hover:text-white dark:border-surface-700/70 dark:hover:border-surface-600 text-sm font-semibold flex items-center justify-center transition cursor-pointer disabled:opacity-50"
+          className="h-10 px-5 rounded-xl bg-surface-100 hover:bg-surface-200 text-surface-700 hover:text-surface-900 border border-surface-200/90 hover:border-surface-300 dark:bg-surface-850 dark:hover:bg-surface-800 dark:text-surface-300 dark:hover:text-white dark:border-surface-700/70 dark:hover:border-surface-600 text-sm font-semibold flex items-center justify-center transition cursor-pointer disabled:opacity-50"
         >
           Cancelar
         </button>
@@ -197,7 +197,7 @@ export function BulkAssignModal({ isOpen, onClose, onSuccess }: BulkAssignModalP
       <div className="flex flex-col h-[60vh]">
         <div className="shrink-0 space-y-4 pb-4 border-b border-surface-200 dark:border-white/10 mb-4">
           <div>
-            <label className="block text-xs font-semibold text-surface-900 dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-surface-900 dark:text-surface-300 mb-1.5">
               Horario a Asignar <span className="text-danger-500">*</span>
             </label>
             <CustomSelect
@@ -242,7 +242,7 @@ export function BulkAssignModal({ isOpen, onClose, onSuccess }: BulkAssignModalP
           {isLoadingUsers ? (
             <div className="flex flex-col items-center justify-center py-12">
               <Loader2 className="w-8 h-8 text-primary-500 animate-spin mb-4" />
-              <p className="text-sm text-surface-500 dark:text-slate-400">Cargando colaboradores...</p>
+              <p className="text-sm text-surface-500 dark:text-surface-400">Cargando colaboradores...</p>
             </div>
           ) : (
             <div className="space-y-2">
@@ -255,7 +255,7 @@ export function BulkAssignModal({ isOpen, onClose, onSuccess }: BulkAssignModalP
                 ) : (
                   <Square className="w-5 h-5 text-surface-400 shrink-0" />
                 )}
-                <span className="text-sm font-semibold text-surface-900 dark:text-slate-200">
+                <span className="text-sm font-semibold text-surface-900 dark:text-surface-200">
                   Seleccionar todos los filtrados ({filteredUsers.length})
                 </span>
               </div>
@@ -288,12 +288,12 @@ export function BulkAssignModal({ isOpen, onClose, onSuccess }: BulkAssignModalP
                             {user.firstName} {user.lastName}
                           </p>
                         </div>
-                        <p className="text-xs text-surface-500 dark:text-slate-400 truncate">{user.email}</p>
+                        <p className="text-xs text-surface-500 dark:text-surface-400 truncate">{user.email}</p>
                         <div className="flex items-center gap-2 mt-1.5">
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-200 dark:bg-white/10 text-surface-700 dark:text-slate-300 font-medium">
+                          <span className="text-[11px] px-1.5 py-0.5 rounded bg-surface-200 dark:bg-white/10 text-surface-700 dark:text-surface-300 font-medium">
                             {user.location ? user.location.name : "Global"}
                           </span>
-                          <span className="text-[10px] text-surface-500 dark:text-slate-500 truncate border-l border-surface-200 dark:border-white/10 pl-2">
+                          <span className="text-[11px] text-surface-500 dark:text-surface-500 truncate border-l border-surface-200 dark:border-white/10 pl-2">
                             Actual: {currentScheduleName}
                           </span>
                         </div>
@@ -303,7 +303,7 @@ export function BulkAssignModal({ isOpen, onClose, onSuccess }: BulkAssignModalP
                 })}
               </div>
               {filteredUsers.length === 0 && (
-                <div className="text-center py-12 text-surface-500 dark:text-slate-500">
+                <div className="text-center py-12 text-surface-500 dark:text-surface-500">
                   No se encontraron colaboradores con esos filtros.
                 </div>
               )}

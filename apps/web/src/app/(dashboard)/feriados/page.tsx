@@ -177,7 +177,7 @@ export default function FeriadosPage() {
       <PageHeader
         title="Gestor de Feriados Oficiales"
         titleBadge={
-          <span className="text-[10px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 whitespace-nowrap">
+          <span className="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 whitespace-nowrap">
             {holidays.length} Registrados
           </span>
         }
@@ -424,7 +424,7 @@ export default function FeriadosPage() {
                             : "bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/20 text-emerald-600 dark:text-emerald-400"
                         }`}
                       >
-                        <span className="text-[10px] font-black uppercase tracking-wider leading-none mb-0.5">
+                        <span className="text-[11px] font-black uppercase tracking-wider leading-none mb-0.5">
                           {monthStr}
                         </span>
                         <span className="text-xl font-extrabold leading-none">
@@ -469,7 +469,7 @@ export default function FeriadosPage() {
                         <MapPin className="w-3.5 h-3.5 text-primary-500 shrink-0" />
                         <span className="truncate">{locationName}</span>
                       </span>
-                      <span className="font-mono text-[10px] text-surface-500 dark:text-surface-400">
+                      <span className="font-mono text-[11px] text-surface-500 dark:text-surface-400">
                         {hDate.getUTCFullYear()}
                       </span>
                     </div>

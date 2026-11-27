@@ -22,17 +22,17 @@ export default function DashboardError({
       <h2 className="text-xl font-bold text-surface-900 dark:text-white mb-2">
         Error al cargar los datos del panel
       </h2>
-      <p className="text-sm text-surface-600 dark:text-slate-400 max-w-md mb-6">
+      <p className="text-sm text-surface-600 dark:text-surface-400 max-w-md mb-6">
         No se pudieron obtener las métricas en tiempo real. Esto puede deberse a una intermitencia de conexión o de sesión.
       </p>
       {error?.digest && (
-        <p className="text-xs text-surface-500 dark:text-slate-400 font-mono mb-4">
+        <p className="text-xs text-surface-500 dark:text-surface-400 font-mono mb-4">
           ID: {error.digest}
         </p>
       )}
       <button
         onClick={() => reset()}
-        className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition-colors flex items-center gap-2"
+        className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-surface-950 font-semibold text-sm transition-colors flex items-center gap-2"
       >
         <RefreshCw className="w-4 h-4" />
         Reintentar carga

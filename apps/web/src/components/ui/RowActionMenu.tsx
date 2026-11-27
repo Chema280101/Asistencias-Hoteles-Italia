@@ -147,7 +147,7 @@ export function RowActionMenu({
                     ? "text-danger-600 dark:text-danger-400 hover:bg-danger-50 dark:hover:bg-danger-500/15"
                     : item.variant === "warning"
                     ? "text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/15"
-                    : "text-surface-700 dark:text-slate-200 hover:bg-primary-50 dark:hover:bg-primary-500/10 hover:text-primary-700 dark:hover:text-primary-300",
+                    : "text-surface-700 dark:text-surface-200 hover:bg-primary-50 dark:hover:bg-primary-500/10 hover:text-primary-700 dark:hover:text-primary-300",
                   item.disabled && "opacity-40 cursor-not-allowed pointer-events-none"
                 )}
               >

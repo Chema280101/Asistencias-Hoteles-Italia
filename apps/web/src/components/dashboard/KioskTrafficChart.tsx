@@ -24,7 +24,7 @@ interface KioskTrafficChartProps {
 
 function getSlotBarClass(slot: SlotData, isFaded: boolean): string {
   if (isFaded) {
-    return "border border-dashed border-surface-300 dark:border-slate-700 bg-surface-200/50 dark:bg-slate-900/30";
+    return "border border-dashed border-surface-300 dark:border-surface-700 bg-surface-200/50 dark:bg-surface-900/30";
   }
   if (slot.isPeak) {
     return "bg-gradient-to-t from-emerald-600 via-teal-400 to-cyan-300 shadow-lg shadow-emerald-500/20 group-hover:brightness-110";
@@ -38,8 +38,8 @@ function getSlotBarClass(slot: SlotData, isFaded: boolean): string {
 function getSlotLabelClass(slot: SlotData, isFaded: boolean): string {
   if (slot.isPeak) return "text-emerald-600 dark:text-emerald-400 font-bold";
   if (slot.isCurrent) return "text-cyan-600 dark:text-cyan-300 font-bold";
-  if (isFaded) return "text-surface-400 dark:text-slate-600";
-  return "text-surface-500 dark:text-slate-400 group-hover:text-surface-900 dark:group-hover:text-slate-200";
+  if (isFaded) return "text-surface-400 dark:text-surface-600";
+  return "text-surface-500 dark:text-surface-400 group-hover:text-surface-900 dark:group-hover:text-surface-200";
 }
 
 export function KioskTrafficChart({
@@ -65,7 +65,7 @@ export function KioskTrafficChart({
             Turno Mañana
           </span>
 
-          <div className="flex items-center gap-3 text-surface-600 dark:text-slate-300">
+          <div className="flex items-center gap-3 text-surface-600 dark:text-surface-300">
             <span className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-cyan-500 dark:bg-cyan-400" />
               <span>QR App ({methodsDist.qr}%)</span>
@@ -87,9 +87,9 @@ export function KioskTrafficChart({
         <div className="h-44 sm:h-48 flex items-end justify-between gap-2 sm:gap-4 px-2 sm:px-4 border-b border-surface-200 dark:border-white/[0.08] relative">
           {/* Líneas horizontales tenues de fondo */}
           <div className="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-20">
-            <div className="border-b border-dashed border-surface-400 dark:border-slate-600 w-full" />
-            <div className="border-b border-dashed border-surface-400 dark:border-slate-600 w-full" />
-            <div className="border-b border-dashed border-surface-400 dark:border-slate-600 w-full" />
+            <div className="border-b border-dashed border-surface-400 dark:border-surface-600 w-full" />
+            <div className="border-b border-dashed border-surface-400 dark:border-surface-600 w-full" />
+            <div className="border-b border-dashed border-surface-400 dark:border-surface-600 w-full" />
           </div>
 
           {slots.map((slot) => {
@@ -102,14 +102,14 @@ export function KioskTrafficChart({
               >
                 {/* Badge de Pico */}
                 {slot.isPeak && (
-                  <div className="absolute -top-7 px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 font-black text-[10px] tracking-wider uppercase shadow-md shadow-emerald-950/80 animate-pulse whitespace-nowrap">
+                  <div className="absolute -top-7 px-2 py-0.5 rounded-md bg-emerald-500 text-surface-950 font-black text-[11px] tracking-wider uppercase shadow-md shadow-emerald-950/80 animate-pulse whitespace-nowrap">
                     {slot.count} PICO
                   </div>
                 )}
 
                 {/* Badge de En Curso */}
                 {slot.isCurrent && (
-                  <div className="absolute -top-7 px-2 py-0.5 rounded-md bg-cyan-50 dark:bg-cyan-500/20 border border-cyan-300 dark:border-cyan-400 text-cyan-700 dark:text-cyan-300 font-bold text-[10px] tracking-wider uppercase">
+                  <div className="absolute -top-7 px-2 py-0.5 rounded-md bg-cyan-50 dark:bg-cyan-500/20 border border-cyan-300 dark:border-cyan-400 text-cyan-700 dark:text-cyan-300 font-bold text-[11px] tracking-wider uppercase">
                     EN CURSO
                   </div>
                 )}
@@ -138,7 +138,7 @@ export function KioskTrafficChart({
       </div>
 
       {/* Footer de telemetría de hardware */}
-      <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-surface-600 dark:text-slate-400">
+      <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-surface-600 dark:text-surface-400">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 flex-shrink-0" />
           <span>

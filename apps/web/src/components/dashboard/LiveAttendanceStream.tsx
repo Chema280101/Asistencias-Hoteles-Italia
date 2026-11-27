@@ -133,7 +133,7 @@ export function LiveAttendanceStream({
                       ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30"
                       : evt.avatarColor === "rose"
                       ? "bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30"
-                      : "bg-surface-200 dark:bg-slate-700/40 text-surface-700 dark:text-slate-300 border border-surface-300 dark:border-white/10"
+                      : "bg-surface-200 dark:bg-surface-700/40 text-surface-700 dark:text-surface-300 border border-surface-300 dark:border-white/10"
                   }`}
                 >
                   {evt.initials}
@@ -159,8 +159,8 @@ export function LiveAttendanceStream({
                     </span>
                   </div>
 
-                  <p className="text-[10px] text-surface-500 dark:text-surface-400 truncate">
-                    {evt.area} <span className="text-surface-300 dark:text-slate-600">•</span> {evt.kiosk}
+                  <p className="text-[11px] text-surface-500 dark:text-surface-400 truncate">
+                    {evt.area} <span className="text-surface-300 dark:text-surface-600">•</span> {evt.kiosk}
                   </p>
                 </div>
               </div>
@@ -168,33 +168,33 @@ export function LiveAttendanceStream({
               {/* Estado + Hora */}
               <div className="flex flex-col items-end gap-1 flex-shrink-0">
                 {(evt.status === "PUNTUAL" || evt.status === "PRESENTE") && (
-                  <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 font-bold text-[10px] uppercase tracking-wider">
+                  <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 font-bold text-[11px] uppercase tracking-wider">
                     PUNTUAL
                   </span>
                 )}
                 {evt.status === "POR VALIDAR" && (
-                  <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-bold text-[10px] uppercase tracking-wider animate-pulse">
+                  <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-bold text-[11px] uppercase tracking-wider animate-pulse">
                     POR VALIDAR
                   </span>
                 )}
                 {evt.status === "TARDE" && (
-                  <span className="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-700 dark:text-rose-300 font-bold text-[10px] uppercase tracking-wider">
+                  <span className="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-700 dark:text-rose-300 font-bold text-[11px] uppercase tracking-wider">
                     TARDE {evt.lateDetail}
                   </span>
                 )}
                 {evt.status === "SALIDA TM" && (
-                  <span className="px-2 py-0.5 rounded bg-surface-200 dark:bg-slate-800 border border-surface-300 dark:border-slate-700 text-surface-700 dark:text-slate-300 font-bold text-[10px] uppercase tracking-wider flex items-center gap-1">
+                  <span className="px-2 py-0.5 rounded bg-surface-200 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 text-surface-700 dark:text-surface-300 font-bold text-[11px] uppercase tracking-wider flex items-center gap-1">
                     <LogOut className="w-2.5 h-2.5" />
                     SALIDA TM
                   </span>
                 )}
                 {!["PUNTUAL", "PRESENTE", "POR VALIDAR", "TARDE", "SALIDA TM"].includes(evt.status) && (
-                  <span className="px-2 py-0.5 rounded bg-surface-200 dark:bg-white/10 border border-surface-300 dark:border-white/10 text-surface-700 dark:text-white font-bold text-[10px] uppercase tracking-wider">
+                  <span className="px-2 py-0.5 rounded bg-surface-200 dark:bg-white/10 border border-surface-300 dark:border-white/10 text-surface-700 dark:text-white font-bold text-[11px] uppercase tracking-wider">
                     {evt.status}
                   </span>
                 )}
 
-                <span className="text-[10px] text-surface-500 dark:text-surface-400 font-mono tracking-tight font-tabular">
+                <span className="text-[11px] text-surface-500 dark:text-surface-400 font-mono tracking-tight font-tabular">
                   {evt.timeStr}
                 </span>
               </div>
@@ -222,7 +222,7 @@ export function LiveAttendanceStream({
           </div>
           <div>
             <h4 className="text-xs font-bold text-surface-900 dark:text-white tracking-tight">TERMINALES KIOSK</h4>
-            <p className="text-[10px] text-surface-500 dark:text-surface-400">Totems biométricos vinculados</p>
+            <p className="text-[11px] text-surface-500 dark:text-surface-400">Totems biométricos vinculados</p>
           </div>
         </div>
 

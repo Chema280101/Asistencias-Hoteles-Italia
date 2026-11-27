@@ -97,7 +97,7 @@ export function DashboardGreetingHeader({
           <h1 className="text-2xl sm:text-3xl font-extrabold text-surface-900 dark:text-white tracking-tight flex items-center gap-3 flex-wrap">
             <span>
               {greeting},{" "}
-              <span className="bg-gradient-to-r from-surface-900 via-primary-700 to-primary-600 dark:from-white dark:via-primary-300 dark:to-primary-400 bg-clip-text text-transparent">
+              <span className="text-primary-600 dark:text-primary-400">
                 {userName}
               </span>
             </span>
@@ -134,7 +134,7 @@ export function DashboardGreetingHeader({
             <span className="font-bold text-surface-900 dark:text-white font-tabular tracking-wide text-xs">
               {currentTimeStr || "--:--:--"}
             </span>
-            <span className="text-[10px] text-primary-700 dark:text-primary-300 font-bold bg-primary-50 dark:bg-primary-950/60 px-2 py-0.5 rounded-md border border-primary-200 dark:border-primary-800/40 flex items-center gap-1.5 ml-1">
+            <span className="text-[11px] text-primary-700 dark:text-primary-300 font-bold bg-primary-50 dark:bg-primary-950/60 px-2 py-0.5 rounded-md border border-primary-200 dark:border-primary-800/40 flex items-center gap-1.5 ml-1">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-primary-500"></span>

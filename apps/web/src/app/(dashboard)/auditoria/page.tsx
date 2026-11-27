@@ -255,7 +255,7 @@ export default function AuditoriaPage() {
           return (
             <span
               key={key}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 border border-surface-200 dark:border-surface-700"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 border border-surface-200 dark:border-surface-700"
             >
               <span className="font-semibold text-surface-900 dark:text-surface-100">
                 {label}:
@@ -267,7 +267,7 @@ export default function AuditoriaPage() {
           );
         })}
         {changedKeys.length > 3 && (
-          <span className="text-[10px] text-surface-500 dark:text-surface-400 font-mono">
+          <span className="text-[11px] text-surface-500 dark:text-surface-400 font-mono">
             +{changedKeys.length - 3} más
           </span>
         )}
@@ -478,7 +478,7 @@ export default function AuditoriaPage() {
                               locale: es,
                             })}
                           </div>
-                          <div className="text-[10px] text-surface-500 dark:text-surface-400 font-mono mt-0.5">
+                          <div className="text-[11px] text-surface-500 dark:text-surface-400 font-mono mt-0.5">
                             {format(new Date(log.createdAt), "HH:mm:ss")}
                           </div>
                         </div>
@@ -497,7 +497,7 @@ export default function AuditoriaPage() {
                             <div className="font-bold text-[11px] text-surface-900 dark:text-surface-100 truncate">
                               {log.user.firstName} {log.user.lastName}
                             </div>
-                            <div className="text-[10px] text-surface-500 dark:text-surface-400 font-mono truncate">
+                            <div className="text-[11px] text-surface-500 dark:text-surface-400 font-mono truncate">
                               {log.user.email}
                             </div>
                           </div>
@@ -522,7 +522,7 @@ export default function AuditoriaPage() {
                     {/* 3. Acción Realizada */}
                     <DataTableCell className="w-[190px]">
                       <span
-                        className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold border tracking-wide shadow-2xs ${actionInfo.badgeClass}`}
+                        className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold border tracking-wide shadow-2xs ${actionInfo.badgeClass}`}
                       >
                         {actionInfo.label}
                       </span>
@@ -538,7 +538,7 @@ export default function AuditoriaPage() {
                           </span>
                         </div>
                         {log.targetDetail ? (
-                          <div className="text-[10px] font-mono text-surface-500 dark:text-surface-400 pl-5">
+                          <div className="text-[11px] font-mono text-surface-500 dark:text-surface-400 pl-5">
                             {log.targetDetail}
                           </div>
                         ) : log.entityId && !log.targetName ? (

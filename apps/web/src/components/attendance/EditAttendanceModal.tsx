@@ -213,7 +213,7 @@ export function EditAttendanceModal({
         <div className="rounded-2xl p-5 bg-surface-50 dark:bg-surface-900/40 border border-surface-200 dark:border-white/10 space-y-4">
           <div className="flex items-center gap-2 pb-2 border-b border-surface-200 dark:border-white/5">
             <Clock className="w-4 h-4 text-primary-500" />
-            <h4 className="text-xs font-bold text-surface-900 dark:text-slate-200 uppercase tracking-wider">
+            <h4 className="text-xs font-bold text-surface-900 dark:text-surface-200 uppercase tracking-wider">
               1. Estado Oficial de la Asistencia
             </h4>
           </div>
@@ -247,7 +247,7 @@ export function EditAttendanceModal({
               </h4>
             </div>
             {entryTime && exitTime && exitTime <= entryTime && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
                 <Moon className="w-3 h-3" />
                 Turno Nocturno (+1 día · Salida al día siguiente)
               </span>
@@ -305,7 +305,7 @@ export function EditAttendanceModal({
                 3. Tramo 2 (Turno Tarde / Retorno de Receso)
               </h4>
             </div>
-            <span className="text-[10px] text-info-600 dark:text-info-400 italic font-medium">Opcional (solo horario partido)</span>
+            <span className="text-[11px] text-info-600 dark:text-info-400 italic font-medium">Opcional (solo horario partido)</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -342,7 +342,7 @@ export function EditAttendanceModal({
         <div className="rounded-2xl p-5 bg-surface-50 dark:bg-surface-900/40 border border-surface-200 dark:border-white/10 space-y-4">
           <div className="flex items-center gap-2 pb-2 border-b border-surface-200 dark:border-white/5">
             <ShieldAlert className="w-4 h-4 text-warning-500" aria-hidden="true" />
-            <h4 className="text-xs font-bold text-surface-900 dark:text-slate-200 uppercase tracking-wider">
+            <h4 className="text-xs font-bold text-surface-900 dark:text-surface-200 uppercase tracking-wider">
               4. Notas de Auditoría y Justificación
             </h4>
           </div>

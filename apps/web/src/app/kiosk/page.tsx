@@ -739,9 +739,9 @@ export default function KioskAppPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] lg:h-[100dvh] select-none overflow-x-hidden lg:overflow-hidden text-slate-900 dark:text-slate-100 font-sans antialiased flex flex-col justify-between relative bg-slate-50 dark:bg-command-bg transition-colors duration-500">
+    <div className="min-h-[100dvh] lg:h-[100dvh] select-none overflow-x-hidden lg:overflow-hidden text-surface-900 dark:text-surface-100 font-sans antialiased flex flex-col justify-between relative bg-surface-50 dark:bg-command-bg transition-colors duration-500">
       {/* Ambient background mesh gradient (Light & Dark dynamic) */}
-      <div className="absolute inset-0 z-0 pointer-events-none transition-colors duration-500 bg-gradient-to-b from-slate-100/90 via-slate-50 to-slate-100/80 dark:from-[#07090e] dark:via-[#0b0f17] dark:to-[#06080d]" />
+      <div className="absolute inset-0 z-0 pointer-events-none transition-colors duration-500 bg-gradient-to-b from-surface-100/90 via-surface-50 to-surface-100/80 dark:from-[#07090e] dark:via-[#0b0f17] dark:to-[#06080d]" />
       <div
         className="absolute inset-0 z-0 pointer-events-none opacity-60 dark:opacity-100 transition-opacity duration-500"
         style={{
@@ -792,7 +792,7 @@ export default function KioskAppPage() {
           {/* LADO IZQUIERDO: Reloj Digital & Métodos de Acceso */}
           <section className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left space-y-7">
             <div className="space-y-1">
-              <div className="inline-flex items-baseline font-mono tracking-tight text-slate-900 dark:text-white select-text transition-colors" suppressHydrationWarning>
+              <div className="inline-flex items-baseline font-mono tracking-tight text-surface-900 dark:text-white select-text transition-colors" suppressHydrationWarning>
                 <span className="text-7xl xl:text-8xl font-black drop-shadow-sm dark:drop-shadow-[0_4px_16px_rgba(255,255,255,0.15)]">
                   {mounted && currentTime ? format(currentTime, "HH:mm") : "--:--"}
                 </span>
@@ -801,7 +801,7 @@ export default function KioskAppPage() {
                   {mounted && currentTime ? format(currentTime, "ss") : "--"}
                 </span>
               </div>
-              <div className="flex items-center justify-center lg:justify-start gap-2.5 text-slate-700 dark:text-slate-300 text-lg xl:text-xl font-medium tracking-wide capitalize transition-colors" suppressHydrationWarning>
+              <div className="flex items-center justify-center lg:justify-start gap-2.5 text-surface-700 dark:text-surface-300 text-lg xl:text-xl font-medium tracking-wide capitalize transition-colors" suppressHydrationWarning>
                 <Clock className="w-5 h-5 text-primary-600 dark:text-primary-400" />
                 <span className="text-primary-700 dark:text-primary-400/90 font-semibold">
                   {mounted && currentTime ? format(currentTime, "EEEE, d 'de' MMMM 'de' yyyy", { locale: es }) : "Cargando fecha..."}
@@ -809,23 +809,23 @@ export default function KioskAppPage() {
               </div>
             </div>
 
-            <div className="w-full max-w-lg bg-white/95 dark:bg-[#0e1420]/90 border border-slate-200/90 dark:border-white/10 rounded-3xl p-6 shadow-xl shadow-slate-200/50 dark:shadow-[0_12px_36px_0_rgba(0,0,0,0.45)] backdrop-blur-xl relative overflow-hidden group transition-all duration-500">
+            <div className="w-full max-w-lg bg-white/95 dark:bg-[#0e1420]/90 border border-surface-200/90 dark:border-white/10 rounded-3xl p-6 shadow-xl shadow-slate-200/50 dark:shadow-[0_12px_36px_0_rgba(0,0,0,0.45)] backdrop-blur-xl relative overflow-hidden group transition-all duration-500">
               <div className="absolute -top-12 -right-12 w-36 h-36 bg-primary-500/10 dark:bg-primary-400/10 rounded-full blur-2xl pointer-events-none group-hover:bg-primary-500/20 dark:group-hover:bg-primary-400/20 transition-all duration-700"></div>
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-9 h-9 rounded-lg bg-primary-50 dark:bg-primary-400/10 border border-primary-200 dark:border-primary-400/30 flex items-center justify-center text-primary-600 dark:text-primary-400">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">Control Biométrico, QR Dinámico & NFC</h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Punto de verificación de identidad sin contacto</p>
+                  <h2 className="text-base font-bold text-surface-900 dark:text-white tracking-tight">Control Biométrico, QR Dinámico & NFC</h2>
+                  <p className="text-xs text-surface-500 dark:text-surface-400">Punto de verificación de identidad sin contacto</p>
                 </div>
               </div>
-              <p className="text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed mb-6 font-normal">
+              <p className="text-sm text-surface-600 dark:text-surface-300/90 leading-relaxed mb-6 font-normal">
                 Muestra tu código QR dinámico frente a la cámara o acerca tu tarjeta física / llavero NFC al lector para registrar tu ingreso o salida en 0.2 segundos.
               </p>
               <button
                 onClick={() => setIsManualModalOpen(true)}
-                className="w-full flex items-center justify-center gap-3 px-5 py-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-primary-950/40 border border-slate-200 hover:border-primary-400 dark:border-primary-400/40 dark:hover:border-primary-400 text-slate-700 dark:text-white hover:text-primary-700 dark:hover:text-primary-400 font-semibold text-sm transition-all duration-200 shadow-sm dark:shadow-md group/btn cursor-pointer"
+                className="w-full flex items-center justify-center gap-3 px-5 py-3.5 rounded-xl bg-surface-50 hover:bg-surface-100 dark:bg-surface-800/80 dark:hover:bg-primary-950/40 border border-surface-200 hover:border-primary-400 dark:border-primary-400/40 dark:hover:border-primary-400 text-surface-700 dark:text-white hover:text-primary-700 dark:hover:text-primary-400 font-semibold text-sm transition-all duration-200 shadow-sm dark:shadow-md group/btn cursor-pointer"
               >
                 <span className="text-primary-600 dark:text-primary-400 font-mono font-bold text-base">#</span>
                 <span>¿No tienes tu QR? Ingresar DNI manualmente</span>
@@ -837,7 +837,7 @@ export default function KioskAppPage() {
                 type="button"
                 onClick={startNfcScanning}
                 aria-label={nfcActive ? "Lector NFC activo" : "Activar lector NFC"}
-                className="min-h-[44px] flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/95 hover:bg-slate-50 dark:bg-slate-900/90 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-primary-400/25 text-xs text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+                className="min-h-[44px] flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/95 hover:bg-surface-50 dark:bg-surface-900/90 dark:hover:bg-surface-800 border border-surface-200/90 dark:border-primary-400/25 text-xs text-surface-700 dark:text-surface-200 shadow-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
               >
                 <div className="relative flex items-center justify-center">
                   <Radio className={`w-4 h-4 ${nfcActive ? "text-primary-600 dark:text-primary-400" : "text-amber-600 dark:text-amber-400"}`} aria-hidden="true" />
@@ -845,7 +845,7 @@ export default function KioskAppPage() {
                 </div>
                 <span>{nfcActive ? "Lector NFC / RFID activo: Pasa tu tarjeta" : "NFC / RFID disponible: Toca para activar"}</span>
               </button>
-              <div className="min-h-[44px] flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-white/5 text-xs text-slate-600 dark:text-slate-400 shadow-sm dark:shadow-none transition-colors">
+              <div className="min-h-[44px] flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/80 dark:bg-surface-900/60 border border-surface-200/80 dark:border-white/5 text-xs text-surface-600 dark:text-surface-400 shadow-sm dark:shadow-none transition-colors">
                 <CheckCircle2 className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400" aria-hidden="true" />
                 <span>Validación Criptográfica SHA-256</span>
               </div>
@@ -876,32 +876,32 @@ export default function KioskAppPage() {
         {/* WIDGET INFERIOR FLOTANTE: Última Marcación Exitosa */}
         {!lastScanResult && (
           <div className="w-full max-w-2xl mt-6 lg:mt-8 transition-opacity">
-            <div className="flex items-center justify-between p-3.5 px-5 rounded-2xl bg-white/95 dark:bg-[#0e1420]/90 border border-slate-200/90 dark:border-primary-500/30 backdrop-blur-xl shadow-lg shadow-slate-200/50 dark:shadow-[0_12px_36px_0_rgba(0,0,0,0.45)]">
+            <div className="flex items-center justify-between p-3.5 px-5 rounded-2xl bg-white/95 dark:bg-[#0e1420]/90 border border-surface-200/90 dark:border-primary-500/30 backdrop-blur-xl shadow-lg shadow-slate-200/50 dark:shadow-[0_12px_36px_0_rgba(0,0,0,0.45)]">
               <div className="flex items-center gap-3.5">
                 <div className="relative">
-                  <div className="w-10 h-10 rounded-xl bg-primary-50 dark:bg-slate-800 flex items-center justify-center text-primary-600 dark:text-slate-300 border border-primary-200 dark:border-primary-400/40">
+                  <div className="w-10 h-10 rounded-xl bg-primary-50 dark:bg-surface-800 flex items-center justify-center text-primary-600 dark:text-surface-300 border border-primary-200 dark:border-primary-400/40">
                     <UserCheck className="w-5 h-5" aria-hidden="true" />
                   </div>
-                  <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-primary-500 border-2 border-white dark:border-slate-900 flex items-center justify-center text-white dark:text-slate-950">
+                  <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-primary-500 border-2 border-white dark:border-surface-900 flex items-center justify-center text-white dark:text-surface-950">
                     <CheckCircle2 className="w-2.5 h-2.5 stroke-[3]" aria-hidden="true" />
                   </div>
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                    <span className="text-xs font-semibold text-surface-800 dark:text-surface-200">
                       {lastSuccessfulScan
                         ? `Última marcación: ${lastSuccessfulScan.name}`
                         : "Terminal Kiosk Activo"}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                  <p className="text-xs text-surface-600 dark:text-surface-400">
                     {lastSuccessfulScan
                       ? `${lastSuccessfulScan.scanType === "EXIT" ? "Salida" : "Ingreso"} registrado a las ${lastSuccessfulScan.time}`
                       : "Listo para recibir la siguiente marcación"}
                   </p>
                 </div>
               </div>
-              <div className="hidden sm:flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 border-l border-slate-200 dark:border-white/10 pl-4">
+              <div className="hidden sm:flex items-center gap-2 text-xs text-surface-600 dark:text-surface-400 border-l border-surface-200 dark:border-white/10 pl-4">
                 <Volume2 className="w-4 h-4 text-primary-600 dark:text-primary-400" aria-hidden="true" />
                 <span>Timbre & Voz OK</span>
               </div>
@@ -928,22 +928,22 @@ export default function KioskAppPage() {
       />
 
       {/* Operational Footer */}
-      <footer className="w-full px-6 py-3 border-t border-slate-200/80 dark:border-white/[0.06] bg-white/90 dark:bg-command-bg/90 text-xs text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2 z-30 transition-colors">
+      <footer className="w-full px-6 py-3 border-t border-surface-200/80 dark:border-white/[0.06] bg-white/90 dark:bg-command-bg/90 text-xs text-surface-500 dark:text-surface-400 flex flex-col sm:flex-row items-center justify-between gap-2 z-30 transition-colors">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-slate-700 dark:text-slate-300">PRESENXA © {new Date().getFullYear()}</span>
-          <span className="text-slate-400 dark:text-slate-600">—</span>
+          <span className="font-semibold text-surface-700 dark:text-surface-300">PRESENXA © {new Date().getFullYear()}</span>
+          <span className="text-surface-400 dark:text-surface-600">—</span>
           <span>Terminal de Asistencia Inteligente</span>
-          <span className="text-slate-400 dark:text-slate-600">•</span>
-          <span className="text-slate-600 dark:text-slate-400">{kioskInfo?.locationName || "Sede Principal"}</span>
+          <span className="text-surface-400 dark:text-surface-600">•</span>
+          <span className="text-surface-600 dark:text-surface-400">{kioskInfo?.locationName || "Sede Principal"}</span>
         </div>
-        <div className="flex items-center gap-3 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+        <div className="flex items-center gap-3 font-mono text-[11px] text-surface-500 dark:text-surface-400">
           <span className="flex items-center gap-1.5">
             <ShieldAlert className="w-3 h-3 text-primary-600 dark:text-primary-400" />
             <span>TLS 1.3 Strict</span>
           </span>
-          <span className="text-slate-400 dark:text-slate-600">•</span>
-          <span>Kiosk Key: <strong className="text-slate-700 dark:text-slate-300">{apiKey ? `${apiKey.substring(0, 8)}...` : "No config"}</strong></span>
-          <span className="text-slate-400 dark:text-slate-600">•</span>
+          <span className="text-surface-400 dark:text-surface-600">•</span>
+          <span>Kiosk Key: <strong className="text-surface-700 dark:text-surface-300">{apiKey ? `${apiKey.substring(0, 8)}...` : "No config"}</strong></span>
+          <span className="text-surface-400 dark:text-surface-600">•</span>
           <span className="flex items-center gap-1 text-primary-600 dark:text-primary-400">
             <Wifi className="w-3 h-3 text-primary-600 dark:text-primary-400" />
             <span>AC 100% Conectado</span>

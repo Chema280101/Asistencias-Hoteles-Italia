@@ -333,11 +333,11 @@ export default function AusenciasPage() {
         title="Gestión de Permisos y Ausencias"
         titleBadge={
           stats.pending > 0 ? (
-            <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 whitespace-nowrap animate-pulse">
+            <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 whitespace-nowrap animate-pulse">
               {stats.pending} {stats.pending === 1 ? "Pendiente" : "Pendientes"}
             </span>
           ) : (
-            <span className="text-[10px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
+            <span className="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
               Al Día
             </span>
           )
@@ -465,7 +465,7 @@ export default function AusenciasPage() {
                             <span className={`font-mono font-black ${row.availableDays <= 3 ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}`}>
                               {row.availableDays} días libres
                             </span>
-                            <span className="text-[10px] text-surface-500 dark:text-surface-400">{pct}% usado</span>
+                            <span className="text-[11px] text-surface-500 dark:text-surface-400">{pct}% usado</span>
                           </div>
                           <div className="w-full h-1.5 rounded-full bg-surface-200 dark:bg-surface-800 overflow-hidden">
                             <div

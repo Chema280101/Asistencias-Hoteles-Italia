@@ -721,7 +721,7 @@ function UsersPageContent() {
                             <h4 className="font-bold text-sm text-surface-900 dark:text-white truncate">
                               {user.firstName} {user.lastName}
                             </h4>
-                            <p className="text-[11px] text-surface-500 dark:text-slate-400 font-mono truncate">
+                            <p className="text-[11px] text-surface-500 dark:text-surface-400 font-mono truncate">
                               {user.email}
                             </p>
                             <div className="flex flex-wrap items-center gap-1.5 mt-1">
@@ -784,23 +784,23 @@ function UsersPageContent() {
                       {/* Metadata details grid */}
                       <div className="grid grid-cols-2 gap-2 pt-2 border-t border-surface-100 dark:border-surface-800 text-xs">
                         <div className="p-2 rounded-xl bg-surface-50 dark:bg-surface-950 border border-surface-200/60 dark:border-surface-800/60">
-                          <span className="text-[10px] uppercase font-bold text-surface-400">DNI / Documento</span>
+                          <span className="text-[11px] uppercase font-bold text-surface-400">DNI / Documento</span>
                           <div className="font-semibold text-surface-900 dark:text-white font-mono mt-0.5 truncate">
                             {user.documentId || "Sin DNI"}
                           </div>
                           {user.nfcCardUid && (
-                            <span className="text-[10px] text-info-600 dark:text-info-400 font-mono block">
+                            <span className="text-[11px] text-info-600 dark:text-info-400 font-mono block">
                               NFC: {user.nfcCardUid}
                             </span>
                           )}
                         </div>
 
                         <div className="p-2 rounded-xl bg-surface-50 dark:bg-surface-950 border border-surface-200/60 dark:border-surface-800/60">
-                          <span className="text-[10px] uppercase font-bold text-surface-400">Sede & Dpto.</span>
+                          <span className="text-[11px] uppercase font-bold text-surface-400">Sede & Dpto.</span>
                           <div className="font-semibold text-surface-900 dark:text-white mt-0.5 truncate">
                             {user.location?.name || "Sin sede"}
                           </div>
-                          <span className="text-[10px] text-surface-500 dark:text-slate-400 truncate block">
+                          <span className="text-[11px] text-surface-500 dark:text-surface-400 truncate block">
                             {user.department?.name || "General"}
                           </span>
                         </div>
@@ -812,7 +812,7 @@ function UsersPageContent() {
                           <span className="truncate">
                             🕒 {schedule.name}
                           </span>
-                          <span className="text-[10px] font-mono shrink-0">
+                          <span className="text-[11px] font-mono shrink-0">
                             {String(schedule.entryHour).padStart(2, "0")}:{String(schedule.entryMinute).padStart(2, "0")} - {String(schedule.exitHour).padStart(2, "0")}:{String(schedule.exitMinute).padStart(2, "0")}
                           </span>
                         </div>
@@ -887,30 +887,30 @@ function UsersPageContent() {
                             {user.firstName} {user.lastName}
                             {isSelected && <span className="w-2 h-2 rounded-full bg-primary-500 dark:bg-primary-400" title="Seleccionado en visor lateral"></span>}
                           </div>
-                          <div className="text-[11px] text-surface-500 dark:text-slate-400 font-mono mt-0.5">{user.email}</div>
+                          <div className="text-[11px] text-surface-500 dark:text-surface-400 font-mono mt-0.5">{user.email}</div>
                         </div>
                       </div>
                     </DataTableCell>
 
-                    <DataTableCell className="font-mono text-surface-700 dark:text-slate-300">
+                    <DataTableCell className="font-mono text-surface-700 dark:text-surface-300">
                       <div>{user.documentId || "—"}</div>
                       {user.nfcCardUid ? (
-                        <div className="text-[10px] text-info-600 dark:text-info-400 font-mono">NFC: {user.nfcCardUid}</div>
+                        <div className="text-[11px] text-info-600 dark:text-info-400 font-mono">NFC: {user.nfcCardUid}</div>
                       ) : (
-                        <div className="text-[10px] text-surface-400 dark:text-slate-500 font-mono">NFC: Sin Asignar</div>
+                        <div className="text-[11px] text-surface-400 dark:text-surface-500 font-mono">NFC: Sin Asignar</div>
                       )}
                     </DataTableCell>
 
                     <DataTableCell>
                       <RoleBadge role={user.role} size="sm" />
-                      <p className="text-[10px] text-surface-500 dark:text-slate-400 mt-0.5 truncate max-w-[130px] font-medium" title={user.department?.name || "Sin departamento"}>
+                      <p className="text-[11px] text-surface-500 dark:text-surface-400 mt-0.5 truncate max-w-[130px] font-medium" title={user.department?.name || "Sin departamento"}>
                         {user.department?.name || (user.role === UserRole.EMPLEADO ? "Sin departamento" : "General")}
                       </p>
                     </DataTableCell>
 
                     <DataTableCell>
-                      <div className="flex items-center gap-1.5 text-surface-700 dark:text-slate-300">
-                        <MapPin className="w-3.5 h-3.5 text-surface-500 dark:text-slate-500 shrink-0" />
+                      <div className="flex items-center gap-1.5 text-surface-700 dark:text-surface-300">
+                        <MapPin className="w-3.5 h-3.5 text-surface-500 dark:text-surface-500 shrink-0" />
                         <span className="truncate">{user.location?.name || "Sin asignar"}</span>
                       </div>
                     </DataTableCell>
@@ -918,16 +918,16 @@ function UsersPageContent() {
                     <DataTableCell>
                       {schedule ? (
                         <div>
-                          <div className="flex items-center gap-1 text-surface-800 dark:text-slate-200">
-                            <Clock className="w-3.5 h-3.5 text-surface-500 dark:text-slate-400" />
+                          <div className="flex items-center gap-1 text-surface-800 dark:text-surface-200">
+                            <Clock className="w-3.5 h-3.5 text-surface-500 dark:text-surface-400" />
                             <span className="font-semibold text-[11px]">{schedule.name}</span>
                           </div>
-                          <span className="text-[10px] text-surface-500 dark:text-slate-400 font-mono mt-0.5 block">
+                          <span className="text-[11px] text-surface-500 dark:text-surface-400 font-mono mt-0.5 block">
                             {String(schedule.entryHour).padStart(2, "0")}:{String(schedule.entryMinute).padStart(2, "0")} - {String(schedule.exitHour).padStart(2, "0")}:{String(schedule.exitMinute).padStart(2, "0")}
                           </span>
                         </div>
                       ) : (
-                        <span className="text-[10px] text-surface-400 dark:text-slate-500 italic">Sin turno asignado</span>
+                        <span className="text-[11px] text-surface-400 dark:text-surface-500 italic">Sin turno asignado</span>
                       )}
                     </DataTableCell>
 
@@ -1059,8 +1059,10 @@ function UsersPageContent() {
                     >
                       <div className="w-40 h-40 relative flex items-center justify-center">
                         {/* Frame Corners */}
+                        {/* impeccable-disable-next-line border-accent-on-rounded -- retícula de visor QR */}
                         <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-primary-500 rounded-tl transition-transform group-hover:scale-110"></div>
                         <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-primary-500 rounded-tr transition-transform group-hover:scale-110"></div>
+                        {/* impeccable-disable-next-line border-accent-on-rounded -- retícula de visor QR */}
                         <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-primary-500 rounded-bl transition-transform group-hover:scale-110"></div>
                         <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-primary-500 rounded-br transition-transform group-hover:scale-110"></div>
 
@@ -1076,14 +1078,14 @@ function UsersPageContent() {
                     <div className="text-center space-y-1">
                       <div className="text-sm font-extrabold text-surface-900 dark:text-white">{selectedUserForQr.firstName} {selectedUserForQr.lastName}</div>
                       <div className="text-xs text-info-700 dark:text-cyan-400 font-semibold">{selectedUserForQr.role} · {selectedUserForQr.locationName || "Sin sede"}</div>
-                      <div className="font-mono text-[11px] text-surface-600 dark:text-slate-400 pt-1">
+                      <div className="font-mono text-[11px] text-surface-600 dark:text-surface-400 pt-1">
                         DNI: {selectedUserForQr.documentId || "—"} • NFC: {selectedUserForQr.nfcCardUid || "—"}
                       </div>
                     </div>
 
                     {/* Cryptographic Token Stamp */}
-                    <div className="mt-3 pt-2.5 border-t border-surface-200 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px] font-mono">
-                      <span className="text-surface-600 dark:text-slate-400 shrink-0">TOKEN OFICIAL:</span>
+                    <div className="mt-3 pt-2.5 border-t border-surface-200 dark:border-surface-800 flex items-center justify-between gap-2 text-[11px] font-mono">
+                      <span className="text-surface-600 dark:text-surface-400 shrink-0">TOKEN OFICIAL:</span>
                       <div className="flex items-center gap-1 min-w-0">
                         <span
                           className="text-primary-800 dark:text-emerald-400 font-bold bg-primary-100 dark:bg-emerald-950/80 px-2 py-0.5 rounded border border-primary-200 dark:border-emerald-900/60 truncate max-w-[145px]"
@@ -1123,7 +1125,7 @@ function UsersPageContent() {
                     <button
                       type="button"
                       onClick={() => handlePrintSingleUser(selectedUserForQr)}
-                      className="w-full py-2.5 px-3 rounded-xl bg-white dark:bg-surface-800 hover:bg-surface-100 dark:hover:bg-surface-700 border border-surface-300 dark:border-surface-700 text-xs font-bold text-surface-800 dark:text-slate-200 flex items-center justify-center gap-2 transition shadow-xs cursor-pointer"
+                      className="w-full py-2.5 px-3 rounded-xl bg-white dark:bg-surface-800 hover:bg-surface-100 dark:hover:bg-surface-700 border border-surface-300 dark:border-surface-700 text-xs font-bold text-surface-800 dark:text-surface-200 flex items-center justify-center gap-2 transition shadow-xs cursor-pointer"
                     >
                       <Printer className="w-4 h-4 text-primary-600 dark:text-primary-400" />
                       <span>Imprimir Credencial Oficial</span>
@@ -1311,7 +1313,7 @@ function UsersPageContent() {
             </p>
             <div className="p-3.5 rounded-xl bg-surface-100 dark:bg-surface-800 border border-surface-200 dark:border-surface-700 flex items-center justify-between gap-2">
               <div>
-                <span className="text-[10px] font-bold uppercase text-surface-500 block">Clave Temporal</span>
+                <span className="text-[11px] font-bold uppercase text-surface-500 block">Clave Temporal</span>
                 <span className="text-lg font-mono font-black text-surface-900 dark:text-white tracking-wider">
                   {resetPasswordResult.tempPass}
                 </span>
@@ -1338,7 +1340,7 @@ function UsersPageContent() {
 
 export default function UsersPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-slate-500 font-sans">Cargando gestión de colaboradores...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-surface-500 font-sans">Cargando gestión de colaboradores...</div>}>
       <UsersPageContent />
     </Suspense>
   );

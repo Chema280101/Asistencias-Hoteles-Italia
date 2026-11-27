@@ -44,7 +44,7 @@ export function DailyTrendChart({ data }: DailyTrendChartProps) {
             <TrendingUp className="w-4 h-4 text-primary-600 dark:text-lime-400" />
             Evolución de Asistencia Diaria
           </h3>
-          <p className="text-xs text-surface-600 dark:text-slate-400">
+          <p className="text-xs text-surface-600 dark:text-surface-400">
             Tendencia de puntualidad e incidencias a lo largo del periodo
           </p>
         </div>
@@ -52,7 +52,7 @@ export function DailyTrendChart({ data }: DailyTrendChartProps) {
         {/* Legend / Hover Live Stat */}
         <div className="flex items-center gap-3">
           {activeRecord ? (
-            <div className="flex items-center gap-2.5 text-xs bg-primary-50 dark:bg-lime-400/10 px-3 py-1.5 rounded-xl border border-primary-200 dark:border-lime-400/20 text-surface-800 dark:text-slate-200 animate-fade-in">
+            <div className="flex items-center gap-2.5 text-xs bg-primary-50 dark:bg-lime-400/10 px-3 py-1.5 rounded-xl border border-primary-200 dark:border-lime-400/20 text-surface-800 dark:text-surface-200 animate-fade-in">
               <span className="font-bold text-primary-700 dark:text-lime-300">
                 {format(parseISO(activeRecord.date), "EEE dd/MM", { locale: es })}:
               </span>
@@ -70,7 +70,7 @@ export function DailyTrendChart({ data }: DailyTrendChartProps) {
               </span>
             </div>
           ) : (
-            <div className="flex items-center gap-3 text-[11px] font-medium text-surface-600 dark:text-slate-400 bg-surface-100 dark:bg-surface-950/60 px-3 py-1.5 rounded-xl border border-surface-200 dark:border-white/5">
+            <div className="flex items-center gap-3 text-[11px] font-medium text-surface-600 dark:text-surface-400 bg-surface-100 dark:bg-surface-950/60 px-3 py-1.5 rounded-xl border border-surface-200 dark:border-white/5">
               <span className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" /> Puntuales
               </span>
@@ -90,17 +90,17 @@ export function DailyTrendChart({ data }: DailyTrendChartProps) {
         {/* Líneas guía (Grid Y) */}
         <div className="absolute inset-x-0 top-16 bottom-8 flex flex-col justify-between pointer-events-none">
           <div className="border-t border-surface-200 dark:border-white/5 w-full relative">
-            <span className="absolute -top-2.5 left-0 text-[9px] text-surface-500 dark:text-slate-400 font-mono">
+            <span className="absolute -top-2.5 left-0 text-[9px] text-surface-500 dark:text-surface-400 font-mono">
               {maxRecords}
             </span>
           </div>
           <div className="border-t border-surface-200 dark:border-white/5 w-full relative">
-            <span className="absolute -top-2.5 left-0 text-[9px] text-surface-500 dark:text-slate-400 font-mono">
+            <span className="absolute -top-2.5 left-0 text-[9px] text-surface-500 dark:text-surface-400 font-mono">
               {Math.ceil(maxRecords / 2)}
             </span>
           </div>
           <div className="border-t border-surface-300 dark:border-white/10 w-full relative">
-            <span className="absolute -top-2.5 left-0 text-[9px] text-surface-500 dark:text-slate-400 font-mono">
+            <span className="absolute -top-2.5 left-0 text-[9px] text-surface-500 dark:text-surface-400 font-mono">
               0
             </span>
           </div>
@@ -145,9 +145,9 @@ export function DailyTrendChart({ data }: DailyTrendChartProps) {
                   }`}
                 >
                   <div className="bg-surface-900/95 backdrop-blur-md border border-white/15 rounded-xl p-3 shadow-2xl min-w-[135px]">
-                    <p className="text-[11px] text-slate-300 font-bold mb-1.5 border-b border-white/10 pb-1 flex items-center justify-between">
+                    <p className="text-[11px] text-surface-300 font-bold mb-1.5 border-b border-white/10 pb-1 flex items-center justify-between">
                       <span>{format(dateObj, "EEE dd 'de' MMM", { locale: es })}</span>
-                      <span className="text-[10px] text-slate-400 font-normal">Tot: {total}</span>
+                      <span className="text-[11px] text-surface-400 font-normal">Tot: {total}</span>
                     </p>
                     <div className="space-y-1">
                       <div className="flex justify-between items-center text-[11px]">
@@ -212,7 +212,7 @@ export function DailyTrendChart({ data }: DailyTrendChartProps) {
                 {/* Eje X (Etiqueta Fecha) */}
                 <span
                   className={`text-[9px] mt-2 whitespace-nowrap overflow-hidden text-ellipsis w-full text-center transition-colors font-medium ${
-                    isHovered ? "text-lime-400 font-bold" : "text-slate-500"
+                    isHovered ? "text-lime-400 font-bold" : "text-surface-500"
                   }`}
                 >
                   {shortDay}

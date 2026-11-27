@@ -42,21 +42,21 @@ export const variantStyles: Record<ButtonVariant, string> = {
   primary:
     "bg-primary-500 hover:bg-primary-600 text-white font-bold shadow-sm shadow-primary-500/25 hover:shadow-primary-500/35 border border-primary-600/30 dark:bg-primary-500 dark:hover:bg-primary-400 dark:text-white dark:border-primary-400/30 dark:shadow-primary-500/20",
   secondary:
-    "bg-surface-100 hover:bg-surface-200 text-surface-700 hover:text-surface-900 border border-surface-200/90 hover:border-surface-300 shadow-2xs dark:bg-surface-850 dark:hover:bg-surface-800 dark:text-slate-300 dark:hover:text-white dark:border-surface-700/70 dark:hover:border-surface-600 dark:shadow-none font-semibold",
+    "bg-surface-100 hover:bg-surface-200 text-surface-700 hover:text-surface-900 border border-surface-200/90 hover:border-surface-300 shadow-2xs dark:bg-surface-850 dark:hover:bg-surface-800 dark:text-surface-300 dark:hover:text-white dark:border-surface-700/70 dark:hover:border-surface-600 dark:shadow-none font-semibold",
   outline:
-    "bg-transparent hover:bg-surface-100 text-surface-700 hover:text-surface-900 border border-surface-300 hover:border-surface-400 dark:text-slate-300 dark:hover:text-white dark:border-surface-700 dark:hover:border-surface-600 dark:hover:bg-surface-800 font-semibold",
+    "bg-transparent hover:bg-surface-100 text-surface-700 hover:text-surface-900 border border-surface-300 hover:border-surface-400 dark:text-surface-300 dark:hover:text-white dark:border-surface-700 dark:hover:border-surface-600 dark:hover:bg-surface-800 font-semibold",
   ghost:
-    "bg-transparent hover:bg-surface-100 text-surface-600 hover:text-surface-900 dark:text-slate-400 dark:hover:text-white dark:hover:bg-surface-800 font-semibold",
+    "bg-transparent hover:bg-surface-100 text-surface-600 hover:text-surface-900 dark:text-surface-400 dark:hover:text-white dark:hover:bg-surface-800 font-semibold",
   danger:
     "bg-danger-500 hover:bg-danger-600 text-white font-bold shadow-sm shadow-danger-500/25 hover:shadow-danger-500/35 border border-danger-600/30 dark:bg-danger-600 dark:hover:bg-danger-500 dark:text-white dark:shadow-danger-600/20",
 };
 
 export const sizeStyles: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 rounded-lg text-xs font-semibold gap-1.5",
-  md: "h-9 px-3.5 rounded-xl text-xs font-semibold gap-2",
-  lg: "h-10 px-4.5 rounded-xl text-sm font-semibold gap-2.5",
-  icon: "h-9 w-9 p-0 rounded-xl justify-center shrink-0",
-  "icon-sm": "h-8 w-8 p-0 rounded-lg justify-center shrink-0",
+  sm: "h-8 max-md:min-h-11 px-3 rounded-lg text-xs font-semibold gap-1.5",
+  md: "h-9 max-md:min-h-11 px-3.5 rounded-xl text-xs font-semibold gap-2",
+  lg: "h-10 max-md:min-h-11 px-4.5 rounded-xl text-sm font-semibold gap-2.5",
+  icon: "h-9 w-9 max-md:min-h-11 max-md:min-w-11 p-0 rounded-xl justify-center shrink-0",
+  "icon-sm": "h-8 w-8 max-md:min-h-11 max-md:min-w-11 p-0 rounded-lg justify-center shrink-0",
 };
 
 export const baseButtonStyles =

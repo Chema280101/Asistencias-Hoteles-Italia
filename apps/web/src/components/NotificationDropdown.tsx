@@ -268,7 +268,7 @@ export function NotificationDropdown() {
       >
         <Bell className="w-4 h-4" aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-danger-500 text-white font-bold text-[10px] flex items-center justify-center border-2 border-white dark:border-surface-950 shadow-sm animate-pulse motion-reduce:animate-none">
+          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-danger-500 text-white font-bold text-[11px] flex items-center justify-center border-2 border-white dark:border-surface-950 shadow-sm animate-pulse motion-reduce:animate-none">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
@@ -284,7 +284,7 @@ export function NotificationDropdown() {
                 Notificaciones
               </h2>
               {unreadCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-primary-50 dark:bg-primary-950/50 text-primary-700 dark:text-primary-300 text-[10px] font-bold border border-primary-200 dark:border-primary-800/40">
+                <span className="px-2 py-0.5 rounded-full bg-primary-50 dark:bg-primary-950/50 text-primary-700 dark:text-primary-300 text-[11px] font-bold border border-primary-200 dark:border-primary-800/40">
                   {unreadCount} nuevas
                 </span>
               )}
@@ -355,7 +355,7 @@ export function NotificationDropdown() {
                         >
                           {item.title}
                         </h3>
-                        <span className="text-[10px] text-surface-400 dark:text-surface-500 shrink-0 font-medium font-mono">
+                        <span className="text-[11px] text-surface-400 dark:text-surface-500 shrink-0 font-medium font-mono">
                           {formatRelativeTime(item.createdAt)}
                         </span>
                       </div>
@@ -391,7 +391,7 @@ export function NotificationDropdown() {
                       )}
 
                       {item.user && !isDniApproval && (
-                        <p className="text-[10px] text-primary-600 dark:text-primary-400 font-semibold">
+                        <p className="text-[11px] text-primary-600 dark:text-primary-400 font-semibold">
                           {item.user.firstName} {item.user.lastName} ({item.user.role})
                         </p>
                       )}
@@ -404,7 +404,7 @@ export function NotificationDropdown() {
                             setIsOpen(false);
                             router.push(item.data.url);
                           }}
-                          className="text-[10px] font-semibold text-primary-600 dark:text-primary-400 hover:underline inline-flex items-center gap-1 cursor-pointer pt-0.5"
+                          className="text-[11px] font-semibold text-primary-600 dark:text-primary-400 hover:underline inline-flex items-center gap-1 cursor-pointer pt-0.5"
                         >
                           <span>Abrir módulo</span>
                           <ExternalLink className="w-3 h-3" />
@@ -429,7 +429,7 @@ export function NotificationDropdown() {
 
           {/* Footer */}
           <div className="p-2.5 border-t border-surface-200 dark:border-surface-800 bg-surface-50/60 dark:bg-surface-950/60 text-center">
-            <span className="text-[10px] text-surface-400 dark:text-surface-500 font-semibold tracking-wider uppercase font-mono">
+            <span className="text-[11px] text-surface-400 dark:text-surface-500 font-semibold tracking-wider uppercase font-mono">
               Presenxa Live Feed
             </span>
           </div>

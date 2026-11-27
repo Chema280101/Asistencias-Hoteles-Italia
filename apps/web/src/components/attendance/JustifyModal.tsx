@@ -476,7 +476,7 @@ export function JustifyModal({
         <button
           type="button"
           onClick={() => setIsEditing(true)}
-          className="h-9 px-3.5 rounded-xl bg-surface-100 hover:bg-surface-200 text-surface-700 hover:text-surface-900 dark:bg-white/10 dark:hover:bg-white/15 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+          className="h-9 px-3.5 rounded-xl bg-surface-100 hover:bg-surface-200 text-surface-700 hover:text-surface-900 dark:bg-white/10 dark:hover:bg-white/15 dark:text-surface-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
         >
           <Pencil className="w-3.5 h-3.5" />
           <span>Modificar</span>
@@ -499,7 +499,7 @@ export function JustifyModal({
         <button
           type="button"
           onClick={onClose}
-          className="h-9 px-3.5 rounded-xl bg-surface-100 hover:bg-surface-200 text-surface-700 hover:text-surface-900 dark:bg-white/10 dark:hover:bg-white/15 dark:text-slate-200 text-xs font-semibold transition cursor-pointer"
+          className="h-9 px-3.5 rounded-xl bg-surface-100 hover:bg-surface-200 text-surface-700 hover:text-surface-900 dark:bg-white/10 dark:hover:bg-white/15 dark:text-surface-200 text-xs font-semibold transition cursor-pointer"
         >
           Cerrar
         </button>
@@ -527,7 +527,7 @@ export function JustifyModal({
             setError("");
           }}
           disabled={isSubmitting}
-          className="h-9 px-3.5 rounded-xl bg-surface-100 hover:bg-surface-200 text-surface-700 hover:text-surface-900 dark:bg-white/10 dark:hover:bg-white/15 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+          className="h-9 px-3.5 rounded-xl bg-surface-100 hover:bg-surface-200 text-surface-700 hover:text-surface-900 dark:bg-white/10 dark:hover:bg-white/15 dark:text-surface-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Volver al Detalle</span>
@@ -537,7 +537,7 @@ export function JustifyModal({
           type="button"
           onClick={onClose}
           disabled={isSubmitting}
-          className="h-9 px-4 rounded-xl bg-surface-100 hover:bg-surface-200 text-surface-700 hover:text-surface-900 dark:bg-white/10 dark:hover:bg-white/15 dark:text-slate-200 text-xs font-semibold flex items-center transition cursor-pointer disabled:opacity-50"
+          className="h-9 px-4 rounded-xl bg-surface-100 hover:bg-surface-200 text-surface-700 hover:text-surface-900 dark:bg-white/10 dark:hover:bg-white/15 dark:text-surface-200 text-xs font-semibold flex items-center transition cursor-pointer disabled:opacity-50"
         >
           Cancelar
         </button>
@@ -589,7 +589,7 @@ export function JustifyModal({
                   <span className="text-xs font-bold text-surface-900 dark:text-white block">
                     Certificado Oficial Membretado (A4 / PDF)
                   </span>
-                  <span className="text-[11px] text-surface-500 dark:text-slate-400 block">
+                  <span className="text-[11px] text-surface-500 dark:text-surface-400 block">
                     Constancia formal con tipificación oficial y firmas de RRHH para legajo o SUNAFIL.
                   </span>
                 </div>
@@ -640,7 +640,7 @@ export function JustifyModal({
                   )}
                 </div>
 
-                <p className="text-xs text-surface-600 dark:text-slate-400 mt-1">
+                <p className="text-xs text-surface-600 dark:text-surface-400 mt-1">
                   Estado oficial regularizado en nómina de control de asistencia.
                 </p>
               </div>
@@ -650,7 +650,7 @@ export function JustifyModal({
             {(attendance.entryTime || attendance.exitTime) && (
               <div className="rounded-xl p-3 bg-surface-50 dark:bg-surface-900/40 border border-surface-200 dark:border-white/10 grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <span className="text-[10px] text-surface-400 uppercase font-bold block mb-0.5">
+                  <span className="text-[11px] text-surface-400 uppercase font-bold block mb-0.5">
                     Entrada Registrada
                   </span>
                   <span className="font-mono font-bold text-surface-900 dark:text-white">
@@ -658,7 +658,7 @@ export function JustifyModal({
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-surface-400 uppercase font-bold block mb-0.5">
+                  <span className="text-[11px] text-surface-400 uppercase font-bold block mb-0.5">
                     Salida Acreditada
                   </span>
                   <span className="font-mono font-bold text-surface-900 dark:text-white">
@@ -670,14 +670,14 @@ export function JustifyModal({
 
             {/* Sustento Registrado */}
             <div className="rounded-xl p-3.5 bg-surface-50 dark:bg-surface-900/40 border border-surface-200 dark:border-white/10 space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-surface-900 dark:text-slate-200 uppercase tracking-wider">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-surface-900 dark:text-surface-200 uppercase tracking-wider">
                 <FileText className="w-3.5 h-3.5 text-primary-500" />
                 <span>Documento de Respaldo / Motivo Registrado</span>
               </div>
 
-              <div className="rounded-lg p-3 bg-white dark:bg-white/[0.03] border border-surface-200/80 dark:border-white/5 text-xs text-surface-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
+              <div className="rounded-lg p-3 bg-white dark:bg-white/[0.03] border border-surface-200/80 dark:border-white/5 text-xs text-surface-800 dark:text-surface-200 whitespace-pre-wrap leading-relaxed">
                 {existingJustification || (
-                  <span className="italic text-surface-400 dark:text-slate-500">
+                  <span className="italic text-surface-400 dark:text-surface-500">
                     Sin motivo o sustento detallado registrado.
                   </span>
                 )}
@@ -689,7 +689,7 @@ export function JustifyModal({
               <div className="rounded-lg p-2.5 bg-surface-50 dark:bg-surface-900/40 border border-surface-200 dark:border-white/10 flex items-center gap-2.5">
                 <User className="w-3.5 h-3.5 text-surface-400" />
                 <div className="min-w-0">
-                  <span className="text-[10px] uppercase font-bold text-surface-400 block">
+                  <span className="text-[11px] uppercase font-bold text-surface-400 block">
                     Registrado por
                   </span>
                   <span className="font-semibold text-surface-900 dark:text-white truncate block">
@@ -701,7 +701,7 @@ export function JustifyModal({
               <div className="rounded-lg p-2.5 bg-surface-50 dark:bg-surface-900/40 border border-surface-200 dark:border-white/10 flex items-center gap-2.5">
                 <Calendar className="w-3.5 h-3.5 text-surface-400" />
                 <div className="min-w-0">
-                  <span className="text-[10px] uppercase font-bold text-surface-400 block">
+                  <span className="text-[11px] uppercase font-bold text-surface-400 block">
                     Fecha de Aplicación
                   </span>
                   <span className="font-semibold text-surface-900 dark:text-white truncate block">
@@ -738,20 +738,20 @@ export function JustifyModal({
                 <span className="text-xs font-semibold text-surface-900 dark:text-white">
                   {getIncidentBadgeLabel()}
                 </span>
-                <span className="text-xs text-surface-400 dark:text-slate-500">•</span>
-                <span className="text-xs text-surface-500 dark:text-slate-400">
+                <span className="text-xs text-surface-400 dark:text-surface-500">•</span>
+                <span className="text-xs text-surface-500 dark:text-surface-400">
                   {formattedDate}
                 </span>
               </div>
 
               <div className="flex items-center gap-2 text-xs font-mono">
                 {attendance.entryTime && (
-                  <span className="px-2 py-0.5 rounded-md bg-white dark:bg-white/5 border border-surface-200 dark:border-white/10 text-surface-700 dark:text-slate-300">
+                  <span className="px-2 py-0.5 rounded-md bg-white dark:bg-white/5 border border-surface-200 dark:border-white/10 text-surface-700 dark:text-surface-300">
                     Entrada: <strong className="text-surface-900 dark:text-white">{formatPunchTime(attendance.entryTime)}</strong>
                   </span>
                 )}
                 {attendance.exitTime ? (
-                  <span className="px-2 py-0.5 rounded-md bg-white dark:bg-white/5 border border-surface-200 dark:border-white/10 text-surface-700 dark:text-slate-300">
+                  <span className="px-2 py-0.5 rounded-md bg-white dark:bg-white/5 border border-surface-200 dark:border-white/10 text-surface-700 dark:text-surface-300">
                     Salida: <strong className="text-surface-900 dark:text-white">{formatPunchTime(attendance.exitTime)}</strong>
                   </span>
                 ) : isIncIncompleto ? (
@@ -764,7 +764,7 @@ export function JustifyModal({
 
             {/* Section 1: Selector Vertical Limpio (Texto completo, sin truncar) */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-surface-700 dark:text-slate-300 uppercase tracking-wider">
+              <label className="block text-xs font-bold text-surface-700 dark:text-surface-300 uppercase tracking-wider">
                 1. Causal o Motivo de la Incidencia
               </label>
 
@@ -802,7 +802,7 @@ export function JustifyModal({
                           "w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5",
                           isSelected
                             ? "bg-warning-500/20 text-warning-600 dark:text-warning-400"
-                            : "bg-surface-200/50 dark:bg-white/5 text-surface-500 dark:text-slate-400"
+                            : "bg-surface-200/50 dark:bg-white/5 text-surface-500 dark:text-surface-400"
                         )}
                       >
                         <IconComponent className="w-3.5 h-3.5" />
@@ -815,12 +815,12 @@ export function JustifyModal({
                             "text-xs block",
                             isSelected
                               ? "text-surface-900 dark:text-white font-bold"
-                              : "text-surface-800 dark:text-slate-300 font-medium"
+                              : "text-surface-800 dark:text-surface-300 font-medium"
                           )}
                         >
                           {category.label}
                         </span>
-                        <span className="text-[11px] text-surface-500 dark:text-slate-400 block mt-0.5">
+                        <span className="text-[11px] text-surface-500 dark:text-surface-400 block mt-0.5">
                           {category.description}
                         </span>
                       </div>
@@ -836,10 +836,10 @@ export function JustifyModal({
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-warning-500 shrink-0" />
                   <div>
-                    <span className="text-xs font-semibold text-surface-800 dark:text-slate-200 block">
+                    <span className="text-xs font-semibold text-surface-800 dark:text-surface-200 block">
                       Regularizar hora efectiva de salida
                     </span>
-                    <span className="text-[11px] text-surface-500 dark:text-slate-400 block">
+                    <span className="text-[11px] text-surface-500 dark:text-surface-400 block">
                       Registra la hora cumplida para computar horas trabajadas en nómina.
                     </span>
                   </div>
@@ -870,12 +870,12 @@ export function JustifyModal({
             {/* Section 2: Sustento o Motivo */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-surface-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                <label className="text-xs font-bold text-surface-700 dark:text-surface-300 uppercase tracking-wider flex items-center gap-1.5">
                   <FileText className="w-3.5 h-3.5 text-warning-500" />
                   <span>2. Sustento o Detalle del Registro</span>
                   <span className="text-danger-500">*</span>
                 </label>
-                <span className="text-[10px] text-surface-400 dark:text-slate-500">
+                <span className="text-[11px] text-surface-400 dark:text-surface-500">
                   Obligatorio
                 </span>
               </div>
@@ -888,14 +888,14 @@ export function JustifyModal({
                 onChange={(e) => setReason(e.target.value)}
                 className="w-full px-3.5 py-2.5 text-xs bg-white dark:bg-white/[0.04] text-surface-900 dark:text-white placeholder:text-surface-400 dark:placeholder:text-surface-500 rounded-xl border border-surface-200 dark:border-white/10 focus:border-warning-500 focus:ring-2 focus:ring-warning-500/20 outline-none transition-all resize-none shadow-xs leading-relaxed"
               />
-              <span className="text-[11px] text-surface-400 dark:text-slate-500 block">
+              <span className="text-[11px] text-surface-400 dark:text-surface-500 block">
                 Indique número de CITT, memorándum de jefatura, ticket de soporte o enlace web de respaldo.
               </span>
             </div>
 
             {/* Section 3: Evidencia adjunta (Opcional) */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-surface-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+              <label className="text-xs font-bold text-surface-700 dark:text-surface-300 uppercase tracking-wider flex items-center gap-1.5">
                 <UploadCloud className="w-3.5 h-3.5 text-warning-500" />
                 <span>3. Documento o Foto de Sustento (Opcional)</span>
               </label>
@@ -916,7 +916,7 @@ export function JustifyModal({
                   </button>
                 </div>
               ) : (
-                <label className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-dashed border-surface-300 dark:border-white/15 text-xs font-medium text-surface-600 dark:text-slate-400 hover:border-warning-500 hover:text-warning-600 dark:hover:text-warning-400 cursor-pointer transition-colors">
+                <label className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-dashed border-surface-300 dark:border-white/15 text-xs font-medium text-surface-600 dark:text-surface-400 hover:border-warning-500 hover:text-warning-600 dark:hover:text-warning-400 cursor-pointer transition-colors">
                   <UploadCloud className="w-4 h-4" />
                   <span>
                     {attendance.attachmentUrl

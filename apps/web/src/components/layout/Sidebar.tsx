@@ -230,7 +230,7 @@ export function Sidebar({
             <div className="flex flex-col justify-center">
               <div className="flex items-center gap-2">
                 <span className="font-black text-surface-900 dark:text-white text-lg tracking-tight leading-none group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">{orgName}</span>
-                <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-md bg-info-50 dark:bg-info-500/20 text-info-600 dark:text-info-300 border border-info-200 dark:border-info-500/30 uppercase tracking-widest mt-0.5">PRO</span>
+                <span className="text-[11px] font-bold font-mono px-2 py-0.5 rounded-md bg-info-50 dark:bg-info-500/20 text-info-600 dark:text-info-300 border border-info-200 dark:border-info-500/30 uppercase tracking-widest mt-0.5">PRO</span>
               </div>
               <span className="text-[13px] text-surface-500 dark:text-surface-400 font-medium tracking-wide truncate max-w-[150px] mt-1">{orgSubtitle}</span>
             </div>

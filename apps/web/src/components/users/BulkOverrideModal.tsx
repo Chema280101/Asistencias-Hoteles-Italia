@@ -330,14 +330,14 @@ export function BulkOverrideModal({
                 <Sparkles className="w-3.5 h-3.5 text-primary-500" />
                 Resumen de la Excepción (Masiva)
               </span>
-              <span className="px-1.5 py-0.5 rounded bg-primary-100 dark:bg-primary-900/50 text-[10px] font-bold uppercase tracking-wider text-primary-700 dark:text-primary-300">
+              <span className="px-1.5 py-0.5 rounded bg-primary-100 dark:bg-primary-900/50 text-[11px] font-bold uppercase tracking-wider text-primary-700 dark:text-primary-300">
                 1 Día / {userIds.length} Usr
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 text-surface-700 dark:text-slate-300 text-[11px] pt-1">
+            <div className="grid grid-cols-2 gap-2 text-surface-700 dark:text-surface-300 text-[11px] pt-1">
               <div>
-                <span className="text-[10px] uppercase text-surface-400 block font-semibold">
+                <span className="text-[11px] uppercase text-surface-400 block font-semibold">
                   Sede
                 </span>
                 <span className="font-bold flex items-center gap-1 text-surface-900 dark:text-white">
@@ -346,7 +346,7 @@ export function BulkOverrideModal({
                 </span>
               </div>
               <div>
-                <span className="text-[10px] uppercase text-surface-400 block font-semibold">
+                <span className="text-[11px] uppercase text-surface-400 block font-semibold">
                   Turno
                 </span>
                 <span className="font-bold flex items-center gap-1 text-surface-900 dark:text-white">
@@ -357,7 +357,7 @@ export function BulkOverrideModal({
             </div>
 
             {selectedSchedule?.entryHour !== undefined && selectedSchedule?.exitHour !== undefined && (
-              <div className="text-[10.5px] text-surface-600 dark:text-slate-300 pt-0.5">
+              <div className="text-[10.5px] text-surface-600 dark:text-surface-300 pt-0.5">
                 Jornada:{" "}
                 <strong className="text-surface-900 dark:text-white">
                   {formatTime(selectedSchedule.entryHour, selectedSchedule.entryMinute)} a{" "}
@@ -375,7 +375,7 @@ export function BulkOverrideModal({
               </div>
             )}
 
-            <div className="flex items-start gap-1.5 text-[10px] text-surface-500 dark:text-slate-400 pt-1 border-t border-primary-200/50 dark:border-primary-800/30">
+            <div className="flex items-start gap-1.5 text-[11px] text-surface-500 dark:text-surface-400 pt-1 border-t border-primary-200/50 dark:border-primary-800/30">
               <Bell className="w-3 h-3 text-amber-500 shrink-0 mt-0.5" />
               <span>
                 Los colaboradores recibirán un recordatorio automático 30 min antes de su turno informándoles sobre la sede programada.

@@ -227,7 +227,7 @@ export function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProp
           </FormField>
 
           <div className="p-3 rounded-xl bg-surface-100/80 dark:bg-surface-950/60 border border-surface-200 dark:border-white/10">
-            <p className="text-[10px] font-semibold text-surface-600 dark:text-surface-400 mb-1.5 uppercase tracking-wide">
+            <p className="text-[11px] font-semibold text-surface-600 dark:text-surface-400 mb-1.5 uppercase tracking-wide">
               La contraseña debe tener:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">

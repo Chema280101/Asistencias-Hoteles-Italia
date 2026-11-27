@@ -322,7 +322,7 @@ export function BulkPrintModal({
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 md:p-6 bg-slate-950/80 backdrop-blur-md overflow-hidden animate-fade-in print:hidden"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 md:p-6 bg-surface-950/80 backdrop-blur-md overflow-hidden animate-fade-in print:hidden"
     >
       <div className="fixed inset-0 -z-10" onClick={onClose} aria-hidden="true" />
 

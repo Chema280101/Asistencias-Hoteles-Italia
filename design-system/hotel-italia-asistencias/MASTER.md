@@ -72,29 +72,28 @@
 ```css
 /* Primary Button */
 .btn-primary {
-  background: #7C3AED;
-  color: white;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
+  background: var(--color-primary-500); /* #00A650 */
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  transition: all 150ms ease-out;
   cursor: pointer;
 }
 
 .btn-primary:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
+  background: var(--color-primary-600);
 }
 
 /* Secondary Button */
 .btn-secondary {
-  background: transparent;
-  color: #1E3A8A;
-  border: 2px solid #1E3A8A;
-  padding: 12px 24px;
-  border-radius: 8px;
+  background: var(--color-surface-100);
+  color: var(--color-surface-700);
+  border: 1px solid var(--color-surface-200);
+  padding: 10px 18px;
+  border-radius: 12px;
   font-weight: 600;
-  transition: all 200ms ease;
+  transition: all 150ms ease-out;
   cursor: pointer;
 }
 ```
@@ -103,17 +102,11 @@
 
 ```css
 .card {
-  background: #F8FAFC;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: var(--shadow-md);
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
+  background: var(--color-surface-50);
+  border: 1px solid var(--color-surface-200);
+  border-radius: 20px;
+  padding: 20px;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
 }
 ```
 
@@ -121,17 +114,17 @@
 
 ```css
 .input {
-  padding: 12px 16px;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: border-color 200ms ease;
+  padding: 10px 16px;
+  border: 1px solid var(--color-surface-200);
+  border-radius: 12px;
+  font-size: 14px;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
 }
 
 .input:focus {
-  border-color: #1E3A8A;
+  border-color: var(--color-primary-500);
   outline: none;
-  box-shadow: 0 0 0 3px #1E3A8A20;
+  box-shadow: 0 0 0 3px rgba(0, 166, 80, 0.2);
 }
 ```
 

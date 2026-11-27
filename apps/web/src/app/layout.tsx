@@ -4,13 +4,13 @@ import "./globals.css";
 
 const outfit = Outfit({
   subsets: ["latin"],
-  variable: "--font-heading",
+  variable: "--font-outfit",
   display: "swap",
 });
 
 const workSans = Work_Sans({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-work-sans",
   display: "swap",
 });
 
@@ -45,7 +45,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="antialiased bg-surface-50 text-surface-900 dark:bg-surface-900 dark:text-surface-50" suppressHydrationWarning>
+      <body className="antialiased bg-surface-50 text-surface-900 dark:bg-surface-950 dark:text-surface-50" suppressHydrationWarning>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
           <SessionProvider>{children}</SessionProvider>
         </ThemeProvider>

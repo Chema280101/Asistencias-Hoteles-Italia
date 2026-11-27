@@ -185,11 +185,11 @@ function SystemResourcesSection({
   return (
     <div className="p-4 rounded-2xl bg-surface-100 dark:bg-[#1A2333]/70 border border-surface-200 dark:border-white/5 space-y-3 shadow-inner">
       <div className="flex items-center justify-between">
-        <h4 className="text-xs font-bold text-surface-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+        <h4 className="text-xs font-bold text-surface-700 dark:text-surface-300 uppercase tracking-wider flex items-center gap-1.5">
           <Server className="w-3.5 h-3.5 text-primary-500" />
           <span>Recursos &amp; Búfer del Sistema</span>
         </h4>
-        <span className="text-[11px] font-mono text-surface-500 dark:text-slate-400 flex items-center gap-1">
+        <span className="text-[11px] font-mono text-surface-500 dark:text-surface-400 flex items-center gap-1">
           <Clock className="w-3 h-3 text-surface-400" />
           Uptime: {data ? formatUptime(data.checks.system.uptimeSeconds) : "--"}
         </span>
@@ -198,39 +198,39 @@ function SystemResourcesSection({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
         {/* Memoria RAM Node.js */}
         <div className="p-3 rounded-xl bg-white dark:bg-white/5 border border-surface-200 dark:border-white/5 shadow-sm">
-          <span className="text-[10px] text-surface-500 dark:text-slate-400 block mb-0.5 font-medium">
+          <span className="text-[11px] text-surface-500 dark:text-surface-400 block mb-0.5 font-medium">
             Memoria Heap (Node.js)
           </span>
           <span className="text-sm font-bold font-mono text-surface-900 dark:text-white">
             {data?.checks.system.memoryUsedMB ? `${data.checks.system.memoryUsedMB} MB` : "--"}
           </span>
-          <span className="text-[10px] text-surface-400 dark:text-slate-500 block mt-0.5">
+          <span className="text-[11px] text-surface-400 dark:text-surface-500 block mt-0.5">
             Total: {data?.checks.system.memoryTotalMB || "--"} MB
           </span>
         </div>
 
         {/* Sincronización Offline Real */}
         <div className="p-3 rounded-xl bg-white dark:bg-white/5 border border-surface-200 dark:border-white/5 shadow-sm">
-          <span className="text-[10px] text-surface-500 dark:text-slate-400 block mb-0.5 font-medium">
+          <span className="text-[11px] text-surface-500 dark:text-surface-400 block mb-0.5 font-medium">
             Sincronización Offline
           </span>
           <span className="text-sm font-bold font-mono text-emerald-500">
             {data ? `${data.checks.offlineBuffer.todaySyncCount} hoy` : "--"}
           </span>
-          <span className="text-[10px] text-surface-400 dark:text-slate-500 block mt-0.5">
+          <span className="text-[11px] text-surface-400 dark:text-surface-500 block mt-0.5">
             {data ? `${data.checks.offlineBuffer.totalSyncCount} en histórico` : "Búfer local"}
           </span>
         </div>
 
         {/* Estado Global */}
         <div className="p-3 rounded-xl bg-white dark:bg-white/5 border border-surface-200 dark:border-white/5 shadow-sm">
-          <span className="text-[10px] text-surface-500 dark:text-slate-400 block mb-0.5 font-medium">
+          <span className="text-[11px] text-surface-500 dark:text-surface-400 block mb-0.5 font-medium">
             Estado Global
           </span>
           <span className={`text-sm font-bold font-mono ${globalClass}`}>
             {globalLabel}
           </span>
-          <span className="text-[10px] text-surface-400 dark:text-slate-500 block mt-0.5">
+          <span className="text-[11px] text-surface-400 dark:text-surface-500 block mt-0.5">
             Entorno: {data?.checks.system.environment || "dev"}
           </span>
         </div>
@@ -316,7 +316,7 @@ export function KioskDiagnosticModal({
 
   const footer = (
     <div className="flex flex-col sm:flex-row items-center justify-between w-full gap-3">
-      <div className="flex items-center gap-2 text-[11px] text-surface-600 dark:text-slate-400">
+      <div className="flex items-center gap-2 text-[11px] text-surface-600 dark:text-surface-400">
         <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0" aria-hidden="true" />
         <span>Telemetría verificada en tiempo real contra el servidor y la base de datos.</span>
       </div>
@@ -373,12 +373,12 @@ export function KioskDiagnosticModal({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {/* 1. Enlace API Web */}
           <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-[#1A2333] border border-surface-200 dark:border-white/5 flex items-start gap-3 shadow-sm hover:border-primary-400/30 transition-all">
-            <div className="p-2 rounded-xl bg-surface-200 dark:bg-white/5 text-surface-600 dark:text-slate-300 shrink-0 mt-0.5">
+            <div className="p-2 rounded-xl bg-surface-200 dark:bg-white/5 text-surface-600 dark:text-surface-300 shrink-0 mt-0.5">
               <Wifi className="w-4 h-4 text-emerald-500" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-surface-900 dark:text-slate-200">
+                <span className="text-xs font-semibold text-surface-900 dark:text-surface-200">
                   Enlace API Web
                 </span>
                 <span
@@ -387,7 +387,7 @@ export function KioskDiagnosticModal({
                   {clientLatency !== null ? `${clientLatency} ms` : "..."}
                 </span>
               </div>
-              <p className="text-[11px] text-surface-500 dark:text-slate-400 mt-1 truncate">
+              <p className="text-[11px] text-surface-500 dark:text-surface-400 mt-1 truncate">
                 {latencyMeta.description}
               </p>
             </div>
@@ -395,19 +395,19 @@ export function KioskDiagnosticModal({
 
           {/* 2. Base de Datos Prisma */}
           <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-[#1A2333] border border-surface-200 dark:border-white/5 flex items-start gap-3 shadow-sm hover:border-primary-400/30 transition-all">
-            <div className="p-2 rounded-xl bg-surface-200 dark:bg-white/5 text-surface-600 dark:text-slate-300 shrink-0 mt-0.5">
+            <div className="p-2 rounded-xl bg-surface-200 dark:bg-white/5 text-surface-600 dark:text-surface-300 shrink-0 mt-0.5">
               <Database className="w-4 h-4 text-cyan-500" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-surface-900 dark:text-slate-200">
+                <span className="text-xs font-semibold text-surface-900 dark:text-surface-200">
                   Base de Datos Prisma
                 </span>
                 <span className="text-[11px] font-mono font-bold text-cyan-500">
                   {data ? `${data.checks.database.latencyMs} ms` : "..."}
                 </span>
               </div>
-              <p className="text-[11px] text-surface-500 dark:text-slate-400 mt-1 truncate">
+              <p className="text-[11px] text-surface-500 dark:text-surface-400 mt-1 truncate">
                 {data?.checks.database.status === "up"
                   ? "Conexión PostgreSQL viva (SELECT 1)"
                   : data?.checks.database.error || "Desconectado de PostgreSQL"}
@@ -417,12 +417,12 @@ export function KioskDiagnosticModal({
 
           {/* 3. Nodos Kiosk en Red */}
           <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-[#1A2333] border border-surface-200 dark:border-white/5 flex items-start gap-3 shadow-sm hover:border-primary-400/30 transition-all">
-            <div className="p-2 rounded-xl bg-surface-200 dark:bg-white/5 text-surface-600 dark:text-slate-300 shrink-0 mt-0.5">
+            <div className="p-2 rounded-xl bg-surface-200 dark:bg-white/5 text-surface-600 dark:text-surface-300 shrink-0 mt-0.5">
               <Activity className="w-4 h-4 text-amber-500" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-surface-900 dark:text-slate-200">
+                <span className="text-xs font-semibold text-surface-900 dark:text-surface-200">
                   Nodos Kiosk Online
                 </span>
                 <span className="text-[11px] font-mono font-bold text-surface-900 dark:text-white">
@@ -431,7 +431,7 @@ export function KioskDiagnosticModal({
                     : `${onlineCount} / ${kiosksCount}`}
                 </span>
               </div>
-              <p className="text-[11px] text-surface-500 dark:text-slate-400 mt-1 truncate">
+              <p className="text-[11px] text-surface-500 dark:text-surface-400 mt-1 truncate">
                 {getKioskSummaryText(data)}
               </p>
             </div>
@@ -439,12 +439,12 @@ export function KioskDiagnosticModal({
 
           {/* 4. Motor Criptográfico HMAC-SHA256 */}
           <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-[#1A2333] border border-surface-200 dark:border-white/5 flex items-start gap-3 shadow-sm hover:border-primary-400/30 transition-all">
-            <div className="p-2 rounded-xl bg-surface-200 dark:bg-white/5 text-surface-600 dark:text-slate-300 shrink-0 mt-0.5">
+            <div className="p-2 rounded-xl bg-surface-200 dark:bg-white/5 text-surface-600 dark:text-surface-300 shrink-0 mt-0.5">
               <ShieldCheck className="w-4 h-4 text-emerald-500" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-surface-900 dark:text-slate-200">
+                <span className="text-xs font-semibold text-surface-900 dark:text-surface-200">
                   Protocolo Criptográfico
                 </span>
                 <span className="text-[11px] font-mono font-bold text-emerald-500">
@@ -453,7 +453,7 @@ export function KioskDiagnosticModal({
                     : "..."}
                 </span>
               </div>
-              <p className="text-[11px] text-surface-500 dark:text-slate-400 mt-1 truncate">
+              <p className="text-[11px] text-surface-500 dark:text-surface-400 mt-1 truncate">
                 {getCryptoSummaryText(data)}
               </p>
             </div>

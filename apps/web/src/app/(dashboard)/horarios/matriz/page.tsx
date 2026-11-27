@@ -368,7 +368,7 @@ export default function MatrizRotacionPage() {
                         : "bg-white dark:bg-surface-900 text-surface-700 dark:text-surface-300 border-surface-200 dark:border-surface-800 hover:bg-surface-100 dark:hover:bg-surface-800"
                     }`}
                   >
-                    <span className="text-[10px] font-bold uppercase tracking-wider">
+                    <span className="text-[11px] font-bold uppercase tracking-wider">
                       {format(day, "EEE", { locale: es })}
                     </span>
                     <span className="text-base font-extrabold mt-0.5">
@@ -425,7 +425,7 @@ export default function MatrizRotacionPage() {
                       </div>
 
                       {shiftData.isOverride && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/40 shrink-0">
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/40 shrink-0">
                           Excepción
                         </span>
                       )}
@@ -434,7 +434,7 @@ export default function MatrizRotacionPage() {
                     {/* Shift details & action */}
                     <div className="pt-2 border-t border-surface-100 dark:border-surface-800 flex items-center justify-between gap-3">
                       <div>
-                        <span className="text-[10px] font-bold uppercase text-surface-500 dark:text-surface-400">Turno asignado</span>
+                        <span className="text-[11px] font-bold uppercase text-surface-500 dark:text-surface-400">Turno asignado</span>
                         <div className="flex items-center gap-2 mt-0.5">
                           <span className="font-semibold text-xs text-surface-900 dark:text-white">
                             {shiftData.schedule?.name || (shiftData.isRestDay ? "Descanso" : "Sin turno")}

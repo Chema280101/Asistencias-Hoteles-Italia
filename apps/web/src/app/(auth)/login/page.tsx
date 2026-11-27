@@ -5,6 +5,8 @@ import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, AlertCircle, Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { PresenxaIcon } from "@/components/ui/PresenxaLogo";
+import { FormField, getFormInputClass } from "@/components/ui/FormField";
+import { Button } from "@/components/ui/Button";
 
 function LoginForm() {
   const router = useRouter();
@@ -76,32 +78,32 @@ function LoginForm() {
 
         {/* Formulario */}
         <form onSubmit={handleSubmit} className="mt-7 space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-surface-700 dark:text-surface-300 mb-1.5" htmlFor="email">
-              Correo electrónico
-            </label>
-            <div className="relative group">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-surface-400 dark:text-surface-500 group-focus-within:text-primary-500 transition-colors">
-                <Mail className="w-4 h-4" aria-hidden="true" />
+          <FormField label="Correo electrónico" htmlFor="email" required>
+            {(fieldProps) => (
+              <div className="relative group">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-surface-400 dark:text-surface-500 group-focus-within:text-primary-500 transition-colors">
+                  <Mail className="w-4 h-4" aria-hidden="true" />
+                </div>
+                <input
+                  {...fieldProps}
+                  type="email"
+                  autoComplete="email"
+                  required
+                  disabled={isPending}
+                  placeholder="correo@empresa.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className={getFormInputClass({ hasLeftIcon: true, hasError: Boolean(error) })}
+                />
               </div>
-              <input 
-                id="email" 
-                type="email" 
-                autoComplete="email" 
-                required 
-                disabled={isPending}
-                placeholder="correo@empresa.com" 
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="block w-full pl-10 pr-4 py-2.5 text-sm bg-surface-50 dark:bg-surface-950 border border-surface-300 dark:border-surface-700 rounded-xl text-surface-900 dark:text-white placeholder-surface-400 dark:placeholder-surface-500 shadow-inner focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all duration-150 disabled:opacity-50"
-              />
-            </div>
-          </div>
+            )}
+          </FormField>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-semibold text-surface-700 dark:text-surface-300" htmlFor="password">
-                Contraseña
+              <label className="text-xs font-semibold text-surface-900 dark:text-surface-100 flex items-center gap-1 cursor-pointer" htmlFor="password">
+                <span>Contraseña</span>
+                <span className="text-danger-500" aria-hidden="true">*</span>
               </label>
               <button
                 type="button"
@@ -121,23 +123,24 @@ function LoginForm() {
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-surface-400 dark:text-surface-500 group-focus-within:text-primary-500 transition-colors">
                 <Lock className="w-4 h-4" aria-hidden="true" />
               </div>
-              <input 
-                id="password" 
-                type={showPassword ? "text" : "password"} 
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
-                required 
+                required
                 disabled={isPending}
-                placeholder="••••••••" 
+                placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="block w-full pl-10 pr-11 py-2.5 text-sm bg-surface-50 dark:bg-surface-950 border border-surface-300 dark:border-surface-700 rounded-xl text-surface-900 dark:text-white placeholder-surface-400 dark:placeholder-surface-500 shadow-inner focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all duration-150 disabled:opacity-50"
+                aria-invalid={Boolean(error) || undefined}
+                className={getFormInputClass({ hasLeftIcon: true, hasRightElement: true, hasError: Boolean(error) })}
               />
-              <button 
-                type="button" 
+              <button
+                type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-pressed={showPassword}
                 aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-                className={`absolute inset-y-0 right-0 px-3.5 flex items-center rounded-r-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 transition-colors cursor-pointer ${showPassword ? 'text-primary-600 dark:text-primary-400' : 'text-surface-400 hover:text-surface-600 dark:text-surface-500 dark:hover:text-surface-300'}`}
+                className={`absolute inset-y-0 right-0 px-3.5 flex items-center rounded-r-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 transition-colors cursor-pointer ${showPassword ? "text-primary-600 dark:text-primary-400" : "text-surface-500 hover:text-surface-700 dark:text-surface-400 dark:hover:text-surface-200"}`}
               >
                 {showPassword ? (
                   <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -168,23 +171,17 @@ function LoginForm() {
           )}
 
           <div className="pt-2">
-            <button 
-              type="submit" 
-              disabled={isPending}
-              className="w-full relative group overflow-hidden py-3 px-4 rounded-xl font-bold text-white bg-primary-500 hover:bg-primary-600 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-surface-900 transition-all duration-200 shadow-md flex items-center justify-center gap-2 disabled:opacity-70 disabled:scale-100"
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              isLoading={isPending}
+              icon={!isPending ? <ArrowRight className="w-4 h-4" aria-hidden="true" /> : undefined}
+              iconPosition="right"
+              className="w-full h-11 text-sm font-extrabold"
             >
-              {isPending ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span className="text-sm tracking-tight font-extrabold">Verificando...</span>
-                </>
-              ) : (
-                <>
-                  <span className="text-sm tracking-tight font-extrabold">Ingresar al sistema</span>
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                </>
-              )}
-            </button>
+              {isPending ? "Verificando..." : "Ingresar al sistema"}
+            </Button>
           </div>
         </form>
       </div>

@@ -185,7 +185,7 @@ export function NominalBreakdownModal({
 
   const footer = (
     <div className="flex items-center justify-between w-full">
-      <p className="text-[11px] text-surface-500 dark:text-slate-400">
+      <p className="text-[11px] text-surface-500 dark:text-surface-400">
         Mostrando <span className="text-surface-900 dark:text-white font-bold">{filteredRecords.length}</span> de <span className="text-surface-900 dark:text-white font-bold">{attendances.length}</span> registros nominales.
       </p>
       <button
@@ -204,7 +204,7 @@ export function NominalBreakdownModal({
       title={
         <span className="flex items-center gap-2">
           Desglose Nominal Detallado
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-400 border border-primary-200 dark:border-primary-500/30 font-normal">
+          <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-400 border border-primary-200 dark:border-primary-500/30 font-normal">
             {periodLabel}
           </span>
         </span>
@@ -240,8 +240,8 @@ export function NominalBreakdownModal({
                       ? "bg-warning-100 dark:bg-warning-500/20 text-warning-700 dark:text-warning-400 border border-warning-300 dark:border-warning-500/30 shadow-sm"
                       : tab.id === "AUSENTE" || tab.id === "ABANDONO_PUESTO"
                       ? "bg-danger-100 dark:bg-danger-500/20 text-danger-700 dark:text-danger-300 border border-danger-300 dark:border-danger-500/30 shadow-sm"
-                      : "bg-white dark:bg-slate-800 text-surface-900 dark:text-white border border-surface-300 dark:border-white/10 shadow-sm"
-                    : "text-surface-600 dark:text-slate-400 hover:text-surface-900 dark:hover:text-white border border-transparent"
+                      : "bg-white dark:bg-surface-800 text-surface-900 dark:text-white border border-surface-300 dark:border-white/10 shadow-sm"
+                    : "text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-white border border-transparent"
                 )}
               >
                 {tab.label}
@@ -260,13 +260,13 @@ export function NominalBreakdownModal({
                 placeholder="Buscar por colaborador, DNI..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-white dark:bg-surface-950/80 border border-surface-200 dark:border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs text-surface-900 dark:text-white placeholder-surface-400 dark:placeholder-slate-500 focus:outline-none focus:border-primary-500/50 focus:ring-1 focus:ring-primary-500/50 shadow-sm transition"
+                className="w-full bg-white dark:bg-surface-950/80 border border-surface-200 dark:border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs text-surface-900 dark:text-white placeholder-surface-400 dark:placeholder-surface-500 focus:outline-none focus:border-primary-500/50 focus:ring-1 focus:ring-primary-500/50 shadow-sm transition"
               />
             </div>
             <button
               onClick={handleExportTableCsv}
               disabled={filteredRecords.length === 0}
-              className="h-8 px-3.5 rounded-xl bg-surface-50 dark:bg-white/5 hover:bg-surface-100 dark:hover:bg-white/10 border border-surface-200 dark:border-white/10 text-surface-700 dark:text-slate-200 hover:text-surface-900 dark:hover:text-white text-xs font-semibold transition flex items-center gap-1.5 disabled:opacity-40 cursor-pointer shrink-0 shadow-sm"
+              className="h-8 px-3.5 rounded-xl bg-surface-50 dark:bg-white/5 hover:bg-surface-100 dark:hover:bg-white/10 border border-surface-200 dark:border-white/10 text-surface-700 dark:text-surface-200 hover:text-surface-900 dark:hover:text-white text-xs font-semibold transition flex items-center gap-1.5 disabled:opacity-40 cursor-pointer shrink-0 shadow-sm"
               title="Exportar registros mostrados a CSV"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-primary-500 dark:text-primary-400" />
@@ -279,9 +279,9 @@ export function NominalBreakdownModal({
         <div className="flex-1 overflow-y-auto custom-scrollbar">
           {filteredRecords.length === 0 ? (
             <div className="text-center py-16 bg-surface-50 dark:bg-white/[0.01] rounded-2xl border border-dashed border-surface-200 dark:border-white/10">
-              <Users className="w-12 h-12 text-surface-400 dark:text-slate-600 mx-auto mb-3" />
-              <p className="text-surface-700 dark:text-slate-300 font-semibold text-sm">Sin registros que mostrar</p>
-              <p className="text-surface-500 dark:text-slate-500 text-xs mt-1">
+              <Users className="w-12 h-12 text-surface-400 dark:text-surface-600 mx-auto mb-3" />
+              <p className="text-surface-700 dark:text-surface-300 font-semibold text-sm">Sin registros que mostrar</p>
+              <p className="text-surface-500 dark:text-surface-500 text-xs mt-1">
                 {search
                   ? "No se encontraron coincidencias para tu búsqueda."
                   : "No existen asistencias registradas para el estado y período seleccionados."}
@@ -291,7 +291,7 @@ export function NominalBreakdownModal({
             <div className="rounded-2xl border border-surface-200 dark:border-white/5 overflow-hidden bg-white dark:bg-[#1A2333]/40 shadow-sm">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-surface-200 dark:border-white/10 bg-surface-50 dark:bg-surface-950/60 text-[11px] uppercase tracking-wider text-surface-500 dark:text-slate-400 font-semibold">
+                  <tr className="border-b border-surface-200 dark:border-white/10 bg-surface-50 dark:bg-surface-950/60 text-[11px] uppercase tracking-wider text-surface-500 dark:text-surface-400 font-semibold">
                     <th className="py-3 px-4">Colaborador</th>
                     <th className="py-3 px-4">Sede / Dispositivo</th>
                     <th className="py-3 px-4">Fecha</th>
@@ -321,7 +321,7 @@ export function NominalBreakdownModal({
                             </div>
                             <div className="min-w-0">
                               <p className="font-semibold text-surface-900 dark:text-white truncate">{fullName}</p>
-                              <p className="text-[11px] text-surface-500 dark:text-slate-400 font-mono">
+                              <p className="text-[11px] text-surface-500 dark:text-surface-400 font-mono">
                                 DNI: {r.user.documentId || "No reg."} · <span className="capitalize">{r.user.role.toLowerCase()}</span>
                               </p>
                             </div>
@@ -329,36 +329,36 @@ export function NominalBreakdownModal({
                         </td>
 
                         {/* Sede */}
-                        <td className="py-3 px-4 text-surface-700 dark:text-slate-300">
+                        <td className="py-3 px-4 text-surface-700 dark:text-surface-300">
                           <div className="space-y-0.5">
-                            <p className="font-medium text-surface-800 dark:text-slate-200">{r.location?.name || "Sin sede"}</p>
+                            <p className="font-medium text-surface-800 dark:text-surface-200">{r.location?.name || "Sin sede"}</p>
                             {r.kiosk && (
-                              <p className="text-[10px] text-surface-500 dark:text-slate-500 font-mono">Tótem: {r.kiosk.name}</p>
+                              <p className="text-[11px] text-surface-500 dark:text-surface-500 font-mono">Tótem: {r.kiosk.name}</p>
                             )}
                           </div>
                         </td>
 
                         {/* Fecha */}
-                        <td className="py-3 px-4 text-surface-700 dark:text-slate-300 font-mono capitalize">
+                        <td className="py-3 px-4 text-surface-700 dark:text-surface-300 font-mono capitalize">
                           {formattedDate}
                         </td>
 
                         {/* Entrada */}
                         <td className="py-3 px-4">
-                          <span className={clsx("font-mono font-semibold", r.entryTime ? "text-primary-600 dark:text-primary-400" : "text-surface-500 dark:text-slate-500")}>
+                          <span className={clsx("font-mono font-semibold", r.entryTime ? "text-primary-600 dark:text-primary-400" : "text-surface-500 dark:text-surface-500")}>
                             {entryFormatted}
                           </span>
                         </td>
 
                         {/* Salida */}
                         <td className="py-3 px-4">
-                          <span className={clsx("font-mono font-semibold", r.exitTime ? "text-info-600 dark:text-info-400" : "text-surface-500 dark:text-slate-500")}>
+                          <span className={clsx("font-mono font-semibold", r.exitTime ? "text-info-600 dark:text-info-400" : "text-surface-500 dark:text-surface-500")}>
                             {exitFormatted}
                           </span>
                         </td>
 
                         {/* Jornada */}
-                        <td className="py-3 px-4 font-mono text-surface-700 dark:text-slate-300">
+                        <td className="py-3 px-4 font-mono text-surface-700 dark:text-surface-300">
                           {hoursWorked}
                         </td>
 
@@ -368,7 +368,7 @@ export function NominalBreakdownModal({
                         </td>
 
                         {/* Notas */}
-                        <td className="py-3 px-4 text-[11px] text-surface-500 dark:text-slate-400 max-w-xs truncate">
+                        <td className="py-3 px-4 text-[11px] text-surface-500 dark:text-surface-400 max-w-xs truncate">
                           {r.notes || "—"}
                         </td>
                       </tr>

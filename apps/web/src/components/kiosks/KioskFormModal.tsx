@@ -146,7 +146,7 @@ export function KioskFormModal({
         <div className="rounded-2xl p-5 bg-surface-50 dark:bg-surface-900/40 border border-surface-200 dark:border-white/10 space-y-5">
           <div className="flex items-center gap-2 pb-3 border-b border-surface-200 dark:border-white/10">
             <MonitorSmartphone className="w-4 h-4 text-primary-500" aria-hidden="true" />
-            <h4 className="text-xs font-bold text-surface-900 dark:text-slate-200 uppercase tracking-wider">
+            <h4 className="text-xs font-bold text-surface-900 dark:text-surface-200 uppercase tracking-wider">
               1. Identificación y Ubicación Física
             </h4>
           </div>
