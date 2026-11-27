@@ -13,6 +13,7 @@ import {
   format,
 } from "date-fns";
 import { es } from "date-fns/locale";
+import { buildHolidayLookup, isWorkedHolidayAttendance } from "@/lib/holidayUtils";
 
 // GET /api/reports/detailed?period=TODAY|WEEK|MONTH|CUSTOM&startDate=...&endDate=...&locationId=...&role=...
 export async function GET(req: Request) {
@@ -110,7 +111,7 @@ export async function GET(req: Request) {
   }
 
   try {
-    const [organization, attendances, targetUser] = await Promise.all([
+    const [organization, attendances, targetUser, holidays] = await Promise.all([
       prisma.organization.findUnique({
         where: { id: session.user.organizationId },
         select: {
@@ -167,7 +168,36 @@ export async function GET(req: Request) {
             },
           })
         : Promise.resolve(null),
+      prisma.holiday.findMany({
+        where: {
+          organizationId: session.user.organizationId,
+          isActive: true,
+          date: { gte: start, lte: end },
+        },
+        select: {
+          name: true,
+          date: true,
+          locationId: true,
+        },
+      }),
     ]);
+
+    const holidayLookup = buildHolidayLookup(holidays);
+    const enrichedAttendances = attendances.map((a) => {
+      const holidayName = holidayLookup.findHolidayName(a.date, a.locationId);
+      const isWorkedHoliday = isWorkedHolidayAttendance(a, holidayName);
+      return {
+        ...a,
+        holidayName,
+        isWorkedHoliday,
+      };
+    });
+
+    const workedHolidayCount = enrichedAttendances.filter((a) => a.isWorkedHoliday).length;
+    const workedHolidayMinutes = enrichedAttendances.reduce(
+      (acc, a) => acc + (a.isWorkedHoliday ? a.workedMinutes || 0 : 0),
+      0
+    );
 
     const totalRecords = attendances.length;
     const presentCount = attendances.filter(
@@ -233,10 +263,12 @@ export async function GET(req: Request) {
         totalLateMinutes,
         totalWorkedMinutes,
         totalWorkedHours: (totalWorkedMinutes / 60).toFixed(1),
+        workedHolidayCount,
+        workedHolidayHours: (workedHolidayMinutes / 60).toFixed(1),
         punctualPercentage,
         attendanceRate,
       },
-      attendances,
+      attendances: enrichedAttendances,
     });
   } catch (error: any) {
     console.error("[REPORTS_DETAILED_ERROR]", error);

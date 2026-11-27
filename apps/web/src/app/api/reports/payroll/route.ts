@@ -1,6 +1,14 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma, AttendanceStatus } from "@asistencias/db";
+import { formatLocalTime } from "@/lib/dateUtils";
+import {
+  buildHolidayLookup,
+  formatHolidayFullDate,
+  formatHolidayShortDate,
+  isWorkedHolidayAttendance,
+  toDateOnlyKey,
+} from "@/lib/holidayUtils";
 
 export async function GET(req: Request) {
   try {
@@ -49,7 +57,7 @@ export async function GET(req: Request) {
     if (roleFilter && roleFilter !== "ALL") userWhere.role = roleFilter;
     if (userId && userId !== "ALL") userWhere.id = userId;
 
-    const [organization, users] = await Promise.all([
+    const [organization, users, holidays] = await Promise.all([
       prisma.organization.findUnique({
         where: { id: session.user.organizationId },
         select: { name: true, settings: true },
@@ -63,14 +71,22 @@ export async function GET(req: Request) {
           documentId: true,
           email: true,
           role: true,
+          locationId: true,
           location: { select: { name: true } },
           department: { select: { name: true } },
           attendances: {
             where: {
               date: { gte: startDb, lte: endDb },
             },
+            orderBy: { date: "asc" },
             select: {
+              date: true,
+              locationId: true,
               status: true,
+              entryTime: true,
+              exitTime: true,
+              entryTime2: true,
+              exitTime2: true,
               workedMinutes: true,
               lateMinutes: true,
               lateMinutes2: true,
@@ -81,11 +97,41 @@ export async function GET(req: Request) {
         },
         orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
       }),
+      prisma.holiday.findMany({
+        where: {
+          organizationId: session.user.organizationId,
+          isActive: true,
+          date: { gte: startDb, lte: endDb },
+        },
+        select: {
+          name: true,
+          date: true,
+          locationId: true,
+        },
+      }),
     ]);
+
+    const holidayLookup = buildHolidayLookup(holidays);
+    const workedHolidaysDetail: Array<{
+      dateKey: string;
+      date: string;
+      holidayName: string;
+      documentId: string;
+      fullName: string;
+      locationName: string;
+      departmentName: string;
+      status: string;
+      entryTime: string;
+      exitTime: string;
+      workedHours: number;
+    }> = [];
 
     const rows = users.map((u) => {
       let effectiveDays = 0;
       let holidayDays = 0;
+      let workedHolidayDays = 0;
+      let workedHolidayMinutes = 0;
+      const workedHolidayLabels: string[] = [];
       let vacationDays = 0;
       let medicalLeaveDays = 0;
       let permitDays = 0;
@@ -96,10 +142,40 @@ export async function GET(req: Request) {
       let totalWorkedMinutes = 0;
       let approvedOvertimeMinutes = 0;
 
+      const fullName = `${u.firstName} ${u.lastName}`.trim();
+      const locationName = u.location?.name || "Sin sede";
+      const departmentName = u.department?.name || "General";
+
       for (const att of u.attendances) {
         totalWorkedMinutes += att.workedMinutes || 0;
         if (att.overtimeStatus === "APPROVED") {
           approvedOvertimeMinutes += att.overtimeMinutes || 0;
+        }
+
+        const holidayName = holidayLookup.findHolidayName(
+          att.date,
+          att.locationId || u.locationId
+        );
+        if (isWorkedHolidayAttendance(att, holidayName) && holidayName) {
+          workedHolidayDays += 1;
+          workedHolidayMinutes += att.workedMinutes || 0;
+          workedHolidayLabels.push(`${formatHolidayShortDate(att.date)} ${holidayName}`);
+
+          const firstEntry = att.entryTime || att.entryTime2;
+          const lastExit = att.exitTime2 || att.exitTime;
+          workedHolidaysDetail.push({
+            dateKey: toDateOnlyKey(att.date),
+            date: formatHolidayFullDate(att.date),
+            holidayName,
+            documentId: u.documentId || "—",
+            fullName,
+            locationName,
+            departmentName,
+            status: att.status,
+            entryTime: firstEntry ? formatLocalTime(firstEntry, "HH:mm") : "--:--",
+            exitTime: lastExit ? formatLocalTime(lastExit, "HH:mm") : "--:--",
+            workedHours: Math.round(((att.workedMinutes || 0) / 60) * 100) / 100,
+          });
         }
 
         switch (att.status) {
@@ -140,13 +216,16 @@ export async function GET(req: Request) {
       return {
         userId: u.id,
         documentId: u.documentId || "—",
-        fullName: `${u.firstName} ${u.lastName}`.trim(),
+        fullName,
         email: u.email,
         role: u.role,
-        locationName: u.location?.name || "Sin sede",
-        departmentName: u.department?.name || "General",
+        locationName,
+        departmentName,
         effectiveDays,
         holidayDays,
+        workedHolidayDays,
+        workedHolidayHours: Math.round((workedHolidayMinutes / 60) * 100) / 100,
+        workedHolidayDetails: workedHolidayLabels.length > 0 ? workedHolidayLabels.join(", ") : "—",
         vacationDays,
         medicalLeaveDays,
         permitDays,
@@ -159,6 +238,12 @@ export async function GET(req: Request) {
       };
     });
 
+    workedHolidaysDetail.sort((a, b) =>
+      a.dateKey === b.dateKey
+        ? a.fullName.localeCompare(b.fullName)
+        : a.dateKey.localeCompare(b.dateKey)
+    );
+
     const orgSettings = (organization?.settings as any) || {};
 
     return NextResponse.json({
@@ -166,6 +251,7 @@ export async function GET(req: Request) {
       organizationName: organization?.name || "Empresa",
       ruc: orgSettings.ruc || null,
       rows,
+      workedHolidaysDetail,
     });
   } catch (error) {
     console.error("[Payroll Report API] Error:", error);

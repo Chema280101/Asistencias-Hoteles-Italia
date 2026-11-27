@@ -17,6 +17,7 @@ import { generateAttendanceExcelWorkbook } from "@/lib/exportAttendanceExcel";
 import { formatAttendanceStatus } from "@/lib/attendanceFormatters";
 import { formatUserRole } from "@/lib/exportUsersExcel";
 import { toCsvRow } from "@/lib/csvUtils";
+import { buildHolidayLookup, isWorkedHolidayAttendance } from "@/lib/holidayUtils";
 
 // GET /api/reports/export?period=TODAY|WEEK|MONTH|CUSTOM&startDate=...&endDate=...&locationId=...&role=...&format=xlsx|csv
 export async function GET(req: Request) {
@@ -118,7 +119,7 @@ export async function GET(req: Request) {
   }
 
   try {
-    const [organization, attendances, targetUser] = await Promise.all([
+    const [organization, attendances, targetUser, holidays] = await Promise.all([
       prisma.organization.findUnique({
         where: { id: session.user.organizationId },
         select: { name: true, settings: true },
@@ -129,6 +130,7 @@ export async function GET(req: Request) {
         select: {
           id: true,
           date: true,
+          locationId: true,
           entryTime: true,
           exitTime: true,
           entryTime2: true,
@@ -168,7 +170,26 @@ export async function GET(req: Request) {
             select: { firstName: true, lastName: true, documentId: true },
           })
         : Promise.resolve(null),
+      prisma.holiday.findMany({
+        where: {
+          organizationId: session.user.organizationId,
+          isActive: true,
+          date: { gte: start, lte: end },
+        },
+        select: { name: true, date: true, locationId: true },
+      }),
     ]);
+
+    const holidayLookup = buildHolidayLookup(holidays);
+    const enrichedAttendances = attendances.map((a) => {
+      const holidayName = holidayLookup.findHolidayName(a.date, a.locationId);
+      const isWorkedHoliday = isWorkedHolidayAttendance(a, holidayName);
+      return {
+        ...a,
+        holidayName,
+        isWorkedHoliday,
+      };
+    });
 
     const orgSettings = (organization?.settings as any) || {};
     const companyName = (orgSettings.legalName && String(orgSettings.legalName).trim()) || organization?.name || "Empresa";
@@ -187,7 +208,7 @@ export async function GET(req: Request) {
     // Si se solicita formato XLSX (predeterminado)
     if (formatParam !== "csv") {
       const workbook = await generateAttendanceExcelWorkbook({
-        attendances: attendances as any,
+        attendances: enrichedAttendances as any,
         companyName,
         ruc: orgSettings.ruc || undefined,
         periodLabel,
@@ -248,7 +269,7 @@ export async function GET(req: Request) {
       "Auditado Por",
     ]);
 
-    const rows = attendances.map((a) => {
+    const rows = enrichedAttendances.map((a) => {
       const dateStr = format(new Date(a.date), "dd/MM/yyyy");
       const entryStr = a.entryTime ? format(new Date(a.entryTime), "HH:mm:ss") : "--:--:--";
       const exitStr = a.exitTime ? format(new Date(a.exitTime), "HH:mm:ss") : "--:--:--";
@@ -257,6 +278,8 @@ export async function GET(req: Request) {
       const fullName = `${a.user.lastName}, ${a.user.firstName}`;
       const workedHours = a.workedMinutes ? (a.workedMinutes / 60).toFixed(2) + " hrs" : "0.00 hrs";
       const totalLate = (a.lateMinutes || 0) + (a.lateMinutes2 || 0);
+      const holidayTag = a.isWorkedHoliday && a.holidayName ? `[Feriado Laborado: ${a.holidayName}]` : "";
+      const notesMerged = [holidayTag, a.notes || ""].filter(Boolean).join(" ");
 
       return toCsvRow([
         dateStr,
@@ -273,7 +296,7 @@ export async function GET(req: Request) {
         workedHours,
         formatAttendanceStatus(a.status),
         totalLate,
-        a.notes || "",
+        notesMerged,
         a.statusChangedBy || "",
       ]);
     });

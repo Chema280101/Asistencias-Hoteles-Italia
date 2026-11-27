@@ -411,6 +411,7 @@ export default function ReportsPage() {
       await exportPayrollToExcel(data.rows || [], startDate, endDate, {
         companyName: data.organizationName,
         ruc: data.ruc,
+        workedHolidaysDetail: data.workedHolidaysDetail || [],
       });
       toast.success("Tareo de planilla exportado correctamente");
     } catch (err: any) {

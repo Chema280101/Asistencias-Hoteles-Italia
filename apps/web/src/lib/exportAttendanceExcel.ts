@@ -32,6 +32,8 @@ export interface AttendanceExportItem {
   status: string;
   notes?: string | null;
   statusChangedBy?: string | null;
+  holidayName?: string | null;
+  isWorkedHoliday?: boolean;
   user: {
     firstName: string;
     lastName: string;
@@ -94,6 +96,8 @@ export async function generateAttendanceExcelWorkbook(options: {
   let faltasCount = 0;
   let totalWorkedMinutes = 0;
   let totalLateMinutes = 0;
+  let workedHolidaysCount = 0;
+  let workedHolidayMinutes = 0;
 
   attendances.forEach((a) => {
     const rowLateMins = (a.lateMinutes || 0) + (a.lateMinutes2 || 0);
@@ -107,6 +111,10 @@ export async function generateAttendanceExcelWorkbook(options: {
     }
 
     if (a.workedMinutes) totalWorkedMinutes += a.workedMinutes;
+    if (a.isWorkedHoliday) {
+      workedHolidaysCount++;
+      workedHolidayMinutes += a.workedMinutes || 0;
+    }
   });
 
   const totalHours = (totalWorkedMinutes / 60).toFixed(1);
@@ -221,10 +229,13 @@ export async function generateAttendanceExcelWorkbook(options: {
         originalParts.push(`S.Orig ${format(new Date(a.originalExitTime), "HH:mm")}`);
       }
     }
+    const holidayTag =
+      a.isWorkedHoliday && a.holidayName ? `[Feriado Laborado: ${a.holidayName}]` : "";
     const auditTag = a.isManualEdited
-      ? ` [Ajuste Manual${originalParts.length ? ` · ${originalParts.join(" / ")}` : ""}]`
+      ? `[Ajuste Manual${originalParts.length ? ` · ${originalParts.join(" / ")}` : ""}]`
       : "";
-    const notesWithAudit = a.notes ? `${a.notes}${auditTag}` : auditTag.trim() || "-";
+    const notesWithAudit =
+      [holidayTag, a.notes || "", auditTag].filter(Boolean).join(" ") || "-";
 
     const values = [
       index + 1,
@@ -404,6 +415,20 @@ export async function generateAttendanceExcelWorkbook(options: {
       bottom: { style: "double", color: { argb: EXCEL_PALETTE.SLATE_DARK_BORDER } },
     };
   });
+
+  if (workedHolidaysCount > 0) {
+    const holNoteRowIdx = currentSedeRow + 2;
+    const holNoteRow = wsSummary.getRow(holNoteRowIdx);
+    holNoteRow.height = 24;
+    wsSummary.mergeCells(holNoteRowIdx, 1, holNoteRowIdx, 7);
+    const holCell = holNoteRow.getCell(1);
+    holCell.value = `Feriados Trabajados en el período: ${workedHolidaysCount} marcaciones (${(
+      workedHolidayMinutes / 60
+    ).toFixed(1)} hrs efectivas en feriado)`;
+    holCell.font = { name: "Segoe UI", size: 9.5, bold: true, color: { argb: "FF6D28D9" } };
+    holCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF5F3FF" } };
+    holCell.alignment = { vertical: "middle", horizontal: "left" };
+  }
 
   return workbook;
 }

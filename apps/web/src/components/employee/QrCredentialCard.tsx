@@ -144,6 +144,7 @@ interface QrCredentialCardProps {
   profile: UserProfile | null;
   qrDataUrl: string | null;
   qrSecondsLeft: number;
+  isQrRotating?: boolean;
   isRegeneratingQr: boolean;
   isZoomOpen: boolean;
   onOpenZoom: () => void;
@@ -156,6 +157,7 @@ export function QrCredentialCard({
   profile,
   qrDataUrl,
   qrSecondsLeft,
+  isQrRotating = false,
   isRegeneratingQr,
   isZoomOpen,
   onOpenZoom,
@@ -215,7 +217,9 @@ export function QrCredentialCard({
               <img
                 src={qrDataUrl}
                 alt="Código QR personal de asistencia"
-                className="w-60 h-60 sm:w-68 sm:h-68 object-contain select-none pointer-events-none"
+                className={`w-60 h-60 sm:w-68 sm:h-68 object-contain select-none pointer-events-none transition-all duration-300 ${
+                  isQrRotating ? "opacity-40 scale-[0.97]" : "opacity-100 scale-100"
+                }`}
               />
             ) : (
               <div className="w-60 h-60 flex flex-col items-center justify-center text-surface-400">

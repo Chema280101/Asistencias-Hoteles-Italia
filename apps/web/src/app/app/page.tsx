@@ -95,7 +95,10 @@ async function buildQrDataUrl(token: string): Promise<string | null> {
 
 async function fetchRotatedQrPayload(): Promise<string | null> {
   try {
-    const res = await fetch("/api/user/qr-payload");
+    const res = await fetch("/api/user/qr-payload", {
+      cache: "no-store",
+      headers: { "Cache-Control": "no-cache" },
+    });
     if (!res.ok) return null;
     const data = await res.json();
     return data?.payload ?? null;
@@ -198,8 +201,12 @@ export default function EmployeeAppPage() {
   const [isSubscribingPush, setIsSubscribingPush] = useState(false);
   const [pushSubscribed, setPushSubscribed] = useState(false);
 
-  // Dynamic QR auto-rotation state (30s timer)
+  // Dynamic QR auto-rotation state (30s wall-clock timer)
   const [qrSecondsLeft, setQrSecondsLeft] = useState(30);
+  const [isQrRotating, setIsQrRotating] = useState(false);
+  const qrExpiresAtRef = useRef<number>(0);
+  const isRotatingQrRef = useRef(false);
+  const initialSignedPayloadRef = useRef<string | null>(null);
 
   // Modals
   const [isTimeOffModalOpen, setIsTimeOffModalOpen] = useState(false);
@@ -250,14 +257,83 @@ export default function EmployeeAppPage() {
   const historyMetrics = historyData?.metrics ?? null;
   const myRequests = requestsData?.requests ?? [];
 
-  // Initialize QR when profile loads/changes
+  // Keep latest initial signed payload ref without triggering re-render loop on 5s /api/user/me polling
+  initialSignedPayloadRef.current = profile?.signedQrPayload ?? null;
+
+  // Initialize QR once per qrToken and strictly rotate every 30 seconds (plus on tab visibility restore)
   useEffect(() => {
-    if (!profile?.qrToken) return;
-    const payload = profile.signedQrPayload || profile.qrToken;
-    void buildQrDataUrl(payload).then((url) => {
-      if (url) setQrDataUrl(url);
-    });
-  }, [profile?.qrToken, profile?.signedQrPayload]);
+    const qrToken = profile?.qrToken;
+    if (!qrToken) {
+      setQrDataUrl(null);
+      return;
+    }
+
+    let cancelled = false;
+    const ROTATION_MS = 30_000;
+
+    const applyQrPayload = async (payload: string, withPulse: boolean) => {
+      if (withPulse) setIsQrRotating(true);
+      const url = await buildQrDataUrl(payload);
+      if (cancelled) return;
+      if (url) {
+        setQrDataUrl(url);
+        qrExpiresAtRef.current = Date.now() + ROTATION_MS;
+        setQrSecondsLeft(30);
+      }
+      if (withPulse) {
+        setTimeout(() => {
+          if (!cancelled) setIsQrRotating(false);
+        }, 350);
+      }
+    };
+
+    const rotateQr = async () => {
+      if (isRotatingQrRef.current || cancelled) return;
+      isRotatingQrRef.current = true;
+      try {
+        const payload = await fetchRotatedQrPayload();
+        if (payload && !cancelled) {
+          await applyQrPayload(payload, true);
+        } else if (!cancelled) {
+          // Retry in 5s if offline/transient error without getting stuck at 0s
+          qrExpiresAtRef.current = Date.now() + 5_000;
+          setQrSecondsLeft(5);
+        }
+      } finally {
+        isRotatingQrRef.current = false;
+      }
+    };
+
+    // Initial render for this qrToken (does not re-run on 5s /api/user/me polls)
+    const initialPayload = initialSignedPayloadRef.current || qrToken;
+    void applyQrPayload(initialPayload, false);
+
+    const tick = () => {
+      if (cancelled || qrExpiresAtRef.current === 0) return;
+      const remaining = Math.ceil((qrExpiresAtRef.current - Date.now()) / 1000);
+      if (remaining <= 0) {
+        setQrSecondsLeft(0);
+        void rotateQr();
+      } else {
+        setQrSecondsLeft(Math.min(30, remaining));
+      }
+    };
+
+    const timer = setInterval(tick, 500);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        tick();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [profile?.qrToken]);
 
   // Detect any Kiosk attendance transition (entry, exit, split-shift) and refresh history
   useEffect(() => {
@@ -315,30 +391,6 @@ export default function EmployeeAppPage() {
     };
   }, []);
 
-  // Dynamic QR auto-rotation effect every 30 seconds
-  useEffect(() => {
-    if (!profile?.qrToken) return;
-
-    const rotateQr = async () => {
-      const payload = await fetchRotatedQrPayload();
-      if (!payload) return;
-      const url = await buildQrDataUrl(payload);
-      if (url) setQrDataUrl(url);
-    };
-
-    const timer = setInterval(() => {
-      setQrSecondsLeft((prev) => {
-        if (prev <= 1) {
-          void rotateQr();
-          return 30;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [profile?.qrToken]);
-
   const handleSubscribePush = async () => {
     try {
       setIsSubscribingPush(true);
@@ -392,6 +444,7 @@ export default function EmployeeAppPage() {
       const payload = data.signedQrPayload || data.qrToken;
       const url = await buildQrDataUrl(payload);
       if (url) setQrDataUrl(url);
+      qrExpiresAtRef.current = Date.now() + 30_000;
       setQrSecondsLeft(30);
       showToast("success", "¡Credencial QR renovada con firma HMAC-SHA256!", 3500);
     } catch {
@@ -529,6 +582,7 @@ export default function EmployeeAppPage() {
                 profile={profile}
                 qrDataUrl={qrDataUrl}
                 qrSecondsLeft={qrSecondsLeft}
+                isQrRotating={isQrRotating}
                 isRegeneratingQr={isRegeneratingQr}
                 isZoomOpen={isQrZoomOpen}
                 onOpenZoom={() => setIsQrZoomOpen(true)}

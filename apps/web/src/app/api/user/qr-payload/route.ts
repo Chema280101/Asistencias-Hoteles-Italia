@@ -3,6 +3,8 @@ import { auth } from "@/auth";
 import { prisma } from "@asistencias/db";
 import { generateSignedQrPayload } from "@/lib/qrCrypto";
 
+export const dynamic = "force-dynamic";
+
 // GET /api/user/qr-payload
 export async function GET() {
   const session = await auth();
@@ -23,12 +25,21 @@ export async function GET() {
     const payload = generateSignedQrPayload(user.id, user.qrToken);
     const timestamp = Math.floor(Date.now() / 1000);
 
-    return NextResponse.json({
-      success: true,
-      payload,
-      timestamp,
-      validForSeconds: 30,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        payload,
+        timestamp,
+        validForSeconds: 30,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+          Pragma: "no-cache",
+          Expires: "0",
+        },
+      }
+    );
   } catch (error: any) {
     return NextResponse.json(
       { error: "Error al generar payload dinámico", detail: error.message },

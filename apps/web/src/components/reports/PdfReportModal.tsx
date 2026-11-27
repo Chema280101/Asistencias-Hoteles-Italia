@@ -43,6 +43,8 @@ interface PdfReportModalProps {
       justifiedCount: number;
       totalLateMinutes: number;
       totalWorkedHours: string;
+      workedHolidayCount?: number;
+      workedHolidayHours?: string;
       punctualPercentage: number;
       attendanceRate: number;
     };
@@ -59,6 +61,8 @@ interface PdfReportModalProps {
       status: string;
       notes: string | null;
       statusChangedBy: string | null;
+      holidayName?: string | null;
+      isWorkedHoliday?: boolean;
       user: {
         firstName: string;
         lastName: string;
@@ -296,6 +300,18 @@ export function PdfReportModal({ isOpen, onClose, reportData }: PdfReportModalPr
         </div>
       </div>
 
+      {Boolean(metrics.workedHolidayCount && metrics.workedHolidayCount > 0) && (
+        <div className="px-3.5 py-2 rounded-xl bg-violet-50 border border-violet-200 flex items-center justify-between text-[11px] text-violet-900 print-avoid-break">
+          <span className="font-bold">
+            Feriados Trabajados en el período: {metrics.workedHolidayCount}{" "}
+            {metrics.workedHolidayCount === 1 ? "jornada" : "jornadas"}
+          </span>
+          <span className="font-mono font-bold text-violet-700">
+            {metrics.workedHolidayHours || "0.0"}h en feriado (para cálculo de sobretasa)
+          </span>
+        </div>
+      )}
+
       {/* Attendance Detail Table */}
       <div className="border border-surface-200 rounded-xl overflow-hidden print:overflow-visible print:border-surface-300">
         <table className="w-full text-left border-collapse text-[10.5px]">
@@ -384,10 +400,19 @@ export function PdfReportModal({ isOpen, onClose, reportData }: PdfReportModalPr
                         {getStatusLabel(a.status, a.exitTime, a.exitTime2, totalLate)}
                       </span>
                     </td>
-                    <td className="py-1.5 px-2.5 text-[11px] text-surface-500 max-w-[140px] truncate">
-                      {a.notes || a.statusChangedBy
-                        ? `${a.notes || ""} ${a.statusChangedBy ? `(${a.statusChangedBy})` : ""}`
-                        : "—"}
+                    <td className="py-1.5 px-2.5 text-[11px] text-surface-500 max-w-[170px]">
+                      {a.isWorkedHoliday && a.holidayName && (
+                        <span className="inline-block mr-1 mb-0.5 px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 border border-violet-200 text-[9.5px] font-bold">
+                          Feriado: {a.holidayName}
+                        </span>
+                      )}
+                      <span className="truncate inline-block align-middle max-w-full">
+                        {a.notes || a.statusChangedBy
+                          ? `${a.notes || ""} ${a.statusChangedBy ? `(${a.statusChangedBy})` : ""}`
+                          : a.isWorkedHoliday
+                            ? ""
+                            : "—"}
+                      </span>
                     </td>
                   </tr>
                 );

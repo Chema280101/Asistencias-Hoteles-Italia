@@ -1,6 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { generateAttendanceExcelWorkbook } from "../exportAttendanceExcel";
 import { formatAttendanceStatus, calculatePunctualityRate } from "../attendanceFormatters";
+import {
+  buildHolidayLookup,
+  formatHolidayShortDate,
+  isWorkedHolidayAttendance,
+} from "../holidayUtils";
 
 describe("exportAttendanceExcel", () => {
   it("formatea correctamente los estados reales de AttendanceStatus", () => {
@@ -87,5 +92,56 @@ describe("exportAttendanceExcel", () => {
     expect(wsSummary.getRow(6).getCell(5).value).toBe(1); // Faltas
     expect(wsSummary.getRow(6).getCell(6).value).toBe(25); // Min Tardanza
     expect(wsSummary.getRow(6).getCell(7).value).toBe("50.0%"); // 1 / (1 + 1)
+  });
+
+  it("detecta feriados trabajados (nacional y por sede) y los etiqueta en el Excel detallado", async () => {
+    const lookup = buildHolidayLookup([
+      { name: "Fiestas Patrias", date: new Date("2026-07-28T00:00:00.000Z"), locationId: null },
+      { name: "Aniversario Cusco", date: new Date("2026-06-24T00:00:00.000Z"), locationId: "loc-cusco" },
+    ]);
+
+    expect(lookup.findHolidayName(new Date("2026-07-28T00:00:00.000Z"), "loc-lima")).toBe("Fiestas Patrias");
+    expect(lookup.findHolidayName(new Date("2026-06-24T00:00:00.000Z"), "loc-cusco")).toBe("Aniversario Cusco");
+    expect(lookup.findHolidayName(new Date("2026-06-24T00:00:00.000Z"), "loc-lima")).toBeNull();
+    expect(formatHolidayShortDate(new Date("2026-07-28T00:00:00.000Z"))).toBe("28/07");
+
+    expect(
+      isWorkedHolidayAttendance(
+        { status: "PRESENTE", entryTime: "2026-07-28T13:00:00.000Z", workedMinutes: 480 },
+        "Fiestas Patrias"
+      )
+    ).toBe(true);
+    expect(
+      isWorkedHolidayAttendance({ status: "FERIADO", entryTime: null, workedMinutes: 0 }, "Fiestas Patrias")
+    ).toBe(false);
+    expect(
+      isWorkedHolidayAttendance({ status: "AUSENTE", entryTime: null, workedMinutes: 0 }, "Fiestas Patrias")
+    ).toBe(false);
+
+    const workbook = await generateAttendanceExcelWorkbook({
+      companyName: "Hotel Italia",
+      periodLabel: "Julio 2026",
+      attendances: [
+        {
+          id: "hol-1",
+          date: "2026-07-28T00:00:00.000Z",
+          entryTime: "2026-07-28T13:00:00.000Z",
+          exitTime: "2026-07-28T22:00:00.000Z",
+          workedMinutes: 480,
+          lateMinutes: 0,
+          status: "PRESENTE",
+          holidayName: "Fiestas Patrias",
+          isWorkedHoliday: true,
+          user: { firstName: "Rosa", lastName: "Díaz", email: "rosa@hotel.com", documentId: "44556677", role: "EMPLEADO" },
+          location: { name: "Sede Principal" },
+        },
+      ],
+    });
+
+    const wsMain = workbook.getWorksheet("Control de Asistencias")!;
+    expect(String(wsMain.getRow(10).getCell(15).value)).toContain("[Feriado Laborado: Fiestas Patrias]");
+
+    const wsSummary = workbook.getWorksheet("Resumen y Métricas")!;
+    expect(String(wsSummary.getRow(9).getCell(1).value)).toContain("Feriados Trabajados en el período: 1 marcaciones (8.0 hrs");
   });
 });

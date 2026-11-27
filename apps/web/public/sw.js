@@ -1,5 +1,5 @@
-// AsistControl PWA Service Worker v1.2 — Push Notifications & Offline Caching
-const CACHE_NAME = "asistcontrol-pwa-v1.2";
+// AsistControl PWA Service Worker v1.3 — Push Notifications & Offline Caching
+const CACHE_NAME = "asistcontrol-pwa-v1.3";
 const STATIC_ASSETS = [
   "/app",
   "/api/icon/192",
@@ -44,6 +44,7 @@ globalThis.addEventListener("fetch", (event) => {
   if (
     url.pathname.startsWith("/_next/") ||
     url.pathname.startsWith("/api/auth") ||
+    url.pathname.startsWith("/api/user/qr-payload") ||
     url.pathname.startsWith("/api/attendance/scan") ||
     url.pathname.startsWith("/api/attendance/sync")
   ) {
