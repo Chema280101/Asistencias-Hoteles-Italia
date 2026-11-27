@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Credencial QR Digital, Control de Asistencia y Geolocalización en Tiempo Real",
     start_url: "/app",
     display: "standalone",
-    background_color: "#102a43",
-    theme_color: "#a3e635",
+    background_color: "#121212",
+    theme_color: "#00A650",
     icons: [
       {
         src: "/brand/isotipo-secundario.svg",

@@ -8,6 +8,7 @@ const { auth } = NextAuth(authConfig);
 const PUBLIC_ROUTES = new Set([
   "/login",
   "/kiosk",
+  "/kiosk/manifest.webmanifest",
   "/manifest.webmanifest",
   "/manifest.json",
   "/sw.js",
