@@ -110,11 +110,11 @@ export async function runDailyStarter(targetDate?: Date): Promise<JobResult> {
     const holidayOrgs = new Set(holidays.filter(h => !h.locationId).map(h => h.organizationId));
     const holidayLocs = new Set(holidays.map(h => h.locationId).filter((id): id is string => Boolean(id)));
 
-    // 1. Obtener usuarios activos con sede asignada y sus horarios vigentes
+    // 1. Obtener usuarios activos (empleados y supervisores) con sede asignada y sus horarios vigentes
     const users = await prisma.user.findMany({
       where: {
         isActive: true,
-        role: "EMPLEADO",
+        role: { in: ["EMPLEADO", "SUPERVISOR"] },
         locationId: { not: null },
       },
       select: {

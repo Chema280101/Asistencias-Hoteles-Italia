@@ -51,7 +51,7 @@ export function ManualDniModal({
       aria-labelledby="manual-dni-title"
       className="fixed inset-0 bg-surface-900/40 dark:bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-[fade-in_0.2s_ease-out]"
     >
-      <div className="w-full max-w-md bg-white dark:bg-[#0e1420] border border-surface-200 dark:border-white/15 rounded-3xl p-6 shadow-2xl relative animate-[scale-up_0.2s_ease-out]">
+      <div className="w-full max-w-md bg-white dark:bg-surface-900 border border-surface-200 dark:border-white/15 rounded-3xl p-6 shadow-2xl relative animate-[scale-up_0.2s_ease-out]">
         <button
           ref={closeBtnRef}
           type="button"

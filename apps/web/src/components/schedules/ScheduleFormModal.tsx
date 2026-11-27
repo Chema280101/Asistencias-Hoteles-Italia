@@ -525,7 +525,7 @@ export function ScheduleFormModal({
                   onChange={(e) =>
                     setToleranceMinutes(Math.max(0, Number.parseInt(e.target.value) || 0))
                   }
-                  className="w-16 px-2 py-1.5 rounded-lg bg-white dark:bg-[#1A2333] border border-surface-200 dark:border-white/10 text-surface-900 dark:text-white text-xs font-mono text-center outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+                  className="w-16 px-2 py-1.5 rounded-lg bg-white dark:bg-surface-850 border border-surface-200 dark:border-white/10 text-surface-900 dark:text-white text-xs font-mono text-center outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
                 />
                 <span className="text-xs text-surface-500 dark:text-surface-500 font-medium">minutos</span>
               </div>
@@ -581,7 +581,7 @@ export function ScheduleFormModal({
                     onChange={(e) =>
                       setToleranceMinutes2(Math.max(0, Number.parseInt(e.target.value) || 0))
                     }
-                    className="w-16 px-2 py-1.5 rounded-lg bg-white dark:bg-[#1A2333] border border-surface-200 dark:border-white/10 text-surface-900 dark:text-white text-xs font-mono text-center outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+                    className="w-16 px-2 py-1.5 rounded-lg bg-white dark:bg-surface-850 border border-surface-200 dark:border-white/10 text-surface-900 dark:text-white text-xs font-mono text-center outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
                   />
                   <span className="text-xs text-surface-500 dark:text-surface-500 font-medium">minutos</span>
                 </div>
@@ -595,7 +595,7 @@ export function ScheduleFormModal({
               id="isTemplate"
               checked={isTemplate}
               onChange={(e) => setIsTemplate(e.target.checked)}
-              className="w-5 h-5 rounded-md bg-white dark:bg-[#1A2333] border-surface-300 dark:border-white/20 text-primary-500 focus:ring-primary-500/20 cursor-pointer"
+              className="w-5 h-5 rounded-md bg-white dark:bg-surface-850 border-surface-300 dark:border-white/20 text-primary-500 focus:ring-primary-500/20 cursor-pointer"
             />
             <label htmlFor="isTemplate" className="text-sm text-surface-700 dark:text-surface-300 font-medium cursor-pointer select-none flex-1">
               <span className="block text-surface-900 dark:text-white font-semibold">Guardar como Plantilla Base</span>

@@ -840,7 +840,7 @@ export default function ReportsPage() {
                             <ChevronRight className="w-3.5 h-3.5 text-surface-400 dark:text-surface-500 group-hover:text-surface-700 dark:group-hover:text-surface-300 transition-colors" aria-hidden="true" />
                           </div>
                         </div>
-                        <div className="w-full h-2 bg-surface-200 dark:bg-[#131b26] rounded-full overflow-hidden">
+                        <div className="w-full h-2 bg-surface-200 dark:bg-surface-800 rounded-full overflow-hidden">
                           <div className={`h-full rounded-full transition-all ${item.barClass}`} style={{ width: `${widthPct}%` }} />
                         </div>
                       </button>
@@ -930,7 +930,7 @@ export default function ReportsPage() {
                               {tier.count}
                             </span>
                           </div>
-                          <div className="w-full h-1.5 bg-surface-200 dark:bg-[#131b26] rounded-full overflow-hidden">
+                          <div className="w-full h-1.5 bg-surface-200 dark:bg-surface-800 rounded-full overflow-hidden">
                             <div className={`h-full rounded-full transition-all ${tier.barClass}`} style={{ width: `${pct}%` }} />
                           </div>
                           <p className="text-[11px] text-surface-500 dark:text-surface-400 font-mono">

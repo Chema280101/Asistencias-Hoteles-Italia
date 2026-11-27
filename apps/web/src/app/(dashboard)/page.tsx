@@ -106,7 +106,7 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
         _avg: { lateMinutes: true },
       }),
       prisma.user.count({
-        where: { isActive: true, role: "EMPLEADO", ...(organizationId ? { organizationId } : {}) },
+        where: { isActive: true, role: { in: ["EMPLEADO", "SUPERVISOR"] }, ...(organizationId ? { organizationId } : {}) },
       }),
       // Stream en Vivo (últimas 8 marcaciones)
       prisma.attendance.findMany({
@@ -227,7 +227,7 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
     const presentUserIds = new Set(attendanceByDept.map(a => a.userId));
 
     const allUsers = await prisma.user.findMany({
-      where: { isActive: true, role: "EMPLEADO", ...(organizationId ? { organizationId } : {}) },
+      where: { isActive: true, role: { in: ["EMPLEADO", "SUPERVISOR"] }, ...(organizationId ? { organizationId } : {}) },
       select: { id: true, departmentId: true }
     });
     

@@ -135,7 +135,7 @@ export function ApiKeyModal({
           <label className="block text-xs font-semibold text-surface-900 dark:text-surface-300">
             Clave Secreta del Dispositivo
           </label>
-          <div className="flex items-center justify-between p-3.5 rounded-2xl bg-surface-50 dark:bg-[#1A2333] border border-surface-200 dark:border-white/10">
+          <div className="flex items-center justify-between p-3.5 rounded-2xl bg-surface-50 dark:bg-surface-850 border border-surface-200 dark:border-white/10">
             <span className="font-mono text-xs text-primary-600 dark:text-primary-300 truncate mr-2">
               {kiosk.apiKey}
             </span>

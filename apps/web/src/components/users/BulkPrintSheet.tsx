@@ -474,11 +474,11 @@ export function BulkPrintPreviewPane({
 }: Readonly<BulkPrintPreviewPaneProps>) {
   return (
     <div
-      className={`flex-1 flex flex-col min-w-0 bg-surface-200/90 dark:bg-[#070c14] overflow-hidden ${
+      className={`flex-1 flex flex-col min-w-0 bg-surface-200/90 dark:bg-surface-950 overflow-hidden ${
         visibleOnMobile ? "flex" : "hidden lg:flex"
       }`}
     >
-      <div className="px-4 py-2 bg-surface-100 dark:bg-[#0e1726] border-b border-surface-300 dark:border-white/10 flex items-center justify-between text-xs shrink-0 gap-2 flex-wrap">
+      <div className="px-4 py-2 bg-surface-100 dark:bg-surface-900 border-b border-surface-300 dark:border-white/10 flex items-center justify-between text-xs shrink-0 gap-2 flex-wrap">
         <div className="flex items-center gap-2">
           <PreviewHeaderStatus
             includeBackside={Boolean(options.includeBackside)}

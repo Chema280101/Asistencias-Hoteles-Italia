@@ -183,7 +183,7 @@ function SystemResourcesSection({
   globalClass: string;
 }>) {
   return (
-    <div className="p-4 rounded-2xl bg-surface-100 dark:bg-[#1A2333]/70 border border-surface-200 dark:border-white/5 space-y-3 shadow-inner">
+    <div className="p-4 rounded-2xl bg-surface-100 dark:bg-surface-850/70 border border-surface-200 dark:border-white/5 space-y-3 shadow-inner">
       <div className="flex items-center justify-between">
         <h4 className="text-xs font-bold text-surface-700 dark:text-surface-300 uppercase tracking-wider flex items-center gap-1.5">
           <Server className="w-3.5 h-3.5 text-primary-500" />
@@ -372,7 +372,7 @@ export function KioskDiagnosticModal({
         {/* Rejilla de 4 Métricas Principales */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {/* 1. Enlace API Web */}
-          <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-[#1A2333] border border-surface-200 dark:border-white/5 flex items-start gap-3 shadow-sm hover:border-primary-400/30 transition-all">
+          <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-surface-850 border border-surface-200 dark:border-white/5 flex items-start gap-3 shadow-sm hover:border-primary-400/30 transition-all">
             <div className="p-2 rounded-xl bg-surface-200 dark:bg-white/5 text-surface-600 dark:text-surface-300 shrink-0 mt-0.5">
               <Wifi className="w-4 h-4 text-emerald-500" />
             </div>
@@ -394,7 +394,7 @@ export function KioskDiagnosticModal({
           </div>
 
           {/* 2. Base de Datos Prisma */}
-          <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-[#1A2333] border border-surface-200 dark:border-white/5 flex items-start gap-3 shadow-sm hover:border-primary-400/30 transition-all">
+          <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-surface-850 border border-surface-200 dark:border-white/5 flex items-start gap-3 shadow-sm hover:border-primary-400/30 transition-all">
             <div className="p-2 rounded-xl bg-surface-200 dark:bg-white/5 text-surface-600 dark:text-surface-300 shrink-0 mt-0.5">
               <Database className="w-4 h-4 text-cyan-500" />
             </div>
@@ -416,7 +416,7 @@ export function KioskDiagnosticModal({
           </div>
 
           {/* 3. Nodos Kiosk en Red */}
-          <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-[#1A2333] border border-surface-200 dark:border-white/5 flex items-start gap-3 shadow-sm hover:border-primary-400/30 transition-all">
+          <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-surface-850 border border-surface-200 dark:border-white/5 flex items-start gap-3 shadow-sm hover:border-primary-400/30 transition-all">
             <div className="p-2 rounded-xl bg-surface-200 dark:bg-white/5 text-surface-600 dark:text-surface-300 shrink-0 mt-0.5">
               <Activity className="w-4 h-4 text-amber-500" />
             </div>
@@ -438,7 +438,7 @@ export function KioskDiagnosticModal({
           </div>
 
           {/* 4. Motor Criptográfico HMAC-SHA256 */}
-          <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-[#1A2333] border border-surface-200 dark:border-white/5 flex items-start gap-3 shadow-sm hover:border-primary-400/30 transition-all">
+          <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-surface-850 border border-surface-200 dark:border-white/5 flex items-start gap-3 shadow-sm hover:border-primary-400/30 transition-all">
             <div className="p-2 rounded-xl bg-surface-200 dark:bg-white/5 text-surface-600 dark:text-surface-300 shrink-0 mt-0.5">
               <ShieldCheck className="w-4 h-4 text-emerald-500" />
             </div>

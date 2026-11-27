@@ -288,7 +288,7 @@ export function NominalBreakdownModal({
               </p>
             </div>
           ) : (
-            <div className="rounded-2xl border border-surface-200 dark:border-white/5 overflow-hidden bg-white dark:bg-[#1A2333]/40 shadow-sm">
+            <div className="rounded-2xl border border-surface-200 dark:border-white/5 overflow-hidden bg-white dark:bg-surface-850/40 shadow-sm">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-surface-200 dark:border-white/10 bg-surface-50 dark:bg-surface-950/60 text-[11px] uppercase tracking-wider text-surface-500 dark:text-surface-400 font-semibold">

@@ -299,8 +299,8 @@ export function CustomSelect({
           onKeyDown={handleKeyDown}
           className={clsx(
             "z-[70]",
-            "bg-white dark:bg-[#0c1424]",
-            "border border-surface-200 dark:border-white/15",
+            "bg-white dark:bg-surface-900",
+            "border border-surface-200 dark:border-surface-700/80",
             "rounded-2xl shadow-xl shadow-surface-950/15 dark:shadow-black/70",
             "p-1.5 overflow-hidden",
             openUpward ? "origin-bottom" : "origin-top",

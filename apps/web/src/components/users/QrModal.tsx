@@ -314,7 +314,7 @@ export function QrModal({ isOpen, onClose, user, onRegenerateQr, onPrint }: QrMo
       footer={footer}
     >
       <div className="flex flex-col items-center py-2 space-y-5">
-        <div ref={printRef} className="w-full bg-white dark:bg-[#1A2333] rounded-2xl p-6 flex flex-col items-center shadow-sm border border-surface-200 dark:border-white/10">
+        <div ref={printRef} className="w-full bg-white dark:bg-surface-850 rounded-2xl p-6 flex flex-col items-center shadow-sm border border-surface-200 dark:border-white/10">
           <div className="flex items-center gap-1.5 text-xs font-bold text-surface-900 dark:text-white tracking-wider uppercase mb-1">
             <Shield className="w-3.5 h-3.5 text-primary-500" />
             Presenxa · Pase Oficial Permanente
@@ -341,7 +341,7 @@ export function QrModal({ isOpen, onClose, user, onRegenerateQr, onPrint }: QrMo
           </p>
         </div>
 
-        <div className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-surface-50 dark:bg-[#1A2333] border border-surface-200 dark:border-white/10">
+        <div className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-surface-50 dark:bg-surface-850 border border-surface-200 dark:border-white/10">
           <span className="text-xs font-mono text-surface-600 dark:text-surface-300 truncate mr-2">
             {user.qrToken}
           </span>

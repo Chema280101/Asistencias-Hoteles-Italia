@@ -809,7 +809,7 @@ export default function KioskAppPage() {
               </div>
             </div>
 
-            <div className="w-full max-w-lg bg-white/95 dark:bg-[#0e1420]/90 border border-surface-200/90 dark:border-white/10 rounded-3xl p-6 shadow-xl shadow-slate-200/50 dark:shadow-[0_12px_36px_0_rgba(0,0,0,0.45)] backdrop-blur-xl relative overflow-hidden group transition-all duration-500">
+            <div className="w-full max-w-lg bg-white/95 dark:bg-surface-900/90 border border-surface-200/90 dark:border-white/10 rounded-3xl p-6 shadow-xl shadow-slate-200/50 dark:shadow-[0_12px_36px_0_rgba(0,0,0,0.45)] backdrop-blur-xl relative overflow-hidden group transition-all duration-500">
               <div className="absolute -top-12 -right-12 w-36 h-36 bg-primary-500/10 dark:bg-primary-400/10 rounded-full blur-2xl pointer-events-none group-hover:bg-primary-500/20 dark:group-hover:bg-primary-400/20 transition-all duration-700"></div>
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-9 h-9 rounded-lg bg-primary-50 dark:bg-primary-400/10 border border-primary-200 dark:border-primary-400/30 flex items-center justify-center text-primary-600 dark:text-primary-400">
@@ -876,7 +876,7 @@ export default function KioskAppPage() {
         {/* WIDGET INFERIOR FLOTANTE: Última Marcación Exitosa */}
         {!lastScanResult && (
           <div className="w-full max-w-2xl mt-6 lg:mt-8 transition-opacity">
-            <div className="flex items-center justify-between p-3.5 px-5 rounded-2xl bg-white/95 dark:bg-[#0e1420]/90 border border-surface-200/90 dark:border-primary-500/30 backdrop-blur-xl shadow-lg shadow-slate-200/50 dark:shadow-[0_12px_36px_0_rgba(0,0,0,0.45)]">
+            <div className="flex items-center justify-between p-3.5 px-5 rounded-2xl bg-white/95 dark:bg-surface-900/90 border border-surface-200/90 dark:border-primary-500/30 backdrop-blur-xl shadow-lg shadow-slate-200/50 dark:shadow-[0_12px_36px_0_rgba(0,0,0,0.45)]">
               <div className="flex items-center gap-3.5">
                 <div className="relative">
                   <div className="w-10 h-10 rounded-xl bg-primary-50 dark:bg-surface-800 flex items-center justify-center text-primary-600 dark:text-surface-300 border border-primary-200 dark:border-primary-400/40">

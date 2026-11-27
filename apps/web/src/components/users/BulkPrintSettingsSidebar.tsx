@@ -168,7 +168,7 @@ export function BulkPrintHeader({
                     id="print-studio-users-dropdown"
                     role="region"
                     aria-label="Seleccionar colaboradores incluidos en la impresión"
-                    className="absolute top-full left-0 mt-1.5 w-64 bg-white dark:bg-[#0f172a] rounded-xl shadow-xl border border-surface-200 dark:border-white/10 p-2.5 z-50 animate-scale-up text-xs"
+                    className="absolute top-full left-0 mt-1.5 w-64 bg-white dark:bg-surface-900 rounded-xl shadow-xl border border-surface-200 dark:border-surface-700/80 p-2.5 z-50 animate-scale-up text-xs"
                   >
                     <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-surface-100 dark:border-white/10 text-[11px] font-bold text-surface-500 dark:text-surface-400 uppercase">
                       <span>Incluir en esta impresión</span>
