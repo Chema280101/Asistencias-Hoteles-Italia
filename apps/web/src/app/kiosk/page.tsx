@@ -789,7 +789,7 @@ export default function KioskAppPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] lg:h-[100dvh] select-none overflow-x-hidden lg:overflow-hidden text-surface-900 dark:text-surface-100 font-sans antialiased flex flex-col justify-between relative bg-surface-50 dark:bg-command-bg transition-colors duration-500">
+    <div className="min-h-[100dvh] select-none overflow-x-hidden overflow-y-auto text-surface-900 dark:text-surface-100 font-sans antialiased flex flex-col justify-between relative bg-surface-50 dark:bg-command-bg transition-colors duration-500">
       {/* Ambient background mesh gradient (Light & Dark dynamic) */}
       <div className="absolute inset-0 z-0 pointer-events-none transition-colors duration-500 bg-gradient-to-b from-surface-100/90 via-surface-50 to-surface-100/80 dark:from-[#07090e] dark:via-[#0b0f17] dark:to-[#06080d]" />
       <div
@@ -837,22 +837,22 @@ export default function KioskAppPage() {
       />
 
       {/* Main Kiosk Viewport (Split Dual Screen) */}
-      <main className="flex-1 flex flex-col justify-center items-center px-6 lg:px-14 py-6 max-w-[1720px] mx-auto w-full z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center w-full">
+      <main className="flex-1 flex flex-col justify-center items-center px-4 sm:px-6 lg:px-10 xl:px-14 py-4 sm:py-6 max-w-[1720px] mx-auto w-full z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 xl:gap-14 items-center w-full">
           {/* LADO IZQUIERDO: Reloj Digital & Métodos de Acceso */}
-          <section className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left space-y-7">
+          <section className="order-2 lg:order-1 lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left space-y-5 sm:space-y-7">
             <div className="space-y-1">
               <div className="inline-flex items-baseline font-mono tracking-tight text-surface-900 dark:text-white select-text transition-colors" suppressHydrationWarning>
-                <span className="text-7xl xl:text-8xl font-black drop-shadow-sm dark:drop-shadow-[0_4px_16px_rgba(255,255,255,0.15)]">
+                <span className="text-5xl sm:text-7xl xl:text-8xl font-black drop-shadow-sm dark:drop-shadow-[0_4px_16px_rgba(255,255,255,0.15)]">
                   {mounted && currentTime ? format(currentTime, "HH:mm") : "--:--"}
                 </span>
-                <span className="text-5xl xl:text-6xl font-bold text-primary-600 dark:text-primary-400 px-2">:</span>
-                <span className="text-5xl xl:text-6xl font-extrabold text-primary-600 dark:text-primary-400 drop-shadow-sm dark:drop-shadow-[0_0_12px_rgba(0,166,80,0.5)]">
+                <span className="text-3xl sm:text-5xl xl:text-6xl font-bold text-primary-600 dark:text-primary-400 px-1.5 sm:px-2">:</span>
+                <span className="text-3xl sm:text-5xl xl:text-6xl font-extrabold text-primary-600 dark:text-primary-400 drop-shadow-sm dark:drop-shadow-[0_0_12px_rgba(0,166,80,0.5)]">
                   {mounted && currentTime ? format(currentTime, "ss") : "--"}
                 </span>
               </div>
-              <div className="flex items-center justify-center lg:justify-start gap-2.5 text-surface-700 dark:text-surface-300 text-lg xl:text-xl font-medium tracking-wide capitalize transition-colors" suppressHydrationWarning>
-                <Clock className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+              <div className="flex items-center justify-center lg:justify-start gap-2 sm:gap-2.5 text-surface-700 dark:text-surface-300 text-base sm:text-lg xl:text-xl font-medium tracking-wide capitalize transition-colors" suppressHydrationWarning>
+                <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600 dark:text-primary-400 shrink-0" />
                 <span className="text-primary-700 dark:text-primary-400/90 font-semibold">
                   {mounted && currentTime ? format(currentTime, "EEEE, d 'de' MMMM 'de' yyyy", { locale: es }) : "Cargando fecha..."}
                 </span>
@@ -978,15 +978,15 @@ export default function KioskAppPage() {
       />
 
       {/* Operational Footer */}
-      <footer className="w-full px-6 py-3 border-t border-surface-200/80 dark:border-white/[0.06] bg-white/90 dark:bg-command-bg/90 text-xs text-surface-500 dark:text-surface-400 flex flex-col sm:flex-row items-center justify-between gap-2 z-30 transition-colors">
-        <div className="flex items-center gap-2">
+      <footer className="w-full px-4 sm:px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-surface-200/80 dark:border-white/[0.06] bg-white/90 dark:bg-command-bg/90 text-xs text-surface-500 dark:text-surface-400 flex flex-col sm:flex-row items-center justify-between gap-2 z-30 transition-colors">
+        <div className="flex flex-wrap items-center justify-center sm:justify-start text-center sm:text-left gap-x-2 gap-y-1">
           <span className="font-semibold text-surface-700 dark:text-surface-300">PRESENXA © {new Date().getFullYear()}</span>
           <span className="text-surface-400 dark:text-surface-600">—</span>
           <span>Terminal de Asistencia Inteligente</span>
           <span className="text-surface-400 dark:text-surface-600">•</span>
           <span className="text-surface-600 dark:text-surface-400">{kioskInfo?.locationName || "Sede Principal"}</span>
         </div>
-        <div className="flex items-center gap-3 font-mono text-[11px] text-surface-500 dark:text-surface-400">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[11px] text-surface-500 dark:text-surface-400">
           <span className="flex items-center gap-1.5">
             <ShieldAlert className="w-3 h-3 text-primary-600 dark:text-primary-400" />
             <span>TLS 1.3 Strict</span>

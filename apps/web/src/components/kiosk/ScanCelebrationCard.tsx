@@ -103,7 +103,7 @@ export function ScanCelebrationCard({
 
   return (
     <div
-      className={`w-full max-w-lg rounded-3xl p-6 sm:p-7 glass-card border shadow-2xl flex flex-col items-center text-center relative overflow-hidden transition-all animate-scale-up ${isBirthday
+      className={`w-full max-w-lg max-h-[84dvh] overflow-y-auto rounded-3xl p-5 sm:p-7 glass-card border shadow-2xl flex flex-col items-center text-center relative transition-all animate-scale-up ${isBirthday
         ? "border-amber-400/50 shadow-amber-500/10 dark:shadow-amber-500/20 bg-gradient-to-b from-amber-50/90 via-white/95 to-white/95 dark:from-amber-500/10 dark:via-surface-900/90 dark:to-surface-950/95"
         : isVerification
           ? "border-amber-500/40 shadow-amber-500/10 dark:shadow-amber-500/20 bg-white/95 dark:bg-surface-900/95"
