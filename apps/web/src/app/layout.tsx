@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   description:
     "Presenxa: Sistema inteligente de control de asistencia biométrico, QR dinámico y geocercas GPS en tiempo real.",
   keywords: ["presenxa", "asistencia", "control", "geofencing", "qr", "empresa", "biometrico"],
+  manifest: "/manifest.webmanifest",
   icons: {
     icon: "/brand/isotipo-secundario.svg",
     apple: "/brand/isotipo-secundario.svg",

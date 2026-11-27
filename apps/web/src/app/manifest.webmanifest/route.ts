@@ -1,7 +1,7 @@
-import type { MetadataRoute } from "next";
+import { NextResponse } from "next/server";
 
-export default function manifest(): MetadataRoute.Manifest {
-  return {
+export async function GET() {
+  const manifest = {
     name: "Presenxa — Portal del Empleado",
     short_name: "Presenxa",
     description: "Credencial QR Digital, Control de Asistencia y Geolocalización en Tiempo Real",
@@ -29,4 +29,11 @@ export default function manifest(): MetadataRoute.Manifest {
       },
     ],
   };
+
+  return NextResponse.json(manifest, {
+    headers: {
+      "Content-Type": "application/manifest+json; charset=utf-8",
+      "Cache-Control": "public, max-age=3600",
+    },
+  });
 }
