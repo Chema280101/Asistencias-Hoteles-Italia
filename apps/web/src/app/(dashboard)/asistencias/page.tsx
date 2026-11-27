@@ -170,6 +170,7 @@ export default function AttendancePage() {
 
   // Filters
   const [search, setSearch] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
   const [selectedStatus, setSelectedStatus] = useState<string>("ALL");
   const [selectedLocation, setSelectedLocation] = useState<string>("ALL");
   const [selectedDepartment, setSelectedDepartment] = useState<string>("ALL");
@@ -193,7 +194,7 @@ export default function AttendancePage() {
   // Reset page when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedDate, selectedStatus, selectedLocation, selectedDepartment, search]);
+  }, [selectedDate, selectedStatus, selectedLocation, selectedDepartment, appliedSearch]);
 
   const totalItems = pagination.total;
   const totalPages = pagination.totalPages;
@@ -252,7 +253,7 @@ export default function AttendancePage() {
       if (selectedStatus !== "ALL") params.append("status", selectedStatus);
       if (selectedLocation !== "ALL") params.append("locationId", selectedLocation);
       if (selectedDepartment !== "ALL") params.append("departmentId", selectedDepartment);
-      if (search) params.append("search", search);
+      if (appliedSearch) params.append("search", appliedSearch);
 
       const res = await fetch(`/api/attendance?${params.toString()}`);
       if (!res.ok) {
@@ -285,7 +286,7 @@ export default function AttendancePage() {
 
   useEffect(() => {
     void fetchAttendance();
-  }, [selectedDate, selectedStatus, selectedLocation, selectedDepartment, currentPage, pageSize]);
+  }, [selectedDate, selectedStatus, selectedLocation, selectedDepartment, appliedSearch, currentPage, pageSize]);
 
   // Date Navigation State & Refs
   const [showDatePresets, setShowDatePresets] = useState(false);
@@ -919,6 +920,11 @@ export default function AttendancePage() {
           subLabel="Total Registrados"
           icon={Users}
           variant="emerald"
+          isActive={selectedStatus === "ALL"}
+          onClick={() => {
+            setSelectedStatus("ALL");
+            setCurrentPage(1);
+          }}
         />
         <StatCard
           label="Presentes"
@@ -926,13 +932,23 @@ export default function AttendancePage() {
           subLabel={`${summary.total > 0 ? Math.round((summary.present / summary.total) * 100) : 0}%`}
           icon={CheckCircle2}
           variant="emerald"
+          isActive={selectedStatus === AttendanceStatus.PRESENTE}
+          onClick={() => {
+            setSelectedStatus((prev) => (prev === AttendanceStatus.PRESENTE ? "ALL" : AttendanceStatus.PRESENTE));
+            setCurrentPage(1);
+          }}
         />
         <StatCard
           label="Tardanzas"
           value={summary.late}
-          subLabel={`${summary.total > 0 ? Math.round((summary.late / summary.total) * 100) : 0}% de incidencias`}
+          subLabel={`${summary.total > 0 ? Math.round((summary.late / summary.total) * 100) : 0}% del total`}
           icon={Clock}
           variant="amber"
+          isActive={selectedStatus === AttendanceStatus.TARDE}
+          onClick={() => {
+            setSelectedStatus((prev) => (prev === AttendanceStatus.TARDE ? "ALL" : AttendanceStatus.TARDE));
+            setCurrentPage(1);
+          }}
         />
         <StatCard
           label="Ausentes"
@@ -940,6 +956,11 @@ export default function AttendancePage() {
           subLabel={`${summary.total > 0 ? Math.round((summary.absent / summary.total) * 100) : 0}%`}
           icon={XCircle}
           variant="rose"
+          isActive={selectedStatus === AttendanceStatus.AUSENTE}
+          onClick={() => {
+            setSelectedStatus((prev) => (prev === AttendanceStatus.AUSENTE ? "ALL" : AttendanceStatus.AUSENTE));
+            setCurrentPage(1);
+          }}
         />
         <StatCard
           label="Abandono"
@@ -947,6 +968,11 @@ export default function AttendancePage() {
           subLabel={summary.abandoned > 0 ? 'Alerta Activa' : 'Sin Alertas'}
           icon={AlertTriangle}
           variant="rose"
+          isActive={selectedStatus === AttendanceStatus.ABANDONO_PUESTO}
+          onClick={() => {
+            setSelectedStatus((prev) => (prev === AttendanceStatus.ABANDONO_PUESTO ? "ALL" : AttendanceStatus.ABANDONO_PUESTO));
+            setCurrentPage(1);
+          }}
         />
         <StatCard
           label="Justificados"
@@ -954,13 +980,20 @@ export default function AttendancePage() {
           subLabel="Aprobados"
           icon={BadgeCheck}
           variant="cyan"
+          isActive={selectedStatus === AttendanceStatus.JUSTIFICADO}
+          onClick={() => {
+            setSelectedStatus((prev) => (prev === AttendanceStatus.JUSTIFICADO ? "ALL" : AttendanceStatus.JUSTIFICADO));
+            setCurrentPage(1);
+          }}
         />
       </section>
       {/* END: DailyMetricsKPIs */}
 
       {/* BEGIN: OperationalBannerDNI */}
-      {attendances.some(r => r.requiresManagerApproval || r.notes?.includes("[PENDIENTE_VALIDACION_DNI]")) && (() => {
-        const pendingRecord = attendances.find(r => r.requiresManagerApproval || r.notes?.includes("[PENDIENTE_VALIDACION_DNI]"));
+      {((summary as any).pendingDniCount > 0 || attendances.some(r => r.requiresManagerApproval || r.notes?.includes("[PENDIENTE_VALIDACION_DNI]"))) && (() => {
+        const pagePending = attendances.filter(r => r.requiresManagerApproval || r.notes?.includes("[PENDIENTE_VALIDACION_DNI]"));
+        const pendingRecord = pagePending[0];
+        const totalPendingDni = (summary as any).pendingDniCount || pagePending.length;
         return (
           <section className="glass-panel-glow rounded-xl p-3 border-warning-200 dark:border-warning-500/30 bg-gradient-to-r from-warning-50 dark:from-warning-500/10 via-surface-50 dark:via-surface-900/60 to-surface-100 dark:to-surface-950 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 transition-colors" data-purpose="dni-validation-alert">
             <div className="flex items-center space-x-3">
@@ -969,24 +1002,34 @@ export default function AttendancePage() {
               </div>
               <div>
                 <div className="flex items-center space-x-2">
-                  <span className="text-xs font-bold text-warning-700 dark:text-warning-300">Revisión de Seguridad: 1 Marcación Manual con DNI</span>
+                  <span className="text-xs font-bold text-warning-700 dark:text-warning-300">
+                    Revisión de Seguridad: {totalPendingDni} {totalPendingDni === 1 ? "Marcación Manual con DNI" : "Marcaciones Manuales con DNI"}
+                  </span>
                   <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-warning-100 dark:bg-warning-400/20 text-warning-700 dark:text-warning-200 border border-warning-300 dark:border-warning-400/30">Sin Fotocheck NFC</span>
                 </div>
-                <p className="text-[11px] text-surface-700 dark:text-surface-300">
-                  Colaborador: <strong className="text-surface-900 dark:text-white">{pendingRecord?.user.firstName} {pendingRecord?.user.lastName}</strong> ({pendingRecord?.user.role}) ingresó por teclado en <span className="font-mono text-surface-800 dark:text-surface-200">{pendingRecord?.kiosk?.name || 'Kiosk'}</span> a las {pendingRecord?.entryTime ? format(new Date(pendingRecord.entryTime), "hh:mm a") : ''}.
-                </p>
+                {pendingRecord && (
+                  <p className="text-[11px] text-surface-700 dark:text-surface-300">
+                    Colaborador: <strong className="text-surface-900 dark:text-white">{pendingRecord.user.firstName} {pendingRecord.user.lastName}</strong> ({pendingRecord.user.role}) ingresó por teclado en <span className="font-mono text-surface-800 dark:text-surface-200">{pendingRecord.kiosk?.name || 'Kiosk'}</span> a las {pendingRecord.entryTime ? format(new Date(pendingRecord.entryTime), "hh:mm a") : ''}.
+                  </p>
+                )}
               </div>
             </div>
-            <div className="flex items-center space-x-2 self-end md:self-center">
-              <button className="px-2.5 py-1 rounded-lg bg-surface-200 dark:bg-white/[0.06] hover:bg-surface-300 dark:hover:bg-white/[0.1] text-xs font-medium text-surface-800 dark:text-surface-200 border border-surface-300 dark:border-white/[0.1] transition-colors flex items-center space-x-1.5" type="button">
-                <svg aria-hidden="true" className="w-3.5 h-3.5 text-surface-500 dark:text-surface-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
-                <span>Ver Foto Kiosk</span>
-              </button>
-              <button onClick={() => pendingRecord && handleVerifyDni(pendingRecord.id, "APPROVE", `${pendingRecord.user.firstName} ${pendingRecord.user.lastName}`)} className="px-3 py-1 rounded-lg bg-primary-500 hover:bg-primary-600 text-white text-xs font-bold transition-all shadow-md shadow-primary-500/20 flex items-center space-x-1.5" type="button">
-                <svg aria-hidden="true" className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
-                <span>Aprobar Asistencia</span>
-              </button>
-            </div>
+            {pendingRecord && (
+              <div className="flex items-center space-x-2 self-end md:self-center">
+                <button
+                  onClick={() => setSelectedForProfile(pendingRecord)}
+                  className="px-2.5 py-1 rounded-lg bg-surface-200 dark:bg-white/[0.06] hover:bg-surface-300 dark:hover:bg-white/[0.1] text-xs font-medium text-surface-800 dark:text-surface-200 border border-surface-300 dark:border-white/[0.1] transition-colors flex items-center space-x-1.5 cursor-pointer"
+                  type="button"
+                >
+                  <svg aria-hidden="true" className="w-3.5 h-3.5 text-surface-500 dark:text-surface-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
+                  <span>Ver Foto Kiosk</span>
+                </button>
+                <button onClick={() => handleVerifyDni(pendingRecord.id, "APPROVE", `${pendingRecord.user.firstName} ${pendingRecord.user.lastName}`)} className="px-3 py-1 rounded-lg bg-primary-500 hover:bg-primary-600 text-white text-xs font-bold transition-all shadow-md shadow-primary-500/20 flex items-center space-x-1.5 cursor-pointer" type="button">
+                  <svg aria-hidden="true" className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
+                  <span>Aprobar Asistencia</span>
+                </button>
+              </div>
+            )}
           </section>
         );
       })()}
@@ -996,13 +1039,18 @@ export default function AttendancePage() {
       <FilterToolbar 
         searchQuery={search}
         onSearchChange={setSearch}
-        onSearchSubmit={fetchAttendance}
+        onSearchSubmit={() => {
+          setAppliedSearch(search.trim());
+          setCurrentPage(1);
+        }}
         searchPlaceholder="Buscar colaborador, documento o UID de pulsera NFC (Presiona Enter)..."
         onReset={() => {
           setSearch("");
+          setAppliedSearch("");
           setSelectedStatus("ALL");
           setSelectedLocation("ALL");
           setSelectedDepartment("ALL");
+          setCurrentPage(1);
         }}
         filters={[
           {
@@ -1041,12 +1089,21 @@ export default function AttendancePage() {
           }
         ]}
       />
-      {attendances.some(r => r.requiresManagerApproval || r.notes?.includes("[PENDIENTE_VALIDACION_DNI]")) && (
+      {((summary as any).pendingDniCount > 0 || attendances.some(r => r.requiresManagerApproval || r.notes?.includes("[PENDIENTE_VALIDACION_DNI]"))) && (
         <div className="flex justify-end mt-2">
-          <button className="px-2.5 py-2 rounded-lg bg-warning-50 dark:bg-warning-500/10 border border-warning-200 dark:border-warning-500/30 hover:bg-warning-100 dark:hover:bg-warning-500/20 text-warning-700 dark:text-warning-300 text-xs font-semibold transition-all flex items-center space-x-1.5" type="button">
+          <button
+            onClick={() => {
+              const firstPending = attendances.find(r => r.requiresManagerApproval || r.notes?.includes("[PENDIENTE_VALIDACION_DNI]"));
+              if (firstPending) setSelectedForProfile(firstPending);
+            }}
+            className="px-2.5 py-2 rounded-lg bg-warning-50 dark:bg-warning-500/10 border border-warning-200 dark:border-warning-500/30 hover:bg-warning-100 dark:hover:bg-warning-500/20 text-warning-700 dark:text-warning-300 text-xs font-semibold transition-all flex items-center space-x-1.5 cursor-pointer"
+            type="button"
+          >
             <span className="w-2 h-2 rounded-full bg-warning-500 dark:bg-warning-400 animate-ping"></span>
             <span>DNI por Validar</span>
-            <span className="ml-1 px-1.5 py-0.2 bg-warning-200 dark:bg-warning-500/30 text-warning-800 dark:text-warning-200 rounded-full font-mono text-[11px]">{attendances.filter(r => r.requiresManagerApproval || r.notes?.includes("[PENDIENTE_VALIDACION_DNI]")).length}</span>
+            <span className="ml-1 px-1.5 py-0.2 bg-warning-200 dark:bg-warning-500/30 text-warning-800 dark:text-warning-200 rounded-full font-mono text-[11px]">
+              {(summary as any).pendingDniCount || attendances.filter(r => r.requiresManagerApproval || r.notes?.includes("[PENDIENTE_VALIDACION_DNI]")).length}
+            </span>
           </button>
         </div>
       )}

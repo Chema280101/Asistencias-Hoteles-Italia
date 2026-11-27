@@ -1,9 +1,14 @@
 import { auth } from "@/auth";
 import { prisma, UserRole, AuditAction } from "@asistencias/db";
 import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
 import { z } from "zod";
 import crypto from "crypto";
 import { logAuditEvent } from "@/lib/audit";
+import {
+  validatePasswordStrength,
+  generateSecureInitialPassword,
+} from "@/lib/passwordPolicy";
 
 const UserImportItemSchema = z.object({
   rowNumber: z.number().optional(),
@@ -13,12 +18,15 @@ const UserImportItemSchema = z.object({
   documentId: z.string().optional().nullable(),
   phone: z.string().optional().nullable(),
   role: z.nativeEnum(UserRole).default(UserRole.EMPLEADO),
+  password: z.string().optional().nullable(),
   locationId: z.string().uuid().optional().nullable(),
   scheduleId: z.string().uuid().optional().nullable(),
 });
 
 const BulkImportSchema = z.object({
   users: z.array(UserImportItemSchema).min(1, "Debe enviar al menos un registro para importar"),
+  defaultPassword: z.string().optional().nullable(),
+  autoGenerateMissingPasswords: z.boolean().default(true),
 });
 
 export async function POST(req: Request) {
@@ -48,7 +56,18 @@ export async function POST(req: Request) {
       );
     }
 
-    const { users } = parsed.data;
+    const { users, defaultPassword, autoGenerateMissingPasswords } = parsed.data;
+    const cleanDefaultPassword = defaultPassword?.trim() || "";
+
+    if (cleanDefaultPassword) {
+      const check = validatePasswordStrength(cleanDefaultPassword);
+      if (!check.isValid) {
+        return NextResponse.json(
+          { error: `Contraseña inicial por defecto inválida: ${check.errorMessage}` },
+          { status: 400 }
+        );
+      }
+    }
 
     // Detectar correos duplicados dentro del lote mismo
     const seenEmails = new Set<string>();
@@ -85,7 +104,13 @@ export async function POST(req: Request) {
     });
     const validScheduleIds = new Set(orgSchedules.map((s) => s.id));
 
-    const createdUsers: Array<{ id: string; email: string }> = [];
+    const createdUsers: Array<{
+      id: string;
+      fullName: string;
+      email: string;
+      role: UserRole;
+      initialPassword: string;
+    }> = [];
     const errors: Array<{ row: number; email: string; error: string }> = [];
 
     // Procesar cada usuario de forma segura
@@ -145,7 +170,35 @@ export async function POST(req: Request) {
         continue;
       }
 
+      // Resolver y validar contraseña inicial obligatoria para cada fila
+      const rowPassword = item.password?.trim() || "";
+      let plainPassword = "";
+      if (rowPassword) {
+        const strength = validatePasswordStrength(rowPassword);
+        if (!strength.isValid) {
+          errors.push({
+            row: rowNum,
+            email: item.email,
+            error: `Contraseña inválida: ${strength.errorMessage}`,
+          });
+          continue;
+        }
+        plainPassword = rowPassword;
+      } else if (cleanDefaultPassword) {
+        plainPassword = cleanDefaultPassword;
+      } else if (autoGenerateMissingPasswords) {
+        plainPassword = generateSecureInitialPassword();
+      } else {
+        errors.push({
+          row: rowNum,
+          email: item.email,
+          error: "Falta contraseña inicial para permitir el acceso del colaborador",
+        });
+        continue;
+      }
+
       try {
+        const passwordHash = await bcrypt.hash(plainPassword, 10);
         const qrToken = crypto.randomUUID();
         const created = await prisma.$transaction(async (tx) => {
           const user = await tx.user.create({
@@ -158,6 +211,7 @@ export async function POST(req: Request) {
               phone: item.phone?.trim() || null,
               role: targetRole,
               locationId: targetLocationId || null,
+              passwordHash,
               qrToken,
               isActive: true,
             },
@@ -176,7 +230,13 @@ export async function POST(req: Request) {
           return user;
         });
 
-        createdUsers.push({ id: created.id, email: created.email });
+        createdUsers.push({
+          id: created.id,
+          fullName: `${created.firstName} ${created.lastName}`.trim(),
+          email: created.email,
+          role: created.role,
+          initialPassword: plainPassword,
+        });
         existingEmailSet.add(emailLower); // Prevenir duplicados posteriores
       } catch (err: any) {
         errors.push({
@@ -210,6 +270,7 @@ export async function POST(req: Request) {
       created: createdUsers.length,
       failed: errors.length,
       errors,
+      createdCredentials: createdUsers,
     });
   } catch (error: any) {
     console.error("Error en bulk import:", error);

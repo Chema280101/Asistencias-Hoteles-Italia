@@ -243,12 +243,12 @@ export function AdminManualButton({
             </div>
           </div>
           <span className="hidden sm:inline-flex text-[11px] font-mono text-surface-500 dark:text-surface-400 bg-surface-100 dark:bg-surface-800 px-2.5 py-1 rounded-full border border-surface-200 dark:border-surface-700">
-            PDF · 820 KB
+            PDF · Edición v3.1
           </span>
         </div>
 
         <p className="text-xs text-surface-600 dark:text-surface-300 mb-4 leading-relaxed">
-          Documento oficial actualizado con los protocolos de asistencia 24/7, validación de DNI con foto, horas extras, Kardex vacacional, Pre-Planilla contable, turnos partidos/nocturnos y solución de problemas en sedes de Hotel Italia.
+          Documento oficial actualizado (v3.1) con las 2 PWAs independientes (Portal Colaborador y Presenxa Kiosk), protocolos 24/7, validación de DNI con foto, horas extras, Kardex vacacional, Pre-Planilla contable con control de incompletos, alcance RBAC por sede y solución de problemas de Hotel Italia.
         </p>
 
         {/* Feature chips */}
@@ -263,7 +263,7 @@ export function AdminManualButton({
           </div>
           <div className="col-span-2 sm:col-span-1 flex items-center gap-1.5 p-2 rounded-xl bg-surface-50 dark:bg-surface-950/60 border border-surface-200 dark:border-surface-800 font-medium text-surface-700 dark:text-surface-300">
             <CheckCircle2 className="w-3.5 h-3.5 text-primary-500 shrink-0" />
-            <span className="truncate">Guía Oficial v3.0</span>
+            <span className="truncate">Guía Oficial v3.1</span>
           </div>
         </div>
 
@@ -317,7 +317,7 @@ export function AdminManualButton({
       )}
       <span>Manual Hotel Italia (PDF)</span>
       <span className="text-[11px] font-mono font-bold px-1.5 py-0.2 rounded bg-primary-100 dark:bg-primary-500/20 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-500/30">
-        v3.0
+        v3.1
       </span>
     </button>
   );

@@ -21,7 +21,7 @@ import {
   DataTableEmptyState,
   DataTablePagination,
 } from "@/components/ui/DataTable";
-import { SkeletonTable } from "@/components/ui/Skeleton";
+import { SkeletonTable, SkeletonStatCard } from "@/components/ui/Skeleton";
 import { ActionButton, ActionButtonGroup } from "@/components/ui/ActionButton";
 
 interface TimeOffItem {
@@ -584,35 +584,61 @@ export default function AusenciasPage() {
         <>
       {/* 2. Operational KPIs */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          label="Pendientes"
-          value={stats.pending}
-          subLabel="Requieren revisión"
-          icon={Clock}
-          variant="amber"
-          trend={stats.pending > 0 ? { value: stats.pending, label: "por revisar", isPositive: false } : undefined}
-        />
-        <StatCard
-          label="Aprobadas"
-          value={stats.approved}
-          subLabel="Total históricas"
-          icon={CheckCircle2}
-          variant="emerald"
-        />
-        <StatCard
-          label="Rechazadas"
-          value={stats.rejected}
-          subLabel="Desestimadas"
-          icon={XCircle}
-          variant="rose"
-        />
-        <StatCard
-          label="Ausentes Hoy"
-          value={stats.activeToday}
-          subLabel="Con permiso activo hoy"
-          icon={Calendar}
-          variant="indigo"
-        />
+        {isLoading && !serverMetrics ? (
+          <>
+            <SkeletonStatCard />
+            <SkeletonStatCard />
+            <SkeletonStatCard />
+            <SkeletonStatCard />
+          </>
+        ) : (
+          <>
+            <StatCard
+              label="Pendientes"
+              value={stats.pending}
+              subLabel="Requieren revisión"
+              icon={Clock}
+              variant="amber"
+              isActive={statusFilter === "PENDING"}
+              onClick={() => {
+                setStatusFilter((prev) => (prev === "PENDING" ? "ALL" : "PENDING"));
+                setCurrentPage(1);
+              }}
+              trend={stats.pending > 0 ? { value: stats.pending, label: "por revisar", isNeutral: true } : undefined}
+            />
+            <StatCard
+              label="Aprobadas"
+              value={stats.approved}
+              subLabel="Total históricas"
+              icon={CheckCircle2}
+              variant="emerald"
+              isActive={statusFilter === "APPROVED"}
+              onClick={() => {
+                setStatusFilter((prev) => (prev === "APPROVED" ? "ALL" : "APPROVED"));
+                setCurrentPage(1);
+              }}
+            />
+            <StatCard
+              label="Rechazadas"
+              value={stats.rejected}
+              subLabel="Desestimadas"
+              icon={XCircle}
+              variant="rose"
+              isActive={statusFilter === "REJECTED"}
+              onClick={() => {
+                setStatusFilter((prev) => (prev === "REJECTED" ? "ALL" : "REJECTED"));
+                setCurrentPage(1);
+              }}
+            />
+            <StatCard
+              label="Ausentes Hoy"
+              value={stats.activeToday}
+              subLabel="Con permiso activo hoy"
+              icon={Calendar}
+              variant="indigo"
+            />
+          </>
+        )}
       </section>
 
       {/* 3. Search & Filter Bar */}

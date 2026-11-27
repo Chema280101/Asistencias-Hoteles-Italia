@@ -96,15 +96,19 @@ export default function KiosksPage() {
     }
   };
 
+  const [nowTick, setNowTick] = useState(() => Date.now());
+
   useEffect(() => {
     fetchLocations();
     fetchKiosks();
+    const timer = setInterval(() => setNowTick(Date.now()), 30000);
+    return () => clearInterval(timer);
   }, []);
 
   const isKioskOnline = (lastSeen?: string | null) => {
     if (!lastSeen) return false;
-    const diffMs = Date.now() - new Date(lastSeen).getTime();
-    return diffMs < 5 * 60 * 1000; // Online if seen in the last 5 minutes
+    const diffMs = nowTick - new Date(lastSeen).getTime();
+    return diffMs <= 2 * 60 * 1000; // Online if seen in the last 2 minutes (aligned with diagnostic)
   };
 
   const activeFastPairKiosk = useMemo(() => {
@@ -150,12 +154,12 @@ export default function KiosksPage() {
       const matchesStatus =
         selectedStatus === "ALL" ||
         (selectedStatus === "ONLINE" && online && k.isActive) ||
-        (selectedStatus === "OFFLINE" && !online && k.isActive) ||
+        (selectedStatus === "OFFLINE" && (!online || !k.isActive)) ||
         (selectedStatus === "INACTIVE" && !k.isActive);
 
       return matchesSearch && matchesStatus;
     });
-  }, [kiosks, search, selectedStatus]);
+  }, [kiosks, search, selectedStatus, nowTick]);
 
   const fastPairOptions: CustomSelectOption[] = useMemo(() => {
     return kiosks.map((k) => ({
@@ -170,8 +174,11 @@ export default function KiosksPage() {
     const active = kiosks.filter((k) => k.isActive).length;
     const online = kiosks.filter((k) => k.isActive && isKioskOnline(k.lastSeenAt)).length;
     const totalScans = kiosks.reduce((acc, k) => acc + (k._count?.attendances || 0), 0);
-    return { total, active, online, totalScans };
-  }, [kiosks]);
+    const locationsWithKiosk = new Set(
+      kiosks.filter((k) => k.isActive && k.location?.id).map((k) => k.location.id)
+    ).size;
+    return { total, active, online, totalScans, locationsWithKiosk };
+  }, [kiosks, nowTick]);
 
   const handleSaveKiosk = async (data: KioskFormData): Promise<boolean> => {
     try {
@@ -271,7 +278,10 @@ export default function KiosksPage() {
           <>
             <Button
               variant="secondary"
-              onClick={fetchKiosks}
+              onClick={() => {
+                fetchKiosks();
+                fetchLocations();
+              }}
               isLoading={isLoading}
               icon={<RefreshCw className="w-4 h-4" />}
             >
@@ -296,28 +306,28 @@ export default function KiosksPage() {
         <StatCard
           label="Total Kiosks"
           value={stats.total}
-          subLabel="En red hotelera local"
+          subLabel="Terminales registrados"
           icon={Tablet}
           variant="emerald"
         />
         <StatCard
           label="En Línea (Online)"
           value={stats.online}
-          subLabel="Con heartbeat activo <5m"
+          subLabel="Con heartbeat activo ≤2m"
           icon={Wifi}
           variant="emerald"
         />
         <StatCard
           label="Sedes con Tótem"
-          value={locations.length}
-          subLabel="Puntos de control físico"
+          value={stats.locationsWithKiosk}
+          subLabel="Con terminal activo asignado"
           icon={Building}
           variant="cyan"
         />
         <StatCard
           label="Escaneos Totales"
           value={stats.totalScans}
-          subLabel="Marcaciones procesadas"
+          subLabel="Jornadas registradas en tótem"
           icon={QrCode}
           variant="amber"
         />
@@ -499,8 +509,8 @@ export default function KiosksPage() {
                           <span className="font-mono text-surface-800 dark:text-surface-200 font-semibold">{k.ipAddress || '192.168.x.x'}</span>
                         </div>
                         <div className="p-2.5 rounded-xl bg-surface-100 dark:bg-command-bg border border-surface-200 dark:border-white/5">
-                          <span className="text-[11px] text-surface-500 dark:text-surface-500 block font-medium mb-0.5">Latencia</span>
-                          <span className="font-mono text-primary-600 dark:text-emerald-400 font-semibold">{online ? '12ms' : '--'} <span className="text-[9px] text-surface-400 dark:text-surface-500"></span></span>
+                          <span className="text-[11px] text-surface-500 dark:text-surface-500 block font-medium mb-0.5">Estado Heartbeat</span>
+                          <span className="font-mono text-primary-600 dark:text-emerald-400 font-semibold">{online ? 'Activo (≤2m)' : 'Offline'}</span>
                         </div>
                         <div className="p-2.5 rounded-xl bg-surface-100 dark:bg-command-bg border border-surface-200 dark:border-white/5">
                           <span className="text-[11px] text-surface-500 dark:text-surface-500 block font-medium mb-0.5">Último Heartbeat</span>
@@ -688,26 +698,26 @@ export default function KiosksPage() {
             <div className="space-y-2.5 text-xs">
               {[
                 {
-                  label: "Cámaras QR Sensibilidad HD",
-                  statusText: "Operativo",
-                  dotClass: "bg-primary-500 dark:bg-emerald-400",
-                  value: `${stats.active} Disp.`,
+                  label: "Terminales en Línea (Online)",
+                  statusText: stats.online > 0 ? "Operativo" : "Sin conexión",
+                  dotClass: stats.online > 0 ? "bg-primary-500 dark:bg-emerald-400" : "bg-warning-500 dark:bg-amber-400",
+                  value: `${stats.online} / ${stats.active} Activos`,
                   valueClass: "text-surface-900 dark:text-white font-bold",
                   hoverBorderClass: "hover:border-primary-300 dark:hover:border-emerald-500/20",
                 },
                 {
-                  label: "Sensores NFC Mifare WebAPI",
-                  statusText: "Operativo",
+                  label: "Sedes con Cobertura Kiosk",
+                  statusText: "Sincronizado",
                   dotClass: "bg-primary-500 dark:bg-emerald-400",
-                  value: `${stats.active} Disp.`,
+                  value: `${stats.locationsWithKiosk} ${stats.locationsWithKiosk === 1 ? "Sede" : "Sedes"}`,
                   valueClass: "text-surface-900 dark:text-white font-bold",
                   hoverBorderClass: "hover:border-primary-300 dark:hover:border-emerald-500/20",
                 },
                 {
-                  label: "Cola de Sincronización",
-                  statusText: "Al día",
-                  dotClass: "bg-info-500 dark:bg-cyan-400",
-                  value: "0 pendientes",
+                  label: "Terminales Desconectados",
+                  statusText: stats.active - stats.online === 0 ? "Al día" : "Requiere atención",
+                  dotClass: stats.active - stats.online === 0 ? "bg-info-500 dark:bg-cyan-400" : "bg-warning-500 dark:bg-amber-400",
+                  value: `${Math.max(0, stats.active - stats.online)} Offline`,
                   valueClass: "text-info-700 dark:text-cyan-300 font-semibold",
                   hoverBorderClass: "hover:border-info-300 dark:hover:border-cyan-500/20",
                 },

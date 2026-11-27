@@ -54,16 +54,24 @@ function parseHeatmapDateRange(searchParams: URLSearchParams): { startDate: Date
     let endDate: Date;
 
     if (startDateParam && endDateParam) {
-      startDate = parseISO(startDateParam);
-      endDate = parseISO(endDateParam);
+      const sClean = startDateParam.split("T")[0];
+      const eClean = endDateParam.split("T")[0];
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(sClean) || !/^\d{4}-\d{2}-\d{2}$/.test(eClean)) {
+        return null;
+      }
+      startDate = new Date(`${sClean}T00:00:00.000Z`);
+      endDate = new Date(`${eClean}T23:59:59.999Z`);
     } else if (monthParam) {
-      const baseDate = parseISO(`${monthParam}-01`);
-      startDate = startOfMonth(baseDate);
-      endDate = endOfMonth(baseDate);
+      if (!/^\d{4}-\d{2}$/.test(monthParam)) return null;
+      const [y, m] = monthParam.split("-").map(Number);
+      startDate = new Date(Date.UTC(y, m - 1, 1, 0, 0, 0, 0));
+      endDate = new Date(Date.UTC(y, m, 0, 23, 59, 59, 999));
     } else {
       const now = new Date();
-      startDate = startOfMonth(now);
-      endDate = endOfMonth(now);
+      const y = now.getUTCFullYear();
+      const m = now.getUTCMonth() + 1;
+      startDate = new Date(Date.UTC(y, m - 1, 1, 0, 0, 0, 0));
+      endDate = new Date(Date.UTC(y, m, 0, 23, 59, 59, 999));
     }
 
     if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
@@ -307,7 +315,7 @@ function buildHeatmapPatterns(
   };
 
   for (const att of attendances) {
-    const localDay = new Date(new Date(att.date).toLocaleString("en-US", { timeZone: timezone })).getDay();
+    const localDay = new Date(att.date).getUTCDay();
     if (att.locationId && locationStatsMap[att.locationId]) {
       accumulateStatusBreakdown(locationStatsMap[att.locationId], localDay, att.status, true);
     }
@@ -364,7 +372,10 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Formato de fechas o mes inválido" }, { status: 400 });
   }
 
-  const locationId = searchParams.get("locationId");
+  const rawLocationId = searchParams.get("locationId");
+  const supervisorLocationId = (session.user as { locationId?: string | null })?.locationId;
+  const locationId =
+    userRole === "SUPERVISOR" && supervisorLocationId ? supervisorLocationId : rawLocationId;
   const departmentId = searchParams.get("departmentId");
   const role = searchParams.get("role");
   const userId = searchParams.get("userId");
@@ -401,7 +412,11 @@ export async function GET(req: Request) {
         },
       }),
       prisma.location.findMany({
-        where: { organizationId: session.user.organizationId, isActive: true },
+        where: {
+          organizationId: session.user.organizationId,
+          isActive: true,
+          ...(locationId && locationId !== "ALL" ? { id: locationId } : {}),
+        },
         select: { id: true, name: true },
       }),
       prisma.user.count({

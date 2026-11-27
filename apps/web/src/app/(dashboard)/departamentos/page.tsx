@@ -20,7 +20,7 @@ import {
   DataTableEmptyState,
 } from "@/components/ui/DataTable";
 import { DataTablePagination } from "@/components/ui/DataTablePagination";
-import { SkeletonTable } from "@/components/ui/Skeleton";
+import { SkeletonTable, SkeletonStatCard } from "@/components/ui/Skeleton";
 import { useToast } from "@/providers/ToastProvider";
 import { useConfirm } from "@/providers/ConfirmDialogProvider";
 
@@ -33,6 +33,7 @@ export default function DepartmentsPage() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [pagination, setPagination] = useState({ page: 1, pageSize: 25, total: 0, totalPages: 1 });
+  const [serverMetrics, setServerMetrics] = useState<{ total: number; totalUsers: number } | null>(null);
 
   const { toast } = useToast();
   const { confirm } = useConfirm();
@@ -64,6 +65,9 @@ export default function DepartmentsPage() {
       if (data.pagination) {
         setPagination(data.pagination);
       }
+      if (data.metrics) {
+        setServerMetrics(data.metrics);
+      }
     } catch (err) {
       console.error("Error fetching departments:", err);
     } finally {
@@ -78,10 +82,11 @@ export default function DepartmentsPage() {
   const filteredDepartments = departments;
 
   const stats = useMemo(() => {
-    const total = departments.length;
+    if (serverMetrics) return serverMetrics;
+    const total = pagination.total || departments.length;
     const totalUsers = departments.reduce((acc, d) => acc + (d._count?.users || 0), 0);
     return { total, totalUsers };
-  }, [departments]);
+  }, [departments, pagination.total, serverMetrics]);
 
   const handleSaveDepartment = async (data: DepartmentFormData): Promise<boolean> => {
     try {
@@ -177,20 +182,29 @@ export default function DepartmentsPage() {
       />
 
       <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <StatCard
-          label="Total Áreas"
-          value={stats.total}
-          subLabel="Departamentos configurados"
-          icon={Layers}
-          variant="emerald"
-        />
-        <StatCard
-          label="Empleados Asignados"
-          value={stats.totalUsers}
-          subLabel="Trabajadores en áreas específicas"
-          icon={Users}
-          variant="indigo"
-        />
+        {isLoading && !serverMetrics ? (
+          <>
+            <SkeletonStatCard />
+            <SkeletonStatCard />
+          </>
+        ) : (
+          <>
+            <StatCard
+              label="Total Áreas"
+              value={stats.total}
+              subLabel="Departamentos configurados"
+              icon={Layers}
+              variant="emerald"
+            />
+            <StatCard
+              label="Empleados Asignados"
+              value={stats.totalUsers}
+              subLabel="Colaboradores activos asignados"
+              icon={Users}
+              variant="indigo"
+            />
+          </>
+        )}
       </section>
 
       <FilterToolbar 

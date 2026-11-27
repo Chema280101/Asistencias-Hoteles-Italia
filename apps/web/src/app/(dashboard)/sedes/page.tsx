@@ -99,6 +99,7 @@ export default function LocationsPage() {
   const stats = useMemo(() => {
     const total = locations.length;
     const active = locations.filter((l) => l.isActive).length;
+    const activePct = total > 0 ? Math.round((active / total) * 100) : 0;
     const totalKiosks = locations.reduce(
       (acc, l) => acc + (l._count?.kiosks || 0),
       0
@@ -107,7 +108,7 @@ export default function LocationsPage() {
       (acc, l) => acc + (l._count?.users || 0),
       0
     );
-    return { total, active, totalKiosks, totalUsers };
+    return { total, active, activePct, totalKiosks, totalUsers };
   }, [locations]);
 
   const handleSaveLocation = async (
@@ -223,19 +224,23 @@ export default function LocationsPage() {
           subLabel="Estado de red"
           icon={Globe}
           variant="cyan"
-          trend={{ value: 100, label: "Activas", isPositive: true }}
+          trend={
+            stats.total > 0
+              ? { value: `${stats.activePct}%`, label: "Operativas", isPositive: stats.active > 0 }
+              : undefined
+          }
         />
         <StatCard
           label="Colaboradores"
           value={stats.totalUsers}
-          subLabel="Personal distribuido globalmente"
+          subLabel="Asignados a sedes registradas"
           icon={Users}
           variant="indigo"
         />
         <StatCard
           label="Kiosks Emparejados"
           value={stats.totalKiosks}
-          subLabel="Sincronización activa"
+          subLabel="Terminales activos en sedes"
           icon={QrCode}
           variant="amber"
         />

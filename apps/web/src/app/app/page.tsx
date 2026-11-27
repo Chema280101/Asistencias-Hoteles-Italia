@@ -232,7 +232,7 @@ export default function EmployeeAppPage() {
     isValidating: isValidatingHistory,
     mutate: mutateHistory,
   } = useSWR<HistoryResponse>("/api/user/history", jsonFetcher, {
-    revalidateOnFocus: false,
+    revalidateOnFocus: true,
   });
 
   const {
@@ -241,7 +241,7 @@ export default function EmployeeAppPage() {
     isValidating: isValidatingRequests,
     mutate: mutateRequests,
   } = useSWR<TimeOffResponse>("/api/user/time-off", jsonFetcher, {
-    revalidateOnFocus: false,
+    revalidateOnFocus: true,
   });
 
   const profile = meData?.user ?? null;

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@asistencias/db";
-import { format, subDays } from "date-fns";
+import { getLocalDateString, formatLocalTime } from "@/lib/dateUtils";
 
 export async function GET() {
   const session = await auth();
@@ -10,13 +10,13 @@ export async function GET() {
   }
 
   try {
-    const thirtyDaysAgo = subDays(new Date(), 30);
-    thirtyDaysAgo.setHours(0, 0, 0, 0);
+    const todayLocalStr = getLocalDateString();
+    const monthStart = new Date(`${todayLocalStr.slice(0, 7)}-01T00:00:00.000Z`);
 
     const attendances = await prisma.attendance.findMany({
       where: {
         userId: session.user.id,
-        date: { gte: thirtyDaysAgo },
+        date: { gte: monthStart },
       },
       orderBy: { date: "desc" },
       include: {
@@ -40,7 +40,7 @@ export async function GET() {
       (a: { status: string }) => a.status === "AUSENTE" || a.status === "ABANDONO_PUESTO"
     ).length;
 
-    const punctualityRate = presents > 0 ? Math.round((onTime / presents) * 100) : 100;
+    const punctualityRate = presents > 0 ? Math.round((onTime / presents) * 100) : 0;
     const totalMinutesWorked = attendances.reduce(
       (acc: number, a: { workedMinutes: number | null }) => acc + (a.workedMinutes || 0),
       0
@@ -58,11 +58,11 @@ export async function GET() {
       },
       history: attendances.map((a: any) => ({
         id: a.id,
-        date: format(a.date, "yyyy-MM-dd"),
-        entryTime: a.entryTime ? format(a.entryTime, "HH:mm:ss") : null,
-        exitTime: a.exitTime ? format(a.exitTime, "HH:mm:ss") : null,
-        entryTime2: a.entryTime2 ? format(a.entryTime2, "HH:mm:ss") : null,
-        exitTime2: a.exitTime2 ? format(a.exitTime2, "HH:mm:ss") : null,
+        date: a.date.toISOString().slice(0, 10),
+        entryTime: a.entryTime ? formatLocalTime(a.entryTime, "HH:mm:ss") : null,
+        exitTime: a.exitTime ? formatLocalTime(a.exitTime, "HH:mm:ss") : null,
+        entryTime2: a.entryTime2 ? formatLocalTime(a.entryTime2, "HH:mm:ss") : null,
+        exitTime2: a.exitTime2 ? formatLocalTime(a.exitTime2, "HH:mm:ss") : null,
         status: a.status,
         lateMinutes: a.lateMinutes,
         lateMinutes2: a.lateMinutes2,

@@ -312,5 +312,20 @@ describe("Security Audit Tests", () => {
       expect(isValidIanaTimezone("America/Lima")).toBe(true);
       expect(isValidIanaTimezone("Invalid/Timezone")).toBe(false);
     });
+
+    it("passwordPolicy exige mín. 8 chars, número y símbolo, y generateSecureInitialPassword siempre cumple", async () => {
+      const { validatePasswordStrength, generateSecureInitialPassword } = await import("@/lib/passwordPolicy");
+
+      expect(validatePasswordStrength("Abc1!").isValid).toBe(false);
+      expect(validatePasswordStrength("SinNumero!").isValid).toBe(false);
+      expect(validatePasswordStrength("SinSimbolo123").isValid).toBe(false);
+      expect(validatePasswordStrength("PrxAB-1234").isValid).toBe(true);
+
+      for (let i = 0; i < 50; i++) {
+        const pwd = generateSecureInitialPassword();
+        expect(pwd).toMatch(/^Prx[A-Z]{2}-\d{4}$/);
+        expect(validatePasswordStrength(pwd).isValid).toBe(true);
+      }
+    });
   });
 });

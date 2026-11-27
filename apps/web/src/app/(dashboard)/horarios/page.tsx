@@ -127,19 +127,21 @@ export default function SchedulesPage() {
   // Statistics
   const stats = useMemo(() => {
     const total = schedules.length;
-    const active = schedules.filter((s) => s.isActive).length;
+    const activeSchedules = schedules.filter((s) => s.isActive);
+    const active = activeSchedules.length;
+    const activePct = total > 0 ? Math.round((active / total) * 100) : 0;
     const splitCount = schedules.filter((s) => s.isSplit).length;
-    const withTolerance = schedules.filter((s) => s.toleranceMinutes > 0).length;
-    const avgTolerance = total
+    const withTolerance = activeSchedules.filter((s) => s.toleranceMinutes > 0).length;
+    const avgTolerance = active > 0
       ? Math.round(
-          schedules.reduce((acc, s) => acc + s.toleranceMinutes, 0) / total
+          activeSchedules.reduce((acc, s) => acc + s.toleranceMinutes, 0) / active
         )
       : 0;
-    const totalAssigned = schedules.reduce(
+    const totalAssigned = activeSchedules.reduce(
       (acc, s) => acc + (s._count?.userSchedules || 0),
       0
     );
-    return { total, active, splitCount, withTolerance, avgTolerance, totalAssigned };
+    return { total, active, activePct, splitCount, withTolerance, avgTolerance, totalAssigned };
   }, [schedules]);
 
   const handleSaveSchedule = async (
@@ -294,7 +296,11 @@ export default function SchedulesPage() {
           subLabel="En vigencia operativa"
           icon={CheckCircle2}
           variant="cyan"
-          trend={{ value: 100, label: "Activos", isPositive: true }}
+          trend={
+            stats.total > 0
+              ? { value: `${stats.activePct}%`, label: "del catálogo", isPositive: stats.active > 0 }
+              : undefined
+          }
         />
         <StatCard
           label="Empleados Asignados"

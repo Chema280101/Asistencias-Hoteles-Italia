@@ -24,12 +24,12 @@ export async function GET(req: Request) {
       where.name = { contains: search, mode: "insensitive" };
     }
 
-    const [departments, total] = await Promise.all([
+    const [departments, total, totalDepartments, totalAssignedUsers] = await Promise.all([
       prisma.department.findMany({
         where,
         include: {
           _count: {
-            select: { users: true },
+            select: { users: { where: { isActive: true } } },
           },
         },
         orderBy: { createdAt: "desc" },
@@ -37,16 +37,26 @@ export async function GET(req: Request) {
         take,
       }),
       hasPagination ? prisma.department.count({ where }) : Promise.resolve(0),
+      prisma.department.count({ where: { organizationId } }),
+      prisma.user.count({
+        where: { organizationId, isActive: true, departmentId: { not: null } },
+      }),
     ]);
+
+    const metrics = {
+      total: totalDepartments,
+      totalUsers: totalAssignedUsers,
+    };
 
     if (hasPagination) {
       return NextResponse.json({
         departments,
         pagination: buildPaginationMeta(page, pageSize, total),
+        metrics,
       });
     }
 
-    return NextResponse.json({ departments });
+    return NextResponse.json({ departments, metrics });
   } catch (error) {
     console.error("Error en GET /api/departments:", error);
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });

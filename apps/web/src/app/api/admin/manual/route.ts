@@ -25,7 +25,6 @@ export async function GET(req: Request) {
   // Buscar el archivo PDF en carpeta privada (fuera de public/ para exigir RBAC)
   const possiblePaths = [
     path.join(process.cwd(), "private", "docs", "Presenxa_Guia_de_Usuario_Definitiva.pdf"),
-    path.join(process.cwd(), "private", "docs", "manual-admin-presenxa.pdf"),
   ];
 
   let targetPath: string | null = null;

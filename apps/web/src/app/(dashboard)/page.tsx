@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { prisma } from "@asistencias/db";
 import { auth } from "@/auth";
-import { startOfDay, subDays } from "date-fns";
 import { Clock, UserCheck, AlertTriangle, MonitorSmartphone, Cake } from "lucide-react";
 import { StatCard } from "@/components/ui/StatCard";
+import { getLocalTodayDate, getLocalDateString, formatLocalTime } from "@/lib/dateUtils";
 
 // Componentes del nuevo Command Center Pro
 import { DashboardGreetingHeader } from "@/components/dashboard/DashboardGreetingHeader";
@@ -40,14 +40,6 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
 
   const searchParams = await props.searchParams;
   const range = searchParams?.range || "hoy";
-  
-  let targetDate = new Date();
-  if (range === "ayer") {
-    targetDate = subDays(new Date(), 1);
-  }
-  
-  const todayStart = startOfDay(targetDate);
-  const lastWeekStart = startOfDay(subDays(targetDate, 7));
 
   let userDb: any = null;
   if (session?.user?.id) {
@@ -56,6 +48,39 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
       include: { organization: true, location: true }
     });
   }
+
+  const userRole = (session?.user as any)?.role || userDb?.role;
+  const supervisorLocationId = (session?.user as any)?.locationId || userDb?.locationId || null;
+  const isSupervisorScoped = userRole === "SUPERVISOR" && Boolean(supervisorLocationId);
+
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const nowUtcToday = getLocalTodayDate();
+  const targetStart =
+    range === "ayer"
+      ? new Date(nowUtcToday.getTime() - DAY_MS)
+      : range === "semana"
+        ? new Date(nowUtcToday.getTime() - 6 * DAY_MS)
+        : nowUtcToday;
+  const targetEnd = range === "ayer" ? targetStart : nowUtcToday;
+  const dateFilter: any =
+    range === "semana" ? { gte: targetStart, lte: targetEnd } : targetStart;
+  const lastWeekFilter: any =
+    range === "semana"
+      ? {
+          gte: new Date(targetStart.getTime() - 7 * DAY_MS),
+          lte: new Date(targetEnd.getTime() - 7 * DAY_MS),
+        }
+      : new Date(targetStart.getTime() - 7 * DAY_MS);
+
+  const scopedUserWhere: any = {
+    ...(organizationId ? { organizationId } : {}),
+    ...(isSupervisorScoped ? { locationId: supervisorLocationId } : {}),
+  };
+  const activeStaffWhere: any = {
+    ...scopedUserWhere,
+    isActive: true,
+    role: { in: ["EMPLEADO", "SUPERVISOR"] },
+  };
 
   // ── Conteos de estado del día de hoy ──
   let presentes = 0;
@@ -66,7 +91,7 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
   let avgLate = 0;
   let totalEmpleados = 0;
   let statusCountsLastWeek: any[] = [];
-  
+
   let rawAttendances: any[] = [];
   let pendingException: any = null;
   let trafficSlots: any[] = [];
@@ -84,8 +109,8 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
 
   try {
     const [
-      statusCounts, 
-      tardanzasDetalle, 
+      statusCounts,
+      tardanzasDetalle,
       countEmpleados,
       recentActivity,
       pendingRecord,
@@ -98,58 +123,70 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
     ] = await Promise.all([
       prisma.attendance.groupBy({
         by: ["status"],
-        where: { date: todayStart, ...(organizationId ? { user: { organizationId } } : {}) },
+        where: { date: dateFilter, user: activeStaffWhere },
         _count: { _all: true },
       }),
       prisma.attendance.aggregate({
-        where: { date: todayStart, status: "TARDE", lateMinutes: { not: null }, ...(organizationId ? { user: { organizationId } } : {}) },
+        where: { date: dateFilter, status: "TARDE", lateMinutes: { not: null }, user: activeStaffWhere },
         _avg: { lateMinutes: true },
       }),
       prisma.user.count({
-        where: { isActive: true, role: { in: ["EMPLEADO", "SUPERVISOR"] }, ...(organizationId ? { organizationId } : {}) },
+        where: activeStaffWhere,
       }),
       // Stream en Vivo (últimas 8 marcaciones)
       prisma.attendance.findMany({
-        where: { date: todayStart, entryTime: { not: null }, ...(organizationId ? { user: { organizationId } } : {}) },
+        where: { date: dateFilter, entryTime: { not: null }, user: scopedUserWhere },
         orderBy: { entryTime: 'desc' },
         take: 8,
         include: { user: { include: { department: true } }, kiosk: true }
       }),
       // Excepción pendiente de aprobación
       prisma.attendance.findFirst({
-        where: { date: todayStart, requiresManagerApproval: true, ...(organizationId ? { user: { organizationId } } : {}) },
+        where: { date: dateFilter, requiresManagerApproval: true, user: scopedUserWhere },
         include: { user: true, kiosk: true }
       }),
-      // Histograma 15 mins (RAW SQL)
-      prisma.$queryRaw`
-        SELECT 
-          date_trunc('hour', "entryTime") + 
-          (((extract(minute from "entryTime")::integer / 15)) * 15) * interval '1 minute' as interval,
-          count(*)::integer as count
-        FROM attendances
-        WHERE "date" = ${todayStart} AND "entryTime" IS NOT NULL
-        GROUP BY interval
-        ORDER BY interval ASC
-      `,
+      // Registros con entryTime para histograma de 15 mins
+      prisma.attendance.findMany({
+        where: { date: dateFilter, entryTime: { not: null }, user: scopedUserWhere },
+        select: { entryTime: true }
+      }),
       // Distribución de métodos
       prisma.attendance.groupBy({
         by: ["entryMethod"],
-        where: { date: todayStart, entryTime: { not: null }, ...(organizationId ? { user: { organizationId } } : {}) },
+        where: { date: dateFilter, entryTime: { not: null }, user: scopedUserWhere },
         _count: { _all: true }
       }),
       // Departamentos (Para compliance)
       prisma.department.findMany({
         where: { organizationId },
-        include: { _count: { select: { users: true } } }
+        include: {
+          _count: {
+            select: {
+              users: {
+                where: {
+                  isActive: true,
+                  role: { in: ["EMPLEADO", "SUPERVISOR"] },
+                  ...(isSupervisorScoped ? { locationId: supervisorLocationId } : {}),
+                },
+              },
+            },
+          },
+        },
       }),
-      // Kioskos (para estado online)
+      // Kioskos activos (para estado online)
       prisma.kiosk.findMany({
-        where: { location: { organizationId } },
+        where: {
+          isActive: true,
+          location: {
+            ...(organizationId ? { organizationId } : {}),
+            ...(isSupervisorScoped ? { id: supervisorLocationId } : {}),
+          },
+        },
         select: { lastSeenAt: true }
       }),
       // Cumpleaños activos
       prisma.user.findMany({
-        where: { isActive: true, birthDate: { not: null }, ...(organizationId ? { organizationId } : {}) },
+        where: { isActive: true, birthDate: { not: null }, ...scopedUserWhere },
         select: {
           id: true,
           firstName: true,
@@ -158,10 +195,10 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
           department: { select: { name: true } },
         },
       }),
-      // Asistencia hace 7 días
+      // Asistencia periodo anterior (hace 7 días)
       prisma.attendance.groupBy({
         by: ["status"],
-        where: { date: lastWeekStart, ...(organizationId ? { user: { organizationId } } : {}) },
+        where: { date: lastWeekFilter, user: activeStaffWhere },
         _count: { _all: true },
       })
     ]);
@@ -172,7 +209,11 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
     tardes = getStatusCount("TARDE");
     ausentes = getStatusCount("AUSENTE");
     abandonos = getStatusCount("ABANDONO_PUESTO");
-    justificados = getStatusCount("JUSTIFICADO");
+    justificados =
+      getStatusCount("JUSTIFICADO") +
+      getStatusCount("PERMISO") +
+      getStatusCount("VACACIONES") +
+      getStatusCount("DESCANSO_MEDICO");
     avgLate = Math.round(tardanzasDetalle._avg.lateMinutes ?? 0);
     totalEmpleados = countEmpleados;
 
@@ -188,7 +229,7 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
         kiosk: att.kiosk?.name || "Terminal",
         status: att.status,
         lateDetail: att.lateMinutes ? `+${att.lateMinutes}m` : undefined,
-        timeStr: att.entryTime ? att.entryTime.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " AM" : "",
+        timeStr: att.entryTime ? formatLocalTime(att.entryTime, "HH:mm:ss") : "",
         avatarColor: att.status === "PRESENTE" ? "emerald" : att.status === "TARDE" ? "rose" : "slate"
       };
     });
@@ -196,21 +237,26 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
     // Exception Banner
     pendingException = pendingRecord;
 
-    // Traffic Chart (Histograma)
-    const validTraffic = (trafficRaw as any[]).filter(t => t.interval);
-    const maxPico = Math.max(...validTraffic.map(t => t.count), 1);
+    // Traffic Chart (Histograma en intervalos de 15 min en zona local)
+    const bucketCounts = new Map<string, number>();
+    for (const row of trafficRaw as Array<{ entryTime: Date | null }>) {
+      if (!row.entryTime) continue;
+      const hhmm = formatLocalTime(row.entryTime, "HH:mm");
+      const [hStr, mStr] = hhmm.split(":");
+      const quarter = Math.floor(Number(mStr) / 15) * 15;
+      const key = `${hStr}:${String(quarter).padStart(2, "0")}`;
+      bucketCounts.set(key, (bucketCounts.get(key) || 0) + 1);
+    }
+    const sortedBuckets = Array.from(bucketCounts.entries()).sort(([a], [b]) => a.localeCompare(b));
+    const maxPico = Math.max(...sortedBuckets.map(([, c]) => c), 1);
 
-    trafficSlots = validTraffic.map(t => {
-      const d = new Date(t.interval);
-      const time = `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`;
-      return {
-        time,
-        count: t.count,
-        isPeak: t.count === maxPico,
-        heightPercent: Math.round((t.count / maxPico) * 100)
-      };
-    });
-    
+    trafficSlots = sortedBuckets.map(([time, count]) => ({
+      time,
+      count,
+      isPeak: count === maxPico,
+      heightPercent: Math.round((count / maxPico) * 100),
+    }));
+
     // Distribución de métodos
     const totalMethods = methodsCount.reduce((acc, curr) => acc + curr._count._all, 0);
     if (totalMethods > 0) {
@@ -222,21 +268,25 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
     // Cumplimiento por Area
     const attendanceByDept = await prisma.attendance.groupBy({
       by: ["userId"],
-      where: { date: todayStart, ...(organizationId ? { user: { organizationId } } : {}) }
+      where: {
+        date: dateFilter,
+        status: { in: ["PRESENTE", "TARDE"] as any },
+        user: activeStaffWhere,
+      },
     });
     const presentUserIds = new Set(attendanceByDept.map(a => a.userId));
 
     const allUsers = await prisma.user.findMany({
-      where: { isActive: true, role: { in: ["EMPLEADO", "SUPERVISOR"] }, ...(organizationId ? { organizationId } : {}) },
+      where: activeStaffWhere,
       select: { id: true, departmentId: true }
     });
-    
+
     departmentData = depts.map((d, index) => {
       const required = d._count.users;
       const usersInDept = allUsers.filter(u => u.departmentId === d.id);
       const current = usersInDept.filter(u => presentUserIds.has(u.id)).length;
-      const percentage = required > 0 ? Math.round((current / required) * 100) : 100;
-      
+      const percentage = required > 0 ? Math.min(100, Math.round((current / required) * 100)) : 100;
+
       const colors = ["emerald", "cyan", "amber", "rose"];
       const color = colors[index % colors.length];
 
@@ -251,14 +301,14 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
       };
     });
 
-    // Kioskos Online (vistos en los últimos 5 mins)
-    const fiveMinsAgo = new Date(Date.now() - 5 * 60 * 1000);
+    // Kioskos Online (vistos en los últimos 2 mins, alineado con /api/kiosks/diagnostic)
+    const twoMinsAgo = new Date(Date.now() - 2 * 60 * 1000);
     totalKiosksCount = kiosks.length;
-    onlineKiosksCount = kiosks.filter(k => k.lastSeenAt && k.lastSeenAt > fiveMinsAgo).length;
+    onlineKiosksCount = kiosks.filter(k => k.lastSeenAt && k.lastSeenAt >= twoMinsAgo).length;
 
-    const nowLocal = new Date();
-    const currentMonth = nowLocal.getMonth();
-    const currentDay = nowLocal.getDate();
+    const [, localMonthStr, localDayStr] = getLocalDateString().split("-");
+    const currentMonth = Number(localMonthStr) - 1;
+    const currentDay = Number(localDayStr);
     monthBirthdays = (birthdayUsers || [])
       .filter((u: any) => u.birthDate && new Date(u.birthDate).getUTCMonth() === currentMonth)
       .map((u: any) => {
@@ -280,25 +330,43 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
   }
 
   const totalAsistieron = presentes + tardes;
+  const totalEvaluados = totalAsistieron + ausentes + abandonos;
+  const expectedDenominator =
+    range === "semana"
+      ? Math.max(totalEvaluados, totalEmpleados)
+      : totalEmpleados;
   const puntualidadRate = totalAsistieron > 0 ? Math.round((presentes / totalAsistieron) * 100) : 0;
-  const tasaAsistencia = totalEmpleados > 0 ? Math.round((totalAsistieron / totalEmpleados) * 100) : 0;
-  
+  const tasaAsistencia =
+    expectedDenominator > 0
+      ? Math.min(100, Math.round((totalAsistieron / expectedDenominator) * 100))
+      : 0;
+  const totalTransacciones = totalAsistieron + ausentes + abandonos + justificados;
+
   // Cálculo de tendencia vs semana anterior
   const getStatusCountLastWeek = (statusName: string) => statusCountsLastWeek?.find((s: any) => s.status === statusName as any)?._count._all ?? 0;
   const presentesLastWeek = getStatusCountLastWeek("PRESENTE");
   const tardesLastWeek = getStatusCountLastWeek("TARDE");
+  const ausentesLastWeek = getStatusCountLastWeek("AUSENTE");
+  const abandonosLastWeek = getStatusCountLastWeek("ABANDONO_PUESTO");
   const totalAsistieronLastWeek = presentesLastWeek + tardesLastWeek;
-  const tasaAsistenciaLastWeek = totalEmpleados > 0 ? Math.round((totalAsistieronLastWeek / totalEmpleados) * 100) : 0;
+  const lastWeekDenominator =
+    range === "semana"
+      ? Math.max(totalAsistieronLastWeek + ausentesLastWeek + abandonosLastWeek, totalEmpleados)
+      : totalEmpleados;
+  const tasaAsistenciaLastWeek =
+    lastWeekDenominator > 0
+      ? Math.min(100, Math.round((totalAsistieronLastWeek / lastWeekDenominator) * 100))
+      : 0;
   const diffAsistencia = tasaAsistencia - tasaAsistenciaLastWeek;
 
   const userFirstName = userDb?.firstName || session?.user?.name?.split(" ")[0] || "Administrador";
-  const userRoleTitle = userDb?.role === "SUPERADMIN" 
-    ? "Super Admin" 
-    : userDb?.role === "ADMIN" 
-    ? "Administrador" 
-    : userDb?.role === "SUPERVISOR" 
-    ? "Supervisor" 
-    : "Administrador";
+  const userRoleTitle = userDb?.role === "SUPERADMIN"
+    ? "Super Admin"
+    : userDb?.role === "ADMIN"
+      ? "Administrador"
+      : userDb?.role === "SUPERVISOR"
+        ? "Supervisor"
+        : "Administrador";
   const orgName = userDb?.organization?.name || "Hotel Italia";
   const locName = userDb?.location?.name || "Sede Central";
 
@@ -335,8 +403,8 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
               <span className="font-semibold text-surface-900 dark:text-white">{pendingException.user?.firstName} {pendingException.user?.lastName}</span> ha registrado un intento fallido de acceso biométrico en <span className="font-mono text-primary-600 dark:text-primary-400">Terminal {pendingException.kiosk?.name || 'Kiosk'}</span> a las {pendingException.entryTime?.toLocaleTimeString("es-PE")}. Requiere verificación del supervisor de turno.
             </p>
             <div className="flex items-center gap-3">
-              <button className="px-4 py-1.5 rounded-lg bg-danger-500 hover:bg-danger-600 text-white text-xs font-bold transition-colors shadow-md">Resolver Incidencia</button>
-              <button className="px-4 py-1.5 rounded-lg bg-surface-200 dark:bg-white/5 hover:bg-surface-300 dark:hover:bg-white/10 text-surface-700 dark:text-surface-300 text-xs font-semibold transition-colors">Ver Registro en CCTV</button>
+              <Link href="/asistencias" className="px-4 py-1.5 rounded-lg bg-danger-500 hover:bg-danger-600 text-white text-xs font-bold transition-colors shadow-md">Resolver Incidencia</Link>
+              <Link href="/asistencias" className="px-4 py-1.5 rounded-lg bg-surface-200 dark:bg-white/5 hover:bg-surface-300 dark:hover:bg-white/10 text-surface-700 dark:text-surface-300 text-xs font-semibold transition-colors">Ver Registro</Link>
             </div>
           </div>
         </div>
@@ -347,8 +415,8 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
         <StatCard
           label="Asistencia Global"
           value={`${tasaAsistencia}%`}
-          subLabel="Población Activa"
-          subValue={`${totalAsistieron} / ${totalEmpleados}`}
+          subLabel={range === "semana" ? "Jornadas Asistidas" : "Población Activa"}
+          subValue={`${totalAsistieron} / ${expectedDenominator}`}
           icon={UserCheck}
           variant="emerald"
           trend={totalAsistieronLastWeek > 0 || diffAsistencia !== 0 ? {
@@ -379,24 +447,32 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
         <StatCard
           label="Red de Kioscos"
           value={`${onlineKiosksCount}/${totalKiosksCount}`}
-          subLabel="Kioscos Inactivos"
+          subLabel="Kioscos Offline"
           subValue={totalKiosksCount - onlineKiosksCount}
           icon={MonitorSmartphone}
           variant="indigo"
-          trend={{ value: "Online", label: "Monitoreo Activo", isPositive: true }}
+          trend={
+            totalKiosksCount === 0
+              ? { value: "Sin tótems", label: "No configurados", isNeutral: true }
+              : onlineKiosksCount === totalKiosksCount
+                ? { value: "100% Online", label: "Monitoreo Activo", isPositive: true }
+                : onlineKiosksCount > 0
+                  ? { value: `${onlineKiosksCount} Online`, label: "Cobertura parcial", isNeutral: true }
+                  : { value: "Offline", label: "Sin conexión", isPositive: false }
+          }
         />
       </div>
 
       {/* 3. Operational Core (Charts & Feed) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-        
+
         {/* Left Col: Analytics */}
         <div className="lg:col-span-8 space-y-6 lg:space-y-8">
-          
+
           {/* Chart Section */}
           <div className="command-card p-6 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-64 h-64 bg-primary-500/10 dark:bg-primary-500/5 rounded-full blur-3xl pointer-events-none"></div>
-            
+
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 relative z-10">
               <div>
                 <h3 className="text-lg font-bold text-surface-900 dark:text-white tracking-tight flex items-center gap-2">
@@ -414,121 +490,121 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
 
             {/* Histogram Mock/Dynamic */}
             <div className="h-56 flex items-end justify-between gap-1 mt-6 border-b border-surface-200 dark:border-surface-700 pb-2 relative z-10">
-               {trafficSlots.length > 0 ? trafficSlots.map((slot) => (
-                 <div key={slot.time} className="flex-1 flex flex-col items-center justify-end h-full group relative">
-                    {slot.isPeak && (
-                       <div className="absolute -top-8 bg-surface-100 dark:bg-surface-800 border border-info-500/30 text-info-600 dark:text-info-400 text-[11px] font-mono px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity z-20 whitespace-nowrap shadow-xl">
-                         Pico: {slot.count} accesos
-                       </div>
-                    )}
-                    <div 
-                      className={`w-full rounded-t-sm transition-all duration-500 ${slot.isPeak ? 'bg-gradient-to-t from-info-500/20 to-info-500 dark:to-info-400 shadow-[0_0_10px_rgba(14,165,233,0.4)] relative' : 'bg-surface-200 dark:bg-surface-700 group-hover:bg-primary-500/40'}`} 
-                      style={{ height: `${slot.heightPercent}%` }}
-                    >
-                      {slot.isPeak && <div className="absolute inset-0 bg-info-400/20 animate-pulse rounded-t-sm"></div>}
+              {trafficSlots.length > 0 ? trafficSlots.map((slot) => (
+                <div key={slot.time} className="flex-1 flex flex-col items-center justify-end h-full group relative">
+                  {slot.isPeak && (
+                    <div className="absolute -top-8 bg-surface-100 dark:bg-surface-800 border border-info-500/30 text-info-600 dark:text-info-400 text-[11px] font-mono px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity z-20 whitespace-nowrap shadow-xl">
+                      Pico: {slot.count} accesos
                     </div>
-                 </div>
-               )) : (
-                 <div className="w-full flex items-center justify-center text-surface-500 dark:text-surface-400 text-sm font-mono pb-10">Sin datos para graficar</div>
-               )}
+                  )}
+                  <div
+                    className={`w-full rounded-t-sm transition-all duration-500 ${slot.isPeak ? 'bg-gradient-to-t from-info-500/20 to-info-500 dark:to-info-400 shadow-[0_0_10px_rgba(14,165,233,0.4)] relative' : 'bg-surface-200 dark:bg-surface-700 group-hover:bg-primary-500/40'}`}
+                    style={{ height: `${slot.heightPercent}%` }}
+                  >
+                    {slot.isPeak && <div className="absolute inset-0 bg-info-400/20 animate-pulse rounded-t-sm"></div>}
+                  </div>
+                </div>
+              )) : (
+                <div className="w-full flex items-center justify-center text-surface-500 dark:text-surface-400 text-sm font-mono pb-10">Sin datos para graficar</div>
+              )}
             </div>
-            
+
             <div className="flex justify-between mt-3 text-[11px] font-mono text-surface-500 dark:text-surface-400 px-1">
-               <span>06:00</span>
-               <span>09:00</span>
-               <span>12:00</span>
-               <span>15:00</span>
-               <span>18:00</span>
-               <span>21:00</span>
+              <span>06:00</span>
+              <span>09:00</span>
+              <span>12:00</span>
+              <span>15:00</span>
+              <span>18:00</span>
+              <span>21:00</span>
             </div>
           </div>
 
           {/* Compliance Area Table */}
           <div className="command-card p-6">
-             <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-bold text-surface-900 dark:text-white tracking-tight">Cumplimiento Operativo por Áreas</h3>
-                <Link href="/reportes" className="text-primary-600 dark:text-primary-400 text-sm font-medium hover:text-primary-700 dark:hover:text-primary-300">Ver Reporte →</Link>
-             </div>
-             <div className="sm:hidden space-y-2.5">
-               {departmentData.map((d) => {
-                 const accent = ACCENT_STYLES[d.accentColor] || ACCENT_STYLES.slate;
-                 return (
-                   <div
-                     key={d.id}
-                     className="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-50/70 dark:bg-surface-900/50 p-3 space-y-2"
-                   >
-                     <div className="flex items-center justify-between gap-2">
-                       <div className="flex items-center gap-2.5 min-w-0">
-                         <div className={`w-8 h-8 rounded-lg border flex items-center justify-center font-bold text-xs shrink-0 ${accent.badge}`}>
-                           {d.code}
-                         </div>
-                         <span className="font-semibold text-sm text-surface-800 dark:text-surface-200 truncate">{d.name}</span>
-                       </div>
-                       <span className={`badge-${d.percentage >= 90 ? 'presente' : 'tarde'} shrink-0`}>
-                         {d.percentage >= 90 ? 'ÓPTIMO' : 'ALERTA'}
-                       </span>
-                     </div>
-                     <div className="flex items-center gap-3">
-                       <span className="font-mono text-surface-600 dark:text-surface-300 text-xs shrink-0">{d.current} / {d.required}</span>
-                       <div className="flex-1 h-1.5 bg-surface-200 dark:bg-surface-700 rounded-full overflow-hidden">
-                         <div className={`h-full rounded-full ${accent.bar}`} style={{ width: `${d.percentage}%` }}></div>
-                       </div>
-                     </div>
-                   </div>
-                 );
-               })}
-               {departmentData.length === 0 && (
-                 <div className="py-6 text-center text-surface-500 dark:text-surface-400 text-xs font-mono">
-                   Sin departamentos configurados
-                 </div>
-               )}
-             </div>
-             <div className="hidden sm:block overflow-x-auto">
-               <table className="w-full text-left border-collapse">
-                 <thead>
-                   <tr className="border-b border-surface-200 dark:border-surface-700 text-xs text-surface-500 dark:text-surface-400 uppercase tracking-wider font-semibold">
-                     <th className="pb-3 px-2 font-medium">Departamento</th>
-                     <th className="pb-3 px-2 font-medium text-right">Cobertura</th>
-                     <th className="pb-3 px-2 font-medium text-center">Status</th>
-                   </tr>
-                 </thead>
-                 <tbody className="text-sm">
-                   {departmentData.map((d) => {
-                     const accent = ACCENT_STYLES[d.accentColor] || ACCENT_STYLES.slate;
-                     return (
-                     <tr key={d.id} className="border-b border-surface-200 dark:border-surface-800 hover:bg-surface-50 dark:hover:bg-surface-800/50 transition-colors">
-                       <td className="py-3 px-2">
-                         <div className="flex items-center gap-3">
-                           <div className={`w-8 h-8 rounded-lg border flex items-center justify-center font-bold text-xs ${accent.badge}`}>
-                             {d.code}
-                           </div>
-                           <span className="font-semibold text-surface-800 dark:text-surface-200">{d.name}</span>
-                         </div>
-                       </td>
-                       <td className="py-3 px-2">
-                         <div className="flex items-center gap-3 justify-end">
-                           <span className="font-mono text-surface-600 dark:text-surface-300 text-xs">{d.current} / {d.required}</span>
-                           <div className="w-24 h-1.5 bg-surface-200 dark:bg-surface-700 rounded-full overflow-hidden">
-                             <div className={`h-full rounded-full ${accent.bar}`} style={{ width: `${d.percentage}%` }}></div>
-                           </div>
-                         </div>
-                       </td>
-                       <td className="py-3 px-2 text-center">
-                         <span className={`badge-${d.percentage >= 90 ? 'presente' : 'tarde'}`}>
-                           {d.percentage >= 90 ? 'ÓPTIMO' : 'ALERTA'}
-                         </span>
-                       </td>
-                     </tr>
-                     );
-                   })}
-                   {departmentData.length === 0 && (
-                     <tr>
-                       <td colSpan={3} className="py-8 text-center text-surface-500 dark:text-surface-400 text-xs font-mono">Sin departamentos configurados</td>
-                     </tr>
-                   )}
-                 </tbody>
-               </table>
-             </div>
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-lg font-bold text-surface-900 dark:text-white tracking-tight">Cumplimiento Operativo por Áreas</h3>
+              <Link href="/reportes" className="text-primary-600 dark:text-primary-400 text-sm font-medium hover:text-primary-700 dark:hover:text-primary-300">Ver Reporte →</Link>
+            </div>
+            <div className="sm:hidden space-y-2.5">
+              {departmentData.map((d) => {
+                const accent = ACCENT_STYLES[d.accentColor] || ACCENT_STYLES.slate;
+                return (
+                  <div
+                    key={d.id}
+                    className="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-50/70 dark:bg-surface-900/50 p-3 space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className={`w-8 h-8 rounded-lg border flex items-center justify-center font-bold text-xs shrink-0 ${accent.badge}`}>
+                          {d.code}
+                        </div>
+                        <span className="font-semibold text-sm text-surface-800 dark:text-surface-200 truncate">{d.name}</span>
+                      </div>
+                      <span className={`badge-${d.percentage >= 90 ? 'presente' : 'tarde'} shrink-0`}>
+                        {d.percentage >= 90 ? 'ÓPTIMO' : 'ALERTA'}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-surface-600 dark:text-surface-300 text-xs shrink-0">{d.current} / {d.required}</span>
+                      <div className="flex-1 h-1.5 bg-surface-200 dark:bg-surface-700 rounded-full overflow-hidden">
+                        <div className={`h-full rounded-full ${accent.bar}`} style={{ width: `${d.percentage}%` }}></div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+              {departmentData.length === 0 && (
+                <div className="py-6 text-center text-surface-500 dark:text-surface-400 text-xs font-mono">
+                  Sin departamentos configurados
+                </div>
+              )}
+            </div>
+            <div className="hidden sm:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-surface-200 dark:border-surface-700 text-xs text-surface-500 dark:text-surface-400 uppercase tracking-wider font-semibold">
+                    <th className="pb-3 px-2 font-medium">Departamento</th>
+                    <th className="pb-3 px-2 font-medium text-right">Cobertura</th>
+                    <th className="pb-3 px-2 font-medium text-center">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="text-sm">
+                  {departmentData.map((d) => {
+                    const accent = ACCENT_STYLES[d.accentColor] || ACCENT_STYLES.slate;
+                    return (
+                      <tr key={d.id} className="border-b border-surface-200 dark:border-surface-800 hover:bg-surface-50 dark:hover:bg-surface-800/50 transition-colors">
+                        <td className="py-3 px-2">
+                          <div className="flex items-center gap-3">
+                            <div className={`w-8 h-8 rounded-lg border flex items-center justify-center font-bold text-xs ${accent.badge}`}>
+                              {d.code}
+                            </div>
+                            <span className="font-semibold text-surface-800 dark:text-surface-200">{d.name}</span>
+                          </div>
+                        </td>
+                        <td className="py-3 px-2">
+                          <div className="flex items-center gap-3 justify-end">
+                            <span className="font-mono text-surface-600 dark:text-surface-300 text-xs">{d.current} / {d.required}</span>
+                            <div className="w-24 h-1.5 bg-surface-200 dark:bg-surface-700 rounded-full overflow-hidden">
+                              <div className={`h-full rounded-full ${accent.bar}`} style={{ width: `${d.percentage}%` }}></div>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-3 px-2 text-center">
+                          <span className={`badge-${d.percentage >= 90 ? 'presente' : 'tarde'}`}>
+                            {d.percentage >= 90 ? 'ÓPTIMO' : 'ALERTA'}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {departmentData.length === 0 && (
+                    <tr>
+                      <td colSpan={3} className="py-8 text-center text-surface-500 dark:text-surface-400 text-xs font-mono">Sin departamentos configurados</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
@@ -536,57 +612,57 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
         <div className="lg:col-span-4 flex flex-col gap-6">
           <div className="command-card flex flex-col overflow-hidden h-[600px]">
             <div className="p-5 border-b border-surface-200 dark:border-surface-800 bg-surface-50 dark:bg-surface-900 flex items-center justify-between sticky top-0 z-20">
-               <div>
-                 <h3 className="text-base font-bold text-surface-900 dark:text-white tracking-tight flex items-center gap-2">
-                   <div className="relative flex h-2.5 w-2.5">
-                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
-                     <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary-500"></span>
-                   </div>
-                   Stream en Vivo
-                 </h3>
-                 <p className="text-xs text-surface-500 dark:text-surface-400 mt-0.5">Terminales Biométricos</p>
-               </div>
-               <div className="text-right">
-                 <p className="text-xl font-black text-surface-900 dark:text-white">{totalAsistieron + ausentes + tardes}</p>
-                 <p className="text-[11px] uppercase font-bold text-surface-500 dark:text-surface-400">Transacciones</p>
-               </div>
+              <div>
+                <h3 className="text-base font-bold text-surface-900 dark:text-white tracking-tight flex items-center gap-2">
+                  <div className="relative flex h-2.5 w-2.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary-500"></span>
+                  </div>
+                  Stream en Vivo
+                </h3>
+                <p className="text-xs text-surface-500 dark:text-surface-400 mt-0.5">Terminales Biométricos</p>
+              </div>
+              <div className="text-right">
+                <p className="text-xl font-black text-surface-900 dark:text-white">{totalTransacciones}</p>
+                <p className="text-[11px] uppercase font-bold text-surface-500 dark:text-surface-400">Transacciones</p>
+              </div>
             </div>
-            
+
             <div className="flex-1 overflow-y-auto p-2 scrollbar-subtle space-y-1 relative">
-               <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface-50 dark:from-surface-900 to-transparent pointer-events-none z-10"></div>
-               
-               {rawAttendances.map((att: any, i: number) => (
-                 <div key={att.id || `${att.name}-${att.timeStr}-${att.status}`} className="group flex items-start gap-3 p-3 rounded-xl hover:bg-surface-100 dark:hover:bg-white/[0.03] transition-colors relative">
-                    {i === 0 && <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-primary-500 dark:bg-primary-400 rounded-r-full"></div>}
-                    <div className="w-9 h-9 rounded-full bg-surface-200 dark:bg-surface-800 border border-surface-300 dark:border-white/10 flex items-center justify-center shrink-0">
-                       <span className="text-xs font-bold text-surface-600 dark:text-surface-300">{att.initials}</span>
+              <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface-50 dark:from-surface-900 to-transparent pointer-events-none z-10"></div>
+
+              {rawAttendances.map((att: any, i: number) => (
+                <div key={att.id || `${att.name}-${att.timeStr}-${att.status}`} className="group flex items-start gap-3 p-3 rounded-xl hover:bg-surface-100 dark:hover:bg-white/[0.03] transition-colors relative">
+                  {i === 0 && <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-primary-500 dark:bg-primary-400 rounded-r-full"></div>}
+                  <div className="w-9 h-9 rounded-full bg-surface-200 dark:bg-surface-800 border border-surface-300 dark:border-white/10 flex items-center justify-center shrink-0">
+                    <span className="text-xs font-bold text-surface-600 dark:text-surface-300">{att.initials}</span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between mb-0.5">
+                      <p className="text-sm font-semibold text-surface-900 dark:text-white truncate pr-2">{att.name}</p>
+                      <span className="text-[11px] font-mono text-surface-500 dark:text-surface-400 whitespace-nowrap">{att.timeStr}</span>
                     </div>
-                    <div className="flex-1 min-w-0">
-                       <div className="flex items-center justify-between mb-0.5">
-                          <p className="text-sm font-semibold text-surface-900 dark:text-white truncate pr-2">{att.name}</p>
-                          <span className="text-[11px] font-mono text-surface-500 dark:text-surface-400 whitespace-nowrap">{att.timeStr}</span>
-                       </div>
-                       <div className="flex items-center gap-2 mt-1">
-                          <span className={`badge-${att.status.toLowerCase()}`}>
-                            {att.status}
-                          </span>
-                          {att.lateDetail && <span className="text-[11px] font-mono text-warning-600 dark:text-warning-400 font-medium">{att.lateDetail}</span>}
-                          <span className="text-[11px] text-surface-500 dark:text-surface-400 flex items-center gap-1 ml-auto">
-                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-                            {att.kiosk}
-                          </span>
-                       </div>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className={`badge-${att.status.toLowerCase()}`}>
+                        {att.status}
+                      </span>
+                      {att.lateDetail && <span className="text-[11px] font-mono text-warning-600 dark:text-warning-400 font-medium">{att.lateDetail}</span>}
+                      <span className="text-[11px] text-surface-500 dark:text-surface-400 flex items-center gap-1 ml-auto">
+                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                        {att.kiosk}
+                      </span>
                     </div>
-                 </div>
-               ))}
-               
-               {rawAttendances.length === 0 && (
-                 <div className="text-center py-10 text-sm font-mono text-surface-500 dark:text-surface-400">
-                   A la espera de marcaciones...
-                 </div>
-               )}
+                  </div>
+                </div>
+              ))}
+
+              {rawAttendances.length === 0 && (
+                <div className="text-center py-10 text-sm font-mono text-surface-500 dark:text-surface-400">
+                  A la espera de marcaciones...
+                </div>
+              )}
             </div>
-            
+
             <div className="p-3 border-t border-surface-200 dark:border-white/5 bg-surface-50 dark:bg-surface-900 shrink-0 text-center">
               <Link href="/asistencias" className="inline-block text-xs font-semibold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors w-full py-1.5 rounded-lg hover:bg-primary-500/10 cursor-pointer">Ver Histórico Completo</Link>
             </div>
@@ -625,11 +701,10 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
             {monthBirthdays.slice(0, 8).map((b) => (
               <div
                 key={b.id}
-                className={`p-3 rounded-xl border flex items-center justify-between gap-3 ${
-                  b.isToday
+                className={`p-3 rounded-xl border flex items-center justify-between gap-3 ${b.isToday
                     ? "bg-amber-50/80 dark:bg-amber-500/10 border-amber-300 dark:border-amber-500/40"
                     : "bg-surface-50 dark:bg-surface-950/60 border-surface-200 dark:border-white/5"
-                }`}
+                  }`}
               >
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-surface-900 dark:text-white truncate">
@@ -640,11 +715,10 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
                   </p>
                 </div>
                 <span
-                  className={`px-2 py-1 rounded-lg text-[11px] font-mono font-bold shrink-0 ${
-                    b.isToday
+                  className={`px-2 py-1 rounded-lg text-[11px] font-mono font-bold shrink-0 ${b.isToday
                       ? "bg-amber-500 text-white animate-pulse"
                       : "bg-surface-200/70 dark:bg-white/10 text-surface-700 dark:text-surface-300"
-                  }`}
+                    }`}
                 >
                   {b.isToday ? "¡HOY!" : `Día ${b.day}`}
                 </span>

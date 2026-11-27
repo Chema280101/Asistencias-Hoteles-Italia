@@ -16,6 +16,7 @@ export interface StatCardProps {
     isNeutral?: boolean;
   };
   onClick?: () => void;
+  isActive?: boolean;
   className?: string;
 }
 
@@ -97,6 +98,7 @@ export function StatCard({
   variant = "default",
   trend,
   onClick,
+  isActive = false,
   className,
 }: StatCardProps) {
   const v = VARIANT_MAP[variant] || VARIANT_MAP.default;
@@ -115,12 +117,15 @@ export function StatCard({
       onClick={onClick}
       onKeyDown={handleKeyDown}
       role={onClick ? "button" : undefined}
+      aria-pressed={onClick ? Boolean(isActive) : undefined}
       tabIndex={onClick ? 0 : undefined}
       className={clsx(
-        "command-card p-5 relative group overflow-hidden transition-colors flex flex-col justify-between h-full",
+        "command-card p-5 relative group overflow-hidden transition-all flex flex-col justify-between h-full",
         v.hoverBorder,
         onClick &&
           "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-surface-950",
+        isActive &&
+          "ring-2 ring-primary-500 border-primary-500/60 bg-primary-500/[0.04] dark:bg-primary-500/[0.08]",
         className
       )}
     >

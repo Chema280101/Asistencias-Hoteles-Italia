@@ -302,6 +302,7 @@ function UsersPageContent() {
     active: users.filter((u) => u.isActive).length,
     employees: users.filter((u) => u.role === UserRole.EMPLEADO).length,
     supervisors: users.filter((u) => u.role === UserRole.ADMIN || u.role === UserRole.SUPERVISOR || u.role === UserRole.SUPER_ADMIN).length,
+    activeQrTokens: users.filter((u) => u.isActive).length,
   };
 
   // Handle Save (Create / Update)
@@ -511,7 +512,7 @@ function UsersPageContent() {
               onOpenPdf={handleOpenPdf}
               onExportCsv={handleExportCsv}
               selectedCount={selectedUserIds.length}
-              totalCount={filteredUsers.length}
+              totalCount={pagination.total || filteredUsers.length}
             />
             
             <Button
@@ -531,7 +532,7 @@ function UsersPageContent() {
             >
               <span className="hidden sm:inline">Credenciales</span>
               <span className="sm:hidden">Pases</span>
-              <span>{selectedUserIds.length > 0 ? ` (${selectedUserIds.length})` : ` (${filteredUsers.length})`}</span>
+              <span>{selectedUserIds.length > 0 ? ` (${selectedUserIds.length})` : ` (${pagination.total || filteredUsers.length})`}</span>
             </Button>
 
             <Button
@@ -570,14 +571,14 @@ function UsersPageContent() {
           label="Supervisores / Admins"
           value={stats.supervisors}
           subLabel="Roles de auditoría y gestión"
-          subValue={`${stats.supervisors} Usuarios`}
+          subValue={`${stats.supervisors} ${stats.supervisors === 1 ? "Usuario" : "Usuarios"}`}
           icon={Shield}
           variant="cyan"
         />
         <StatCard
           label="QR Tokens Criptográficos"
-          value={stats.total}
-          subLabel="Firmados criptográficamente SHA-256"
+          value={(stats as any).activeQrTokens ?? stats.active}
+          subLabel="Vigentes en usuarios activos"
           icon={QrCode}
           variant="amber"
         />

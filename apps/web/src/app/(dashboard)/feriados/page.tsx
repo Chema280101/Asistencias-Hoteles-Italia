@@ -110,32 +110,46 @@ export default function FeriadosPage() {
 
   // Statistics
   const stats = useMemo(() => {
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-
-    const currentYear = new Date().getFullYear();
-    const thisYearHolidays = holidays.filter((h) => {
-      const d = new Date(h.date);
-      return d.getUTCFullYear() === currentYear;
+    const todayFormatter = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Lima",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
     });
+    const todayStr = todayFormatter.format(new Date());
+    const currentYear = Number(todayStr.slice(0, 4));
+    const todayUtcMs = new Date(`${todayStr}T00:00:00.000Z`).getTime();
 
-    const upcomingHolidays = holidays
-      .map((h) => ({ ...h, dObj: new Date(h.date) }))
-      .filter((h) => h.dObj >= now)
-      .sort((a, b) => a.dObj.getTime() - b.dObj.getTime());
+    const thisYearHolidays = holidays.filter((h) =>
+      h.date.slice(0, 10).startsWith(`${currentYear}-`)
+    );
 
-    const nextHoliday = upcomingHolidays[0] || null;
-    let daysUntilNext = null;
+    const upcomingThisYear = thisYearHolidays.filter(
+      (h) => h.date.slice(0, 10) >= todayStr
+    );
+
+    const allUpcoming = [...holidays]
+      .filter((h) => h.date.slice(0, 10) >= todayStr)
+      .sort((a, b) => a.date.slice(0, 10).localeCompare(b.date.slice(0, 10)));
+
+    const nextHoliday = allUpcoming[0] || null;
+    let daysUntilNext: number | null = null;
     if (nextHoliday) {
-      const diffTime = nextHoliday.dObj.getTime() - now.getTime();
-      daysUntilNext = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      const nextUtcMs = new Date(`${nextHoliday.date.slice(0, 10)}T00:00:00.000Z`).getTime();
+      daysUntilNext = Math.round((nextUtcMs - todayUtcMs) / (1000 * 60 * 60 * 24));
     }
 
+    const globalCount = thisYearHolidays.filter((h) => !h.locationId).length;
+    const localCount = thisYearHolidays.length - globalCount;
+
     return {
+      currentYear,
       totalThisYear: thisYearHolidays.length,
-      upcomingCount: upcomingHolidays.length,
+      upcomingCount: upcomingThisYear.length,
       nextHolidayName: nextHoliday ? nextHoliday.name : "Ninguno próximo",
       daysUntilNext,
+      globalCount,
+      localCount,
     };
   }, [holidays]);
 
@@ -211,7 +225,7 @@ export default function FeriadosPage() {
       {/* 2. Operational KPIs */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          label={`Feriados ${new Date().getFullYear()}`}
+          label={`Feriados ${stats.currentYear}`}
           value={stats.totalThisYear}
           subLabel="Días oficiales registrados"
           icon={CalendarDays}
@@ -223,7 +237,9 @@ export default function FeriadosPage() {
             stats.daysUntilNext !== null
               ? stats.daysUntilNext === 0
                 ? "¡Hoy!"
-                : `En ${stats.daysUntilNext} días`
+                : stats.daysUntilNext === 1
+                  ? "En 1 día"
+                  : `En ${stats.daysUntilNext} días`
               : "Sin próximos"
           }
           subLabel={stats.nextHolidayName}
@@ -233,14 +249,18 @@ export default function FeriadosPage() {
         <StatCard
           label="Restantes del Año"
           value={stats.upcomingCount}
-          subLabel="Por conmemorar"
+          subLabel="Por conmemorar este año"
           icon={Sparkles}
           variant="amber"
         />
         <StatCard
-          label="Cierre EOD"
-          value="Automático"
-          subLabel="Sin penalidad de falta"
+          label="Alcance Nacional"
+          value={`${stats.globalCount} Global${stats.globalCount === 1 ? "" : "es"}`}
+          subLabel={
+            stats.localCount > 0
+              ? `${stats.localCount} específicos por sede`
+              : "Aplican a todas las sedes"
+          }
           icon={ShieldCheck}
           variant="indigo"
         />
@@ -381,9 +401,14 @@ export default function FeriadosPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 pt-6">
               {filteredHolidays.map((holiday) => {
                 const hDate = new Date(holiday.date);
-                const now = new Date();
-                now.setHours(0, 0, 0, 0);
-                const isPast = hDate < now;
+                const hDateStr = holiday.date.slice(0, 10);
+                const todayStr = new Intl.DateTimeFormat("en-CA", {
+                  timeZone: "America/Lima",
+                  year: "numeric",
+                  month: "2-digit",
+                  day: "2-digit",
+                }).format(new Date());
+                const isPast = hDateStr < todayStr;
                 const locationName = holiday.locationId
                   ? locations.find((l) => l.id === holiday.locationId)?.name || "Sede específica"
                   : "Alcance Global (Todas las sedes)";
@@ -512,10 +537,15 @@ export default function FeriadosPage() {
             mobileContent={
               paginatedHolidays.map((holiday) => {
                 const hDate = new Date(holiday.date);
-                const now = new Date();
-                now.setHours(0, 0, 0, 0);
-                const isPast = hDate < now;
-                const isToday = hDate.toDateString() === now.toDateString();
+                const hDateStr = holiday.date.slice(0, 10);
+                const todayStr = new Intl.DateTimeFormat("en-CA", {
+                  timeZone: "America/Lima",
+                  year: "numeric",
+                  month: "2-digit",
+                  day: "2-digit",
+                }).format(new Date());
+                const isPast = hDateStr < todayStr;
+                const isToday = hDateStr === todayStr;
                 const locationName = holiday.locationId
                   ? locations.find((l) => l.id === holiday.locationId)?.name || "Sede específica"
                   : "Alcance Global (Todas las sedes)";
@@ -633,10 +663,15 @@ export default function FeriadosPage() {
             <DataTableBody>
                 {paginatedHolidays.map((holiday) => {
                   const hDate = new Date(holiday.date);
-                  const now = new Date();
-                  now.setHours(0, 0, 0, 0);
-                  const isPast = hDate < now;
-                  const isToday = hDate.toDateString() === now.toDateString();
+                  const hDateStr = holiday.date.slice(0, 10);
+                  const todayStr = new Intl.DateTimeFormat("en-CA", {
+                    timeZone: "America/Lima",
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit",
+                  }).format(new Date());
+                  const isPast = hDateStr < todayStr;
+                  const isToday = hDateStr === todayStr;
                   const locationName = holiday.locationId
                     ? locations.find((l) => l.id === holiday.locationId)?.name || "Sede específica"
                     : "Alcance Global (Todas las sedes)";

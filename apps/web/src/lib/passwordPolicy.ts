@@ -35,3 +35,25 @@ export function validatePasswordStrength(password: string): PasswordValidationRe
     errorMessage,
   };
 }
+
+/**
+ * Generates a secure initial/temporary password compliant with validatePasswordStrength
+ * using the standard Presenxa format `PrxAB-1234` (10 chars, upper+lower, 4 digits, `-`).
+ * Works in both Node.js and browser environments via Web Crypto API.
+ */
+export function generateSecureInitialPassword(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const randomUint32 = (max: number): number => {
+    if (typeof globalThis !== "undefined" && globalThis.crypto?.getRandomValues) {
+      const buf = new Uint32Array(1);
+      globalThis.crypto.getRandomValues(buf);
+      return buf[0] % max;
+    }
+    return Math.floor(Math.random() * max);
+  };
+
+  const c1 = chars[randomUint32(chars.length)];
+  const c2 = chars[randomUint32(chars.length)];
+  const digits = 1000 + randomUint32(9000);
+  return `Prx${c1}${c2}-${digits}`;
+}

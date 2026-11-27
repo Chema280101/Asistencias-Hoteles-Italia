@@ -28,14 +28,11 @@ const CreateUserSchema = z.object({
   role: z.nativeEnum(UserRole).default(UserRole.EMPLEADO),
   locationId: optionalUuidOrNull,
   password: z
-    .string()
+    .string({ required_error: "La contraseña inicial es obligatoria" })
     .min(PASSWORD_MIN_LENGTH, `La contraseña debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres`)
     .refine((val) => validatePasswordStrength(val).isValid, {
       message: "La contraseña debe incluir al menos un número y un símbolo (@#$%!).",
-    })
-    .optional()
-    .nullable()
-    .or(z.literal("").transform(() => undefined)),
+    }),
   scheduleId: optionalUuidOrNull,
   nfcCardUid: z.string().optional().nullable(),
   departmentId: optionalUuidOrNull,
@@ -128,12 +125,19 @@ export async function GET(req: Request) {
     const take = hasPagination ? pageSize : legacyTake;
     const skip = hasPagination ? (page - 1) * pageSize : undefined;
 
+    const filterLocationId = searchParams.get("locationId");
+    const filterDepartmentId = searchParams.get("departmentId");
     const baseOrgWhere: any = { organizationId: session.user.organizationId };
     if (userRole === "SUPERVISOR" && supervisorLocationId) {
       baseOrgWhere.locationId = supervisorLocationId;
+    } else if (filterLocationId && filterLocationId !== "ALL") {
+      baseOrgWhere.locationId = filterLocationId;
+    }
+    if (filterDepartmentId && filterDepartmentId !== "ALL") {
+      baseOrgWhere.departmentId = filterDepartmentId;
     }
 
-    const [users, total, orgTotal, orgActive, orgEmployees, orgSupervisors] =
+    const [users, total, orgTotal, orgActive, orgEmployees, orgSupervisors, orgValidQrs] =
       await Promise.all([
         prisma.user.findMany({
           where,
@@ -202,6 +206,15 @@ export async function GET(req: Request) {
               },
             })
           : Promise.resolve(0),
+        hasPagination
+          ? prisma.user.count({
+              where: {
+                ...baseOrgWhere,
+                isActive: true,
+                qrInvalidatedAt: null,
+              },
+            })
+          : Promise.resolve(0),
       ]);
 
     const usersWithSignedQr = users.map((u) => {
@@ -225,6 +238,7 @@ export async function GET(req: Request) {
           active: orgActive,
           employees: orgEmployees,
           supervisors: orgSupervisors,
+          activeQrTokens: orgValidQrs,
         },
       });
     }
@@ -314,7 +328,7 @@ export async function POST(req: Request) {
       }
     }
 
-    const passwordHash = data.password ? await bcrypt.hash(data.password, 12) : null;
+    const passwordHash = await bcrypt.hash(data.password, 12);
     const qrToken = crypto.randomUUID();
 
     const newUser = await prisma.$transaction(async (tx) => {

@@ -190,5 +190,23 @@ describe("dateUtils", () => {
       expect(tokyoDate).toBe("2026-08-18");
       expect(nyDate).toBe("2026-08-17");
     });
+
+    it("🧪 EDGE: Comparación @db.Date en Lima no desplaza el día ni marca hoy como pasado", () => {
+      // 2026-11-28T02:00:00Z = 2026-11-27 21:00 en Lima
+      const nowUtc = new Date("2026-11-28T02:00:00Z");
+      const todayLimaStr = getLocalDateString(nowUtc, "America/Lima");
+      const holidayDbDate = new Date("2026-11-27T00:00:00.000Z"); // @db.Date almacenado en BD
+
+      expect(todayLimaStr).toBe("2026-11-27");
+      expect(holidayDbDate.toISOString().slice(0, 10)).toBe(todayLimaStr);
+      expect(holidayDbDate.getUTCDay()).toBe(5); // Viernes 27 Nov 2026
+    });
+
+    it("🧪 EDGE: Inicio de mes calendario local en Lima no retrocede al mes anterior", () => {
+      // 2026-12-01T03:00:00Z = 2026-11-30 22:00 en Lima (todavía noviembre!)
+      const todayLocalStr = getLocalDateString(new Date("2026-12-01T03:00:00Z"), "America/Lima");
+      const monthStart = new Date(`${todayLocalStr.slice(0, 7)}-01T00:00:00.000Z`);
+      expect(monthStart.toISOString()).toBe("2026-11-01T00:00:00.000Z");
+    });
   });
 });

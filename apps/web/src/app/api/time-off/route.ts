@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { logAuditEvent } from "@/lib/audit";
 import { notifySupervisorsInOrg } from "@/lib/notifications";
+import { getLocalDateString } from "@/lib/dateUtils";
 import { prisma, TimeOffType, RequestStatus } from "@asistencias/db";
 import { z } from "zod";
 
@@ -23,6 +24,7 @@ export async function GET(req: Request) {
 
     const organizationId = (session.user as any).organizationId;
     const userRole = (session.user as any).role;
+    const supervisorLocationId = (session.user as any).locationId;
     if (!organizationId) {
       return NextResponse.json({ error: "Organización no encontrada" }, { status: 400 });
     }
@@ -47,28 +49,31 @@ export async function GET(req: Request) {
     // Si es EMPLEADO, solo ve sus propias solicitudes
     if (userRole === "EMPLEADO") {
       baseWhere.userId = session.user.id;
+    } else if (userRole === "SUPERVISOR" && supervisorLocationId) {
+      baseWhere.user = {
+        locationId: supervisorLocationId,
+      };
     }
 
-    const whereClause: any = { ...baseWhere };
-
-    if (status && status !== "ALL") {
-      whereClause.status = status;
-    }
+    const metricsWhere: any = {
+      ...baseWhere,
+      ...(baseWhere.user ? { user: { ...baseWhere.user } } : {}),
+    };
 
     if (type && type !== "ALL") {
-      whereClause.type = type;
+      metricsWhere.type = type;
     }
 
     if (departmentId && departmentId !== "ALL") {
-      whereClause.user = {
-        ...(whereClause.user || {}),
+      metricsWhere.user = {
+        ...(metricsWhere.user || {}),
         departmentId,
       };
     }
 
     if (search) {
-      whereClause.user = {
-        ...(whereClause.user || {}),
+      metricsWhere.user = {
+        ...(metricsWhere.user || {}),
         OR: [
           { firstName: { contains: search, mode: "insensitive" } },
           { lastName: { contains: search, mode: "insensitive" } },
@@ -78,7 +83,12 @@ export async function GET(req: Request) {
       };
     }
 
-    const todayStr = new Date().toISOString().split("T")[0];
+    const whereClause: any = {
+      ...metricsWhere,
+      ...(status && status !== "ALL" ? { status } : {}),
+    };
+
+    const todayStr = getLocalDateString();
     const todayStart = new Date(`${todayStr}T00:00:00.000Z`);
     const todayEnd = new Date(`${todayStr}T23:59:59.999Z`);
 
@@ -108,23 +118,27 @@ export async function GET(req: Request) {
         }),
         hasPagination ? prisma.timeOffRequest.count({ where: whereClause }) : Promise.resolve(0),
         hasPagination
-          ? prisma.timeOffRequest.count({ where: { ...baseWhere, status: RequestStatus.PENDING } })
+          ? prisma.timeOffRequest.count({ where: { ...metricsWhere, status: RequestStatus.PENDING } })
           : Promise.resolve(0),
         hasPagination
-          ? prisma.timeOffRequest.count({ where: { ...baseWhere, status: RequestStatus.APPROVED } })
+          ? prisma.timeOffRequest.count({ where: { ...metricsWhere, status: RequestStatus.APPROVED } })
           : Promise.resolve(0),
         hasPagination
-          ? prisma.timeOffRequest.count({ where: { ...baseWhere, status: RequestStatus.REJECTED } })
+          ? prisma.timeOffRequest.count({ where: { ...metricsWhere, status: RequestStatus.REJECTED } })
           : Promise.resolve(0),
         hasPagination
-          ? prisma.timeOffRequest.count({
-              where: {
-                ...baseWhere,
-                status: RequestStatus.APPROVED,
-                startDate: { lte: todayEnd },
-                endDate: { gte: todayStart },
-              },
-            })
+          ? prisma.timeOffRequest
+              .findMany({
+                where: {
+                  ...metricsWhere,
+                  status: RequestStatus.APPROVED,
+                  startDate: { lte: todayEnd },
+                  endDate: { gte: todayStart },
+                },
+                select: { userId: true },
+                distinct: ["userId"],
+              })
+              .then((rows) => rows.length)
           : Promise.resolve(0),
       ]);
 

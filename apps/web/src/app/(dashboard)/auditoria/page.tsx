@@ -296,7 +296,7 @@ export default function AuditoriaPage() {
       />
 
       {/* ── Tarjetas de Métricas (StatCards) ────────────────────────────── */}
-      {isLoading ? (
+      {isLoading && logs.length === 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <SkeletonStatCard />
           <SkeletonStatCard />
@@ -308,14 +308,14 @@ export default function AuditoriaPage() {
           <StatCard
             label="Total de Eventos Auditados"
             value={metrics.total}
-            subLabel="Registros recientes en el sistema"
+            subLabel="Historial acumulado en BD"
             icon={ShieldAlert}
             variant="emerald"
           />
           <StatCard
             label="Ediciones Manuales"
             value={metrics.manualEdits}
-            subLabel="Modificaciones de asistencia y usuarios"
+            subLabel="Modificaciones manuales de entidades"
             icon={Edit3}
             variant="amber"
           />

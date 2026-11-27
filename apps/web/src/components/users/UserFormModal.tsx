@@ -19,13 +19,20 @@ import {
   Sparkles,
   Loader2,
   Layers,
+  Eye,
+  EyeOff,
+  Copy,
+  KeyRound,
 } from "lucide-react";
 import { clsx } from "clsx";
 import { ModalShell } from "@/components/ui/ModalShell";
 import { FormField, getFormInputClass } from "@/components/ui/FormField";
 import { Button } from "@/components/ui/Button";
 import { CustomSelect, CustomSelectOption } from "@/components/ui/CustomSelect";
-import { validatePasswordStrength } from "@/lib/passwordPolicy";
+import {
+  validatePasswordStrength,
+  generateSecureInitialPassword,
+} from "@/lib/passwordPolicy";
 
 interface LocationOption {
   id: string;
@@ -114,6 +121,8 @@ export function UserFormModal({
 
   const [isNfcScanning, setIsNfcScanning] = useState(false);
   const [nfcScanSuccess, setNfcScanSuccess] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [copiedPassword, setCopiedPassword] = useState(false);
   const [error, setError] = useState<string>("");
   const [fieldErrors, setFieldErrors] = useState<{
     firstName?: string;
@@ -194,6 +203,8 @@ export function UserFormModal({
     setFieldErrors({});
     setIsNfcScanning(false);
     setNfcScanSuccess(false);
+    setShowPassword(false);
+    setCopiedPassword(false);
   }, [initialData, isOpen, locations, schedules, departments]);
 
   const handleScanNfc = async () => {
@@ -270,11 +281,35 @@ export function UserFormModal({
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) return "Ingresa un correo electrónico válido.";
       return undefined;
     }
-    if (field === "password" && value) {
-      const res = validatePasswordStrength(value);
-      return res.isValid ? undefined : res.errorMessage;
+    if (field === "password") {
+      if (!isEditing && !value.trim()) {
+        return "La contraseña inicial es obligatoria para crear el usuario.";
+      }
+      if (value) {
+        const res = validatePasswordStrength(value);
+        return res.isValid ? undefined : res.errorMessage;
+      }
     }
     return undefined;
+  };
+
+  const handleGeneratePassword = () => {
+    const generated = generateSecureInitialPassword();
+    setFormData((prev) => ({ ...prev, password: generated }));
+    setShowPassword(true);
+    setCopiedPassword(false);
+    setFieldErrors((prev) => ({ ...prev, password: undefined }));
+  };
+
+  const handleCopyPassword = async () => {
+    if (!formData.password) return;
+    try {
+      await navigator.clipboard.writeText(formData.password);
+      setCopiedPassword(true);
+      setTimeout(() => setCopiedPassword(false), 2000);
+    } catch {
+      // Ignore clipboard errors in non-HTTPS contexts
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -560,32 +595,76 @@ export function UserFormModal({
               label={
                 isEditing
                   ? "Nueva Contraseña (dejar en blanco para conservar la actual)"
-                  : "Contraseña de Acceso al Panel / App Web"
+                  : "Contraseña Inicial de Acceso al Panel / App Web"
               }
               icon={Lock}
-              optional
-              helperText="Mínimo 8 caracteres, incluyendo un número y un símbolo (@#$%!)."
+              required={!isEditing}
+              optional={isEditing}
+              helperText="Mínimo 8 caracteres, incluyendo un número y un símbolo (@#$%!). Puedes generarla automáticamente y copiarla para enviarla al colaborador."
               error={fieldErrors.password}
             >
-              <input
-                type="password"
-                placeholder={isEditing ? "••••••••" : "Mín. 8 caracteres, 1 número y 1 símbolo"}
-                value={formData.password || ""}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setFormData({ ...formData, password: val });
-                  if (fieldErrors.password) {
-                    setFieldErrors((prev) => ({ ...prev, password: validateField("password", val) }));
-                  }
-                }}
-                onBlur={() =>
-                  setFieldErrors((prev) => ({
-                    ...prev,
-                    password: validateField("password", formData.password || ""),
-                  }))
-                }
-                className={getFormInputClass({ hasLeftIcon: true, hasError: !!fieldErrors.password })}
-              />
+              <div className="flex flex-col sm:flex-row gap-2">
+                <div className="relative flex-1">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    required={!isEditing}
+                    placeholder={isEditing ? "••••••••" : "Ej: PrxAB-1234 (mín. 8 car., 1 núm., 1 símbolo)"}
+                    value={formData.password || ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFormData({ ...formData, password: val });
+                      if (fieldErrors.password) {
+                        setFieldErrors((prev) => ({ ...prev, password: validateField("password", val) }));
+                      }
+                    }}
+                    onBlur={() =>
+                      setFieldErrors((prev) => ({
+                        ...prev,
+                        password: validateField("password", formData.password || ""),
+                      }))
+                    }
+                    className={getFormInputClass({
+                      hasLeftIcon: true,
+                      hasError: !!fieldErrors.password,
+                      className: "pr-20 font-mono",
+                    })}
+                  />
+                  <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                    {formData.password && (
+                      <button
+                        type="button"
+                        onClick={handleCopyPassword}
+                        title={copiedPassword ? "¡Copiada!" : "Copiar contraseña"}
+                        aria-label="Copiar contraseña"
+                        className="p-1.5 rounded-lg text-surface-500 hover:text-primary-600 dark:text-surface-400 dark:hover:text-primary-400 hover:bg-surface-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                      >
+                        {copiedPassword ? (
+                          <Check className="w-4 h-4 text-emerald-500" />
+                        ) : (
+                          <Copy className="w-4 h-4" />
+                        )}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      title={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                      aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                      className="p-1.5 rounded-lg text-surface-500 hover:text-surface-800 dark:text-surface-400 dark:hover:text-white hover:bg-surface-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleGeneratePassword}
+                  className="h-11 px-4 rounded-xl text-xs font-bold border flex items-center justify-center gap-2 transition-all cursor-pointer shrink-0 shadow-sm bg-primary-50 hover:bg-primary-100 dark:bg-primary-500/10 dark:hover:bg-primary-500/20 text-primary-700 dark:text-primary-300 border-primary-200 dark:border-primary-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                >
+                  <KeyRound className="w-4 h-4" aria-hidden="true" />
+                  <span>Generar clave</span>
+                </button>
+              </div>
             </FormField>
           </div>
         </div>

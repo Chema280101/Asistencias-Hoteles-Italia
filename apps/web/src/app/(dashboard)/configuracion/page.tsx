@@ -258,8 +258,8 @@ export default function ConfiguracionPage() {
 
   // Manejador unificado de subida/arrastre de logo con validación de tamaño y redimensionamiento
   const processLogoFile = (file: File) => {
-    if (!file.type.startsWith("image/")) {
-      showToast("Por favor selecciona un archivo de imagen válido (PNG, SVG, JPG, WebP)", "error");
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      showToast("Por favor selecciona un archivo de imagen válido (PNG, JPG o WebP)", "error");
       return;
     }
 
@@ -273,12 +273,6 @@ export default function ConfiguracionPage() {
     reader.onload = (event) => {
       const result = event.target?.result as string;
       if (!result) return;
-
-      if (file.type === "image/svg+xml") {
-        setLogoUrl(result);
-        showToast("Logo SVG cargado. Haz clic en 'Guardar Cambios' para aplicar.", "success");
-        return;
-      }
 
       const img = new Image();
       img.onload = () => {
@@ -482,7 +476,7 @@ export default function ConfiguracionPage() {
                     type="file"
                     ref={fileInputRef}
                     onChange={handleLogoUpload}
-                    accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                    accept="image/png,image/jpeg,image/webp"
                     className="hidden"
                     id="logo-upload-input"
                   />
@@ -508,7 +502,7 @@ export default function ConfiguracionPage() {
                         <div className="text-xs font-semibold text-surface-800 dark:text-surface-200 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition">
                           {isDraggingLogo ? "Suelta el archivo aquí" : "Haz clic para subir o arrastra el archivo"}
                         </div>
-                        <div className="text-[11px] text-surface-500 dark:text-surface-400">PNG con fondo transparente, SVG o WebP (Máx. 2 MB)</div>
+                        <div className="text-[11px] text-surface-500 dark:text-surface-400">PNG con fondo transparente, JPG o WebP (Máx. 2 MB)</div>
                       </div>
                     </div>
                   </label>
@@ -883,7 +877,7 @@ export default function ConfiguracionPage() {
                 </div>
                 <div className="p-3.5 rounded-xl bg-surface-50 dark:bg-surface-950/60 border border-surface-200 dark:border-surface-800 text-center transition hover:border-primary-500/30">
                   <div className="text-lg font-bold font-mono text-primary-600 dark:text-primary-400">{org?._count?.locations ?? 0}</div>
-                  <div className="text-[11px] text-surface-500 dark:text-surface-400 font-medium">Sedes Físicas</div>
+                  <div className="text-[11px] text-surface-500 dark:text-surface-400 font-medium">Sedes Activas</div>
                 </div>
                 <div className="p-3.5 rounded-xl bg-surface-50 dark:bg-surface-950/60 border border-surface-200 dark:border-surface-800 text-center transition hover:border-primary-500/30">
                   <div className="text-lg font-bold font-mono text-surface-900 dark:text-white">{org?._count?.schedules ?? 0}</div>

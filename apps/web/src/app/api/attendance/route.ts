@@ -80,9 +80,13 @@ export async function GET(req: Request) {
         { lastName: { contains: search, mode: "insensitive" } },
         { email: { contains: search, mode: "insensitive" } },
         { documentId: { contains: search, mode: "insensitive" } },
+        { nfcCardUid: { contains: search, mode: "insensitive" } },
       ],
     };
   }
+
+  const summaryWhere: any = { ...where };
+  delete summaryWhere.status;
 
   try {
     const hasPagination = searchParams.has("page");
@@ -93,7 +97,7 @@ export async function GET(req: Request) {
       ? 25
       : Math.min(100, Math.max(10, parsedPageSize));
 
-    const [attendances, total, groupedCounts] = await Promise.all([
+    const [attendances, total, groupedCounts, pendingDniCount] = await Promise.all([
       prisma.attendance.findMany({
         where,
         orderBy: [{ date: "desc" }, { createdAt: "desc" }],
@@ -145,10 +149,21 @@ export async function GET(req: Request) {
       hasPagination
         ? prisma.attendance.groupBy({
             by: ["status"],
-            where,
+            where: summaryWhere,
             _count: { _all: true },
           })
         : Promise.resolve([]),
+      hasPagination
+        ? prisma.attendance.count({
+            where: {
+              ...summaryWhere,
+              OR: [
+                { requiresManagerApproval: true },
+                { notes: { contains: "[PENDIENTE_VALIDACION_DNI]" } },
+              ],
+            },
+          })
+        : Promise.resolve(0),
     ]);
 
     const formattedAttendances = attendances;
@@ -156,11 +171,13 @@ export async function GET(req: Request) {
     let summary;
     if (hasPagination) {
       const countByStatus = new Map<AttendanceStatus, number>();
+      let summaryTotal = 0;
       for (const row of groupedCounts) {
         countByStatus.set(row.status, row._count._all);
+        summaryTotal += row._count._all;
       }
       summary = {
-        total,
+        total: summaryTotal,
         present: countByStatus.get(AttendanceStatus.PRESENTE) || 0,
         late: countByStatus.get(AttendanceStatus.TARDE) || 0,
         absent: countByStatus.get(AttendanceStatus.AUSENTE) || 0,
@@ -169,7 +186,10 @@ export async function GET(req: Request) {
         pending: countByStatus.get(AttendanceStatus.PENDIENTE) || 0,
         justified:
           (countByStatus.get(AttendanceStatus.JUSTIFICADO) || 0) +
-          (countByStatus.get(AttendanceStatus.PERMISO) || 0),
+          (countByStatus.get(AttendanceStatus.PERMISO) || 0) +
+          (countByStatus.get(AttendanceStatus.VACACIONES) || 0) +
+          (countByStatus.get(AttendanceStatus.DESCANSO_MEDICO) || 0),
+        pendingDniCount,
       };
 
       return NextResponse.json({
@@ -202,7 +222,14 @@ export async function GET(req: Request) {
         (a) => a.status === AttendanceStatus.PENDIENTE
       ).length,
       justified: attendances.filter(
-        (a) => a.status === AttendanceStatus.JUSTIFICADO || a.status === AttendanceStatus.PERMISO
+        (a) =>
+          a.status === AttendanceStatus.JUSTIFICADO ||
+          a.status === AttendanceStatus.PERMISO ||
+          a.status === AttendanceStatus.VACACIONES ||
+          a.status === AttendanceStatus.DESCANSO_MEDICO
+      ).length,
+      pendingDniCount: attendances.filter(
+        (a) => a.requiresManagerApproval || a.notes?.includes("[PENDIENTE_VALIDACION_DNI]")
       ).length,
     };
 

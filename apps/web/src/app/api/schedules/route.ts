@@ -80,6 +80,7 @@ export async function GET(req: Request) {
             select: {
               userSchedules: {
                 where: {
+                  user: { isActive: true },
                   OR: [{ validUntil: null }, { validUntil: { gt: new Date() } }],
                 },
               },

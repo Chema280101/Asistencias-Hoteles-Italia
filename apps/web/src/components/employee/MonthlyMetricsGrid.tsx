@@ -44,7 +44,7 @@ export function MonthlyMetricsGrid({
           />
           <StatCard
             label="Puntualidad"
-            value={`${metrics?.punctualityRate ?? 100}%`}
+            value={metrics && metrics.presents > 0 ? `${metrics.punctualityRate}%` : "0%"}
             subLabel="Ingresos a tiempo"
             icon={Award}
             variant="cyan"

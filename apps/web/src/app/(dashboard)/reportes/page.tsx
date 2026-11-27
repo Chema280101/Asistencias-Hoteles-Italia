@@ -247,6 +247,9 @@ export default function ReportsPage() {
         if (data && Array.isArray(data.dailyBreakdown)) {
           setSummary(data);
         }
+      } else {
+        setSummary(null);
+        toast.error("No se pudieron cargar las métricas del reporte");
       }
 
       if (heatmapRes.ok) {
@@ -704,8 +707,8 @@ export default function ReportsPage() {
               trend={
                 summary.totalRecords > 0
                   ? summary.attendanceRate >= 80
-                    ? { value: 80, label: "Obj", isPositive: true }
-                    : { value: 80, label: "Obj", isPositive: false }
+                    ? { value: "80%", label: "Obj", isPositive: true }
+                    : { value: "80%", label: "Obj", isPositive: false }
                   : undefined
               }
             />
@@ -727,7 +730,7 @@ export default function ReportsPage() {
                   ? {
                       value: Math.round(summary.totalLateMinutes / summary.lateCount),
                       label: "Prom. min",
-                      isPositive: false,
+                      isNeutral: true,
                     }
                   : undefined
               }

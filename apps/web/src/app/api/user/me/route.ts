@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@asistencias/db";
-import { format } from "date-fns";
 import { generateSignedQrPayload } from "@/lib/qrCrypto";
+import { getLocalTodayDate, formatLocalTime } from "@/lib/dateUtils";
 
 export async function GET() {
   const session = await auth();
@@ -45,9 +45,8 @@ export async function GET() {
       return NextResponse.json({ error: "Usuario no encontrado o inactivo" }, { status: 403 });
     }
 
-    // Buscar la asistencia de hoy
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    // Buscar la asistencia de hoy en zona horaria local (America/Lima)
+    const today = getLocalTodayDate();
 
     const todayAttendance = await prisma.attendance.findUnique({
       where: {
@@ -107,18 +106,18 @@ export async function GET() {
       todayAttendance: todayAttendance
         ? {
             id: todayAttendance.id,
-            date: format(todayAttendance.date, "yyyy-MM-dd"),
+            date: todayAttendance.date.toISOString().slice(0, 10),
             entryTime: todayAttendance.entryTime
-              ? format(todayAttendance.entryTime, "HH:mm:ss")
+              ? formatLocalTime(todayAttendance.entryTime, "HH:mm:ss")
               : null,
             exitTime: todayAttendance.exitTime
-              ? format(todayAttendance.exitTime, "HH:mm:ss")
+              ? formatLocalTime(todayAttendance.exitTime, "HH:mm:ss")
               : null,
             entryTime2: todayAttendance.entryTime2
-              ? format(todayAttendance.entryTime2, "HH:mm:ss")
+              ? formatLocalTime(todayAttendance.entryTime2, "HH:mm:ss")
               : null,
             exitTime2: todayAttendance.exitTime2
-              ? format(todayAttendance.exitTime2, "HH:mm:ss")
+              ? formatLocalTime(todayAttendance.exitTime2, "HH:mm:ss")
               : null,
             status: todayAttendance.status,
             lateMinutes: todayAttendance.lateMinutes,

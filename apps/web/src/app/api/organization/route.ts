@@ -55,7 +55,7 @@ export async function GET() {
             select: {
               users: { where: { isActive: true } },
               locations: { where: { isActive: true } },
-              schedules: { where: { isActive: true } },
+              schedules: { where: { isActive: true, isTemplate: false } },
             },
           },
         },
@@ -134,15 +134,37 @@ export async function PATCH(req: Request) {
       ...(settings || {}),
     };
 
-    const updated = await prisma.organization.update({
-      where: { id: session.user.organizationId },
-      data: {
-        name,
-        type,
-        logoUrl: logoUrl !== undefined ? logoUrl : undefined,
-        settings: updatedSettings,
-      },
-    });
+    const [updated, attendancesCount] = await Promise.all([
+      prisma.organization.update({
+        where: { id: session.user.organizationId },
+        data: {
+          name,
+          type,
+          logoUrl: logoUrl !== undefined ? logoUrl : undefined,
+          settings: updatedSettings,
+        },
+        include: {
+          locations: {
+            where: { isActive: true },
+            take: 1,
+          },
+          _count: {
+            select: {
+              users: { where: { isActive: true } },
+              locations: { where: { isActive: true } },
+              schedules: { where: { isActive: true, isTemplate: false } },
+            },
+          },
+        },
+      }),
+      prisma.attendance.count({
+        where: {
+          user: {
+            organizationId: session.user.organizationId,
+          },
+        },
+      }),
+    ]);
 
     await logAuditEvent({
       organizationId: session.user.organizationId,
@@ -155,9 +177,17 @@ export async function PATCH(req: Request) {
       req,
     });
 
+    const orgWithMetrics = {
+      ...updated,
+      _count: {
+        ...updated._count,
+        attendances: attendancesCount,
+      },
+    };
+
     return NextResponse.json({
       success: true,
-      organization: updated,
+      organization: orgWithMetrics,
       message: "Configuración y personalización de empresa actualizada con éxito",
     });
   } catch (error: any) {

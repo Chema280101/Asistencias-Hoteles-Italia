@@ -22,6 +22,7 @@ export async function GET(req: Request) {
   }
 
   const userRole = (session.user as any)?.role;
+  const supervisorLocationId = (session.user as any)?.locationId;
   if (!["ADMIN", "SUPER_ADMIN", "SUPERVISOR"].includes(userRole)) {
     return NextResponse.json({ error: "Permisos insuficientes" }, { status: 403 });
   }
@@ -30,7 +31,9 @@ export async function GET(req: Request) {
   const period = searchParams.get("period") || "MONTH";
   const startDateParam = searchParams.get("startDate");
   const endDateParam = searchParams.get("endDate");
-  const locationId = searchParams.get("locationId");
+  const rawLocationId = searchParams.get("locationId");
+  const locationId =
+    userRole === "SUPERVISOR" && supervisorLocationId ? supervisorLocationId : rawLocationId;
   const departmentId = searchParams.get("departmentId");
   const roleParam = searchParams.get("role");
   const userId = searchParams.get("userId");
@@ -55,10 +58,9 @@ export async function GET(req: Request) {
 
     case "MONTH":
       if (startDateParam && startDateParam.length === 7) {
-        // "YYYY-MM"
-        const baseDate = parseISO(`${startDateParam}-01`);
-        start = startOfMonth(baseDate);
-        end = endOfMonth(baseDate);
+        const [y, m] = startDateParam.split("-").map(Number);
+        start = new Date(Date.UTC(y, m - 1, 1, 0, 0, 0, 0));
+        end = new Date(Date.UTC(y, m, 0, 23, 59, 59, 999));
       } else {
         start = startOfMonth(now);
         end = endOfMonth(now);
@@ -69,9 +71,11 @@ export async function GET(req: Request) {
     case "CUSTOM":
     default:
       if (startDateParam && endDateParam) {
-        start = startOfDay(parseISO(startDateParam));
-        end = endOfDay(parseISO(endDateParam));
-        periodLabel = `Periodo: Del ${format(start, "dd/MM/yyyy")} al ${format(end, "dd/MM/yyyy")}`;
+        const sClean = startDateParam.split("T")[0];
+        const eClean = endDateParam.split("T")[0];
+        start = new Date(`${sClean}T00:00:00.000Z`);
+        end = new Date(`${eClean}T23:59:59.999Z`);
+        periodLabel = `Periodo: Del ${sClean.split("-").reverse().join("/")} al ${eClean.split("-").reverse().join("/")}`;
       } else {
         start = startOfMonth(now);
         end = endOfMonth(now);
@@ -181,11 +185,13 @@ export async function GET(req: Request) {
     const justifiedCount = attendances.filter(
       (a) =>
         a.status === AttendanceStatus.JUSTIFICADO ||
-        a.status === AttendanceStatus.PERMISO
+        a.status === AttendanceStatus.PERMISO ||
+        a.status === AttendanceStatus.VACACIONES ||
+        a.status === AttendanceStatus.DESCANSO_MEDICO
     ).length;
 
     const totalLateMinutes = attendances.reduce(
-      (acc, a) => acc + (a.lateMinutes || 0) + (a.lateMinutes2 || 0),
+      (acc, a) => acc + (a.status === AttendanceStatus.TARDE ? a.lateMinutes || 0 : 0),
       0
     );
 
@@ -194,11 +200,21 @@ export async function GET(req: Request) {
       0
     );
 
+    const totalAttended = presentCount + lateCount;
     const punctualPercentage =
-      totalRecords > 0 ? Math.round((presentCount / (presentCount + lateCount || 1)) * 100) : 100;
+      totalAttended > 0 ? Math.round((presentCount / totalAttended) * 100) : 0;
+
+    const EXEMPT_STATUSES = new Set<AttendanceStatus>([
+      AttendanceStatus.FERIADO,
+      AttendanceStatus.DIA_LIBRE,
+      AttendanceStatus.VACACIONES,
+      AttendanceStatus.DESCANSO_MEDICO,
+      AttendanceStatus.PENDIENTE,
+    ]);
+    const evaluatedRecords = attendances.filter((a) => !EXEMPT_STATUSES.has(a.status)).length;
 
     const attendanceRate =
-      totalRecords > 0 ? Math.round(((presentCount + lateCount) / totalRecords) * 100) : 0;
+      evaluatedRecords > 0 ? Math.round((totalAttended / evaluatedRecords) * 100) : 0;
 
     return NextResponse.json({
       organization,

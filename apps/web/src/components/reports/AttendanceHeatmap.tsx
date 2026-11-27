@@ -519,7 +519,7 @@ export function AttendanceHeatmap({
                   );
                 })}
                 <div className="text-right pr-1 font-mono text-xs font-black text-primary-600 dark:text-primary-400">
-                  {insights.totalEntries || 0}
+                  {displayedHours.reduce((acc, h) => acc + (hourColTotals[h] || 0), 0)}
                 </div>
               </div>
             </div>

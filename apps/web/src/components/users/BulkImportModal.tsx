@@ -24,12 +24,21 @@ import {
   Clock,
   RefreshCw,
   FileCheck,
+  KeyRound,
+  Eye,
+  EyeOff,
+  Copy,
+  Lock,
 } from "lucide-react";
 import { clsx } from "clsx";
 import { ModalShell } from "@/components/ui/ModalShell";
 import { CustomSelect, CustomSelectOption } from "@/components/ui/CustomSelect";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/providers/ToastProvider";
+import {
+  validatePasswordStrength,
+  generateSecureInitialPassword,
+} from "@/lib/passwordPolicy";
 
 interface ParsedUserRow {
   rowNumber: number;
@@ -39,8 +48,17 @@ interface ParsedUserRow {
   documentId?: string;
   phone?: string;
   role: UserRole;
+  password?: string;
   isValid: boolean;
   errors: string[];
+}
+
+interface CreatedCredential {
+  id: string;
+  fullName: string;
+  email: string;
+  role: UserRole;
+  initialPassword: string;
 }
 
 interface LocationOption {
@@ -73,6 +91,12 @@ export function BulkImportModal({
   const [parsedRows, setParsedRows] = useState<ParsedUserRow[]>([]);
   const [defaultLocationId, setDefaultLocationId] = useState<string>("");
   const [defaultScheduleId, setDefaultScheduleId] = useState<string>("");
+  const [passwordMode, setPasswordMode] = useState<"AUTO" | "DEFAULT">("AUTO");
+  const [defaultPassword, setDefaultPassword] = useState<string>("");
+  const [showDefaultPassword, setShowDefaultPassword] = useState<boolean>(false);
+  const [defaultPasswordError, setDefaultPasswordError] = useState<string>("");
+  const [isDownloadingCredentials, setIsDownloadingCredentials] = useState<boolean>(false);
+  const [copiedCredId, setCopiedCredId] = useState<string | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [importResult, setImportResult] = useState<{
@@ -80,6 +104,7 @@ export function BulkImportModal({
     created: number;
     failed: number;
     errors: Array<{ row: number; email: string; error: string }>;
+    createdCredentials?: CreatedCredential[];
   } | null>(null);
 
   useEffect(() => {
@@ -89,6 +114,11 @@ export function BulkImportModal({
       setImportResult(null);
       setIsDragging(false);
       setIsParsing(false);
+      setPasswordMode("AUTO");
+      setDefaultPassword("");
+      setShowDefaultPassword(false);
+      setDefaultPasswordError("");
+      setCopiedCredId(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
   }, [isOpen]);
@@ -130,6 +160,7 @@ export function BulkImportModal({
         { title: "Documento / DNI", width: 18, isRequired: false },
         { title: "Teléfono", width: 18, isRequired: false },
         { title: "Rol", width: 18, isRequired: false },
+        { title: "Contraseña", width: 22, isRequired: false },
       ];
 
       const headerRow = ws.getRow(1);
@@ -160,9 +191,9 @@ export function BulkImportModal({
       };
 
       const sampleData = [
-        ["Juan Carlos", "Pérez Torres", "juan.perez@empresa.com", "72819201", "+51987654321", "EMPLEADO"],
-        ["María Elena", "Gómez Rojas", "maria.gomez@empresa.com", "45128392", "+51912345678", "SUPERVISOR"],
-        ["Carlos Alberto", "Mendoza Ríos", "carlos.mendoza@empresa.com", "78912345", "+51999888777", "EMPLEADO"],
+        ["Juan Carlos", "Pérez Torres", "juan.perez@empresa.com", "72819201", "+51987654321", "EMPLEADO", "PrxJP-2026"],
+        ["María Elena", "Gómez Rojas", "maria.gomez@empresa.com", "45128392", "+51912345678", "SUPERVISOR", "PrxMG-2026"],
+        ["Carlos Alberto", "Mendoza Ríos", "carlos.mendoza@empresa.com", "78912345", "+51999888777", "EMPLEADO", ""],
       ];
 
       sampleData.forEach((rowVals, rIdx) => {
@@ -182,7 +213,7 @@ export function BulkImportModal({
             left: { style: "thin", color: { argb: EXCEL_PALETTE.SLATE_BORDER } },
             right: { style: "thin", color: { argb: EXCEL_PALETTE.SLATE_BORDER } },
           };
-          if (cIdx === 3) cell.numFmt = "@";
+          if (cIdx === 3 || cIdx === 6) cell.numFmt = "@";
         });
       });
 
@@ -217,6 +248,7 @@ export function BulkImportModal({
         ["Documento / DNI", "Opcional (Slate)", "DNI o documento de identidad (8 a 12 caracteres numéricos)."],
         ["Teléfono", "Opcional (Slate)", "Número móvil de contacto (se recomienda incluir código de país, ej: +51)."],
         ["Rol", "Opcional (Slate)", "Valores admitidos: EMPLEADO, SUPERVISOR, ADMIN (por defecto EMPLEADO)."],
+        ["Contraseña", "Opcional (Recomendado)", "Clave inicial (mín. 8 car., 1 número y 1 símbolo, ej: PrxJP-2026). Si se deja vacía, el sistema asignará la clave por defecto o generará una clave segura única automáticamente."],
       ];
 
       instructions.forEach((insRow, iIdx) => {
@@ -302,6 +334,7 @@ export function BulkImportModal({
     const docIdx = headerRow.findIndex((h) => h.includes("doc") || h.includes("dni") || h.includes("ident"));
     const phIdx = headerRow.findIndex((h) => h.includes("tel") || h.includes("cel") || h.includes("phone"));
     const roleIdx = headerRow.findIndex((h) => h.includes("rol") || h.includes("role"));
+    const passIdx = headerRow.findIndex((h) => h.includes("contra") || h.includes("clave") || h.includes("pass"));
 
     const seenEmails = new Set<string>();
     const rows: ParsedUserRow[] = [];
@@ -313,6 +346,7 @@ export function BulkImportModal({
       const email = String((emIdx >= 0 ? row[emIdx] : row[2]) || "").toLowerCase().trim();
       const documentId = docIdx >= 0 && row[docIdx] ? String(row[docIdx]).trim() : undefined;
       const phone = phIdx >= 0 && row[phIdx] ? String(row[phIdx]).trim() : undefined;
+      const password = passIdx >= 0 && row[passIdx] ? String(row[passIdx]).trim() : undefined;
 
       let parsedRole: UserRole = UserRole.EMPLEADO;
       if (roleIdx >= 0 && row[roleIdx]) {
@@ -335,6 +369,13 @@ export function BulkImportModal({
         seenEmails.add(email);
       }
 
+      if (password) {
+        const strength = validatePasswordStrength(password);
+        if (!strength.isValid) {
+          rowErrors.push(strength.errorMessage || "Contraseña inválida");
+        }
+      }
+
       rows.push({
         rowNumber: excelRowNumber,
         firstName,
@@ -343,6 +384,7 @@ export function BulkImportModal({
         documentId: documentId || undefined,
         phone: phone || undefined,
         role: parsedRole,
+        password: password || undefined,
         isValid: rowErrors.length === 0,
         errors: rowErrors,
       });
@@ -459,6 +501,22 @@ export function BulkImportModal({
   const handleExecuteImport = async () => {
     if (validRows.length === 0) return;
 
+    const missingPasswordRows = validRows.filter((r) => !r.password);
+    if (passwordMode === "DEFAULT" && missingPasswordRows.length > 0) {
+      const trimmed = defaultPassword.trim();
+      if (!trimmed) {
+        setDefaultPasswordError("Ingresa una contraseña inicial por defecto o selecciona autogenerar.");
+        toast.error("Debes definir una contraseña inicial por defecto para las filas sin clave.");
+        return;
+      }
+      const strength = validatePasswordStrength(trimmed);
+      if (!strength.isValid) {
+        setDefaultPasswordError(strength.errorMessage || "Contraseña por defecto inválida");
+        toast.error(strength.errorMessage || "Contraseña por defecto inválida");
+        return;
+      }
+    }
+
     setIsSubmitting(true);
     try {
       const payloadUsers = validRows.map((r) => ({
@@ -469,6 +527,7 @@ export function BulkImportModal({
         documentId: r.documentId || null,
         phone: r.phone || null,
         role: r.role,
+        password: r.password || null,
         locationId: defaultLocationId || null,
         scheduleId: defaultScheduleId || null,
       }));
@@ -476,7 +535,11 @@ export function BulkImportModal({
       const res = await fetch("/api/users/bulk/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ users: payloadUsers }),
+        body: JSON.stringify({
+          users: payloadUsers,
+          defaultPassword: passwordMode === "DEFAULT" ? defaultPassword.trim() : null,
+          autoGenerateMissingPasswords: passwordMode === "AUTO",
+        }),
       });
 
       const data = await res.json();
@@ -491,7 +554,7 @@ export function BulkImportModal({
       if (data.failed > 0) {
         toast.warning(`Se crearon ${data.created} colaboradores. ${data.failed} filas tuvieron errores.`);
       } else {
-        toast.success(`Se crearon ${data.created} colaboradores exitosamente.`);
+        toast.success(`Se crearon ${data.created} colaboradores con acceso listo.`);
       }
 
       onSuccess();
@@ -499,6 +562,95 @@ export function BulkImportModal({
       toast.error(err.message || "Error al conectar con el servidor");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleDownloadCredentialsExcel = async () => {
+    const creds = importResult?.createdCredentials;
+    if (!creds || creds.length === 0 || isDownloadingCredentials) return;
+
+    setIsDownloadingCredentials(true);
+    try {
+      const workbook = createPresenxaWorkbook("Credenciales Iniciales de Acceso — Presenxa");
+      const ws = workbook.addWorksheet("Credenciales Iniciales", {
+        views: [{ state: "frozen", ySplit: 1, showGridLines: true }],
+      });
+
+      const headers = [
+        { title: "Colaborador", width: 30 },
+        { title: "Correo Electrónico", width: 34 },
+        { title: "Rol", width: 16 },
+        { title: "Contraseña Inicial", width: 22 },
+        { title: "Recomendación", width: 42 },
+      ];
+
+      const headerRow = ws.getRow(1);
+      headerRow.height = 26;
+      headers.forEach((h, idx) => {
+        const cell = headerRow.getCell(idx + 1);
+        cell.value = h.title.toUpperCase();
+        cell.font = { name: "Segoe UI", size: 9, bold: true, color: { argb: EXCEL_PALETTE.WHITE } };
+        cell.fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: idx === 3 ? EXCEL_PALETTE.EMERALD_PRIMARY : EXCEL_PALETTE.SLATE_HEADER },
+        };
+        cell.alignment = { vertical: "middle", horizontal: "center" };
+        ws.getColumn(idx + 1).width = h.width;
+      });
+
+      creds.forEach((c, rIdx) => {
+        const row = ws.getRow(rIdx + 2);
+        row.height = 21;
+        const vals = [
+          c.fullName,
+          c.email,
+          c.role,
+          c.initialPassword,
+          "Entregar al colaborador; puede cambiarla desde su Portal.",
+        ];
+        vals.forEach((v, cIdx) => {
+          const cell = row.getCell(cIdx + 1);
+          cell.value = v;
+          cell.font = {
+            name: cIdx === 3 ? "Consolas" : "Segoe UI",
+            size: 9.5,
+            bold: cIdx === 0 || cIdx === 3,
+            color: { argb: EXCEL_PALETTE.SLATE_HEADER },
+          };
+          cell.alignment = {
+            vertical: "middle",
+            horizontal: cIdx === 2 || cIdx === 3 ? "center" : "left",
+          };
+          cell.border = {
+            top: { style: "thin", color: { argb: EXCEL_PALETTE.SLATE_BORDER } },
+            bottom: { style: "thin", color: { argb: EXCEL_PALETTE.SLATE_BORDER } },
+            left: { style: "thin", color: { argb: EXCEL_PALETTE.SLATE_BORDER } },
+            right: { style: "thin", color: { argb: EXCEL_PALETTE.SLATE_BORDER } },
+          };
+          if (cIdx === 3) cell.numFmt = "@";
+        });
+      });
+
+      await downloadExcelWorkbook(workbook, "credenciales_iniciales_presenxa.xlsx");
+      toast.success("Excel de credenciales iniciales descargado");
+    } catch (err: any) {
+      console.error("Error generando Excel de credenciales:", err);
+      toast.error("No se pudo generar el Excel de credenciales");
+    } finally {
+      setIsDownloadingCredentials(false);
+    }
+  };
+
+  const handleCopyCredential = async (cred: CreatedCredential) => {
+    try {
+      await navigator.clipboard.writeText(
+        `Correo: ${cred.email}\nContraseña inicial: ${cred.initialPassword}`
+      );
+      setCopiedCredId(cred.id);
+      setTimeout(() => setCopiedCredId((curr) => (curr === cred.id ? null : curr)), 2000);
+    } catch {
+      toast.error("No se pudo copiar al portapapeles");
     }
   };
 
@@ -751,7 +903,7 @@ export function BulkImportModal({
 
             {/* Píldora de formato */}
             <div className="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1.5 rounded-2xl sm:rounded-full bg-surface-100 dark:bg-surface-800 text-[11px] font-mono text-surface-600 dark:text-surface-300 border border-surface-200 dark:border-white/10 text-center leading-relaxed">
-              <span>Columnas: Nombres* • Apellidos* • Correo* • Documento • Teléfono • Rol</span>
+              <span>Columnas: Nombres* • Apellidos* • Correo* • Documento • Teléfono • Rol • Contraseña</span>
             </div>
           </div>
 
@@ -792,6 +944,112 @@ export function BulkImportModal({
               />
             </div>
           </div>
+
+          {/* Control de Contraseña Inicial Obligatoria */}
+          <div className="p-3.5 rounded-2xl bg-surface-50 dark:bg-surface-900/60 border border-surface-200 dark:border-surface-800 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Lock className="w-4 h-4 text-primary-500 shrink-0" />
+                <div>
+                  <p className="text-xs font-bold text-surface-900 dark:text-white">
+                    Contraseña inicial para filas sin clave en el Excel *
+                  </p>
+                  <p className="text-[11px] text-surface-500 dark:text-surface-400">
+                    Todos los colaboradores importados recibirán acceso listo para iniciar sesión.
+                  </p>
+                </div>
+              </div>
+              <div className="inline-flex rounded-xl bg-surface-200/70 dark:bg-surface-800 p-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPasswordMode("AUTO");
+                    setDefaultPasswordError("");
+                  }}
+                  className={clsx(
+                    "px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer",
+                    passwordMode === "AUTO"
+                      ? "bg-white dark:bg-surface-700 text-primary-700 dark:text-primary-300 shadow-xs"
+                      : "text-surface-600 dark:text-surface-400"
+                  )}
+                >
+                  Autogenerar única
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPasswordMode("DEFAULT")}
+                  className={clsx(
+                    "px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer",
+                    passwordMode === "DEFAULT"
+                      ? "bg-white dark:bg-surface-700 text-primary-700 dark:text-primary-300 shadow-xs"
+                      : "text-surface-600 dark:text-surface-400"
+                  )}
+                >
+                  Clave inicial fija
+                </button>
+              </div>
+            </div>
+
+            {passwordMode === "AUTO" ? (
+              <p className="text-[11px] text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2">
+                Se generará una clave segura única (formato <span className="font-mono font-bold">PrxXX-####</span>) para cada colaborador sin contraseña en el Excel. Al finalizar podrás descargar el <strong>Excel de Credenciales Iniciales</strong>.
+              </p>
+            ) : (
+              <div className="space-y-1.5">
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <div className="relative flex-1">
+                    <input
+                      type={showDefaultPassword ? "text" : "password"}
+                      value={defaultPassword}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setDefaultPassword(val);
+                        if (val.trim()) {
+                          const res = validatePasswordStrength(val.trim());
+                          setDefaultPasswordError(res.isValid ? "" : res.errorMessage || "");
+                        } else {
+                          setDefaultPasswordError("");
+                        }
+                      }}
+                      placeholder="Ej: Hotel2026! (mín. 8 car., 1 número y 1 símbolo)"
+                      className={clsx(
+                        "w-full h-10 pl-3.5 pr-10 rounded-xl text-xs font-mono bg-white dark:bg-surface-950 border transition outline-none",
+                        defaultPasswordError
+                          ? "border-danger-500 focus:ring-2 focus:ring-danger-500/20"
+                          : "border-surface-300 dark:border-surface-700 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20"
+                      )}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowDefaultPassword((p) => !p)}
+                      aria-label={showDefaultPassword ? "Ocultar clave" : "Mostrar clave"}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-surface-500 hover:text-surface-800 dark:hover:text-white cursor-pointer"
+                    >
+                      {showDefaultPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const gen = generateSecureInitialPassword();
+                      setDefaultPassword(gen);
+                      setShowDefaultPassword(true);
+                      setDefaultPasswordError("");
+                    }}
+                    className="h-10 px-3.5 rounded-xl text-xs font-bold border bg-primary-50 hover:bg-primary-100 dark:bg-primary-500/10 dark:hover:bg-primary-500/20 text-primary-700 dark:text-primary-300 border-primary-200 dark:border-primary-500/30 flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                  >
+                    <KeyRound className="w-3.5 h-3.5" />
+                    <span>Generar</span>
+                  </button>
+                </div>
+                {defaultPasswordError && (
+                  <p className="text-[11px] text-danger-600 dark:text-danger-400 font-medium">
+                    {defaultPasswordError}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -822,6 +1080,7 @@ export function BulkImportModal({
                   <th className="py-2.5 px-3">Colaborador</th>
                   <th className="py-2.5 px-3">Correo</th>
                   <th className="py-2.5 px-3">Documento</th>
+                  <th className="py-2.5 px-3">Contraseña</th>
                   <th className="py-2.5 px-3 text-right">Estado</th>
                 </tr>
               </thead>
@@ -843,6 +1102,21 @@ export function BulkImportModal({
                     </td>
                     <td className="py-2 px-3 font-mono text-surface-500 text-[11px]">
                       {row.documentId || "—"}
+                    </td>
+                    <td className="py-2 px-3 text-[11px]">
+                      {row.password ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                          Excel
+                        </span>
+                      ) : passwordMode === "DEFAULT" ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold bg-cyan-500/10 text-cyan-700 dark:text-cyan-300">
+                          Inicial fija
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-mono">
+                          Auto
+                        </span>
+                      )}
                     </td>
                     <td className="py-2 px-3 text-right">
                       {row.isValid ? (
@@ -910,6 +1184,82 @@ export function BulkImportModal({
                 </p>
               </div>
             </>
+          )}
+
+          {importResult.createdCredentials && importResult.createdCredentials.length > 0 && (
+            <div className="text-left mt-4 p-4 rounded-2xl bg-primary-50/70 dark:bg-primary-950/20 border border-primary-200/80 dark:border-primary-500/30 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <KeyRound className="w-4 h-4 text-primary-600 dark:text-primary-400 shrink-0" />
+                  <div>
+                    <p className="text-xs font-bold text-surface-900 dark:text-white">
+                      Credenciales Iniciales de Acceso ({importResult.createdCredentials.length})
+                    </p>
+                    <p className="text-[11px] text-surface-600 dark:text-surface-400">
+                      Descarga este Excel ahora para entregar las claves iniciales a tus colaboradores.
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  onClick={handleDownloadCredentialsExcel}
+                  disabled={isDownloadingCredentials}
+                  icon={
+                    isDownloadingCredentials ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Download className="w-3.5 h-3.5" />
+                    )
+                  }
+                >
+                  Descargar Credenciales (.xlsx)
+                </Button>
+              </div>
+
+              <div className="border border-surface-200 dark:border-surface-800 rounded-xl overflow-auto max-h-48 bg-white dark:bg-surface-950/60">
+                <table className="w-full text-[11px] text-left min-w-[440px]">
+                  <thead className="sticky top-0 bg-surface-100 dark:bg-surface-900 border-b border-surface-200 dark:border-surface-800 text-surface-500 uppercase font-bold">
+                    <tr>
+                      <th className="py-2 px-3">Colaborador</th>
+                      <th className="py-2 px-3">Correo</th>
+                      <th className="py-2 px-3">Contraseña Inicial</th>
+                      <th className="py-2 px-2 text-right">Copiar</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-surface-200/70 dark:divide-surface-800/70">
+                    {importResult.createdCredentials.map((cred) => (
+                      <tr key={cred.id}>
+                        <td className="py-1.5 px-3 font-semibold text-surface-900 dark:text-white">
+                          {cred.fullName}
+                        </td>
+                        <td className="py-1.5 px-3 font-mono text-surface-600 dark:text-surface-300">
+                          {cred.email}
+                        </td>
+                        <td className="py-1.5 px-3 font-mono font-bold text-primary-700 dark:text-primary-300">
+                          {cred.initialPassword}
+                        </td>
+                        <td className="py-1.5 px-2 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleCopyCredential(cred)}
+                            title="Copiar correo y contraseña"
+                            className="p-1 rounded-lg hover:bg-surface-100 dark:hover:bg-white/10 text-surface-500 hover:text-primary-600 dark:hover:text-primary-400 cursor-pointer"
+                          >
+                            {copiedCredId === cred.id ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-500" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           )}
 
           {importResult.errors && importResult.errors.length > 0 && (
