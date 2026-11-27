@@ -40,11 +40,14 @@ jobs:
       - name: 🔄 Sync Capacitor Android
         run: pnpm --filter @asistencias/web exec cap sync android
 
+      - name: ⚙️ Setup Gradle Cache
+        uses: gradle/actions/setup-gradle@v4
+
       - name: 🔨 Build Android Debug APK
         working-directory: apps/web/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: 📤 Upload APK Artifact
         uses: actions/upload-artifact@v4

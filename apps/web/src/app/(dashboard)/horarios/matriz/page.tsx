@@ -519,13 +519,18 @@ export default function MatrizRotacionPage() {
                     <div className="pt-2 border-t border-surface-100 dark:border-surface-800 flex items-center justify-between gap-3">
                       <div>
                         <span className="text-[11px] font-bold uppercase text-surface-500 dark:text-surface-400">Turno asignado</span>
-                        <div className="flex items-center gap-2 mt-0.5">
+                        <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
                           <span className="font-semibold text-xs text-surface-900 dark:text-white">
                             {shiftData.schedule?.name || (shiftData.isRestDay ? "Descanso" : "Sin turno")}
                           </span>
                           {shiftData.schedule && (
                             <span className="font-mono text-[11px] text-surface-500 dark:text-surface-400">
                               ({String(shiftData.schedule.entryHour).padStart(2, "0")}:{String(shiftData.schedule.entryMinute).padStart(2, "0")} - {String(shiftData.schedule.exitHour).padStart(2, "0")}:{String(shiftData.schedule.exitMinute).padStart(2, "0")})
+                            </span>
+                          )}
+                          {shiftData.overrideDepartment && (
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/50">
+                              {shiftData.overrideDepartment.name}
                             </span>
                           )}
                         </div>
@@ -556,13 +561,25 @@ export default function MatrizRotacionPage() {
                           </button>
                         </div>
                         <select
+                          aria-label="Área de cobertura opcional"
+                          value={editingDeptId || shiftData.overrideDepartment?.id || ""}
+                          onChange={(e) => setEditingDeptId(e.target.value)}
+                          className="w-full text-[11px] bg-white dark:bg-surface-900 text-surface-700 dark:text-surface-200 border border-surface-200 dark:border-surface-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-primary-500/30 cursor-pointer"
+                        >
+                          <option value="">Área habitual ({user.department?.name || "General"})</option>
+                          {departments.map((d) => (
+                            <option key={d.id} value={d.id}>Cubrir: {d.name}</option>
+                          ))}
+                        </select>
+                        <select
                           className="w-full text-xs bg-white dark:bg-surface-900 text-surface-900 dark:text-white border border-surface-200 dark:border-surface-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-primary-500/30 cursor-pointer"
                           onChange={(e) => {
                             const val = e.target.value;
+                            const deptChoice = editingDeptId || shiftData.overrideDepartment?.id || null;
                             if (val === "__DAY_OFF__") {
-                              updateShift(user.id, activeDay, null, true);
+                              updateShift(user.id, activeDay, null, true, null);
                             } else {
-                              updateShift(user.id, activeDay, val, false);
+                              updateShift(user.id, activeDay, val, false, deptChoice);
                             }
                             setEditingCell(null);
                           }}

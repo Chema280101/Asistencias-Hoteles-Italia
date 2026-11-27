@@ -64,6 +64,14 @@ export interface AttendanceRecordItem {
     name: string;
     address?: string | null;
   };
+  location2?: {
+    id: string;
+    name: string;
+  } | null;
+  department?: {
+    id: string;
+    name: string;
+  } | null;
   kiosk?: {
     id: string;
     name: string;
@@ -522,7 +530,11 @@ export function AttendanceMobileCard({
   const isPendingDni = isRecordPendingDni(record);
   const entryFormatted = record.entryTime ? format(new Date(record.entryTime), "hh:mm a") : "-";
   const exitFormatted = record.exitTime ? format(new Date(record.exitTime), "hh:mm a") : null;
-  const locationLabel = record.location?.name || record.kiosk?.location?.name || "Sede Principal";
+  const primaryLoc = record.location?.name || record.kiosk?.location?.name || "Sede Principal";
+  const locationLabel =
+    record.location2?.name && record.location2.name !== primaryLoc
+      ? `${primaryLoc} / ${record.location2.name}`
+      : primaryLoc;
 
   return (
     <div
@@ -695,8 +707,17 @@ export function AttendanceDesktopRow({
       </DataTableCell>
 
       <DataTableCell>
-        <div className="text-surface-800 dark:text-surface-200 font-medium truncate max-w-[150px]">
-          {record.location?.name || "Miraflores Central"}
+        <div
+          className="text-surface-800 dark:text-surface-200 font-medium truncate max-w-[180px]"
+          title={
+            record.location2?.name && record.location2.name !== record.location?.name
+              ? `Tramo 1: ${record.location?.name || "Sede"} · Tramo 2: ${record.location2.name}`
+              : record.location?.name || "Sede Principal"
+          }
+        >
+          {record.location2?.name && record.location2.name !== record.location?.name
+            ? `${record.location?.name || "Sede"} / ${record.location2.name}`
+            : record.location?.name || "Miraflores Central"}
         </div>
         <div
           className={`text-[11px] font-mono flex items-center space-x-1 ${

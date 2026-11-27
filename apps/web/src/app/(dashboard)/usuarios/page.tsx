@@ -804,12 +804,28 @@ function UsersPageContent() {
 
                         <div className="p-2 rounded-xl bg-surface-50 dark:bg-surface-950 border border-surface-200/60 dark:border-surface-800/60">
                           <span className="text-[11px] uppercase font-bold text-surface-400">Sede & Dpto.</span>
-                          <div className="font-semibold text-surface-900 dark:text-white mt-0.5 truncate">
-                            {user.location?.name || "Sin sede"}
+                          <div className="font-semibold text-surface-900 dark:text-white mt-0.5 flex items-center gap-1 min-w-0">
+                            <span className="truncate">{user.location?.name || "Sin sede"}</span>
+                            {Boolean(user.additionalLocations?.length) && (
+                              <span
+                                title={`Sedes adicionales: ${user.additionalLocations!.map((al) => al.location.name).join(", ")}`}
+                                className="shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-500/30"
+                              >
+                                +{user.additionalLocations!.length}
+                              </span>
+                            )}
                           </div>
-                          <span className="text-[11px] text-surface-500 dark:text-surface-400 truncate block">
-                            {user.department?.name || "General"}
-                          </span>
+                          <div className="text-[11px] text-surface-500 dark:text-surface-400 flex items-center gap-1 min-w-0">
+                            <span className="truncate">{user.department?.name || "General"}</span>
+                            {Boolean(user.additionalDepartments?.length) && (
+                              <span
+                                title={`Áreas secundarias: ${user.additionalDepartments!.map((ad) => ad.department.name).join(", ")}`}
+                                className="shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30"
+                              >
+                                +{user.additionalDepartments!.length}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
 
@@ -910,15 +926,33 @@ function UsersPageContent() {
 
                     <DataTableCell>
                       <RoleBadge role={user.role} size="sm" />
-                      <p className="text-[11px] text-surface-500 dark:text-surface-400 mt-0.5 truncate max-w-[130px] font-medium" title={user.department?.name || "Sin departamento"}>
-                        {user.department?.name || (user.role === UserRole.EMPLEADO ? "Sin departamento" : "General")}
-                      </p>
+                      <div className="flex items-center gap-1 mt-0.5 max-w-[165px]">
+                        <p className="text-[11px] text-surface-500 dark:text-surface-400 truncate font-medium" title={user.department?.name || "Sin departamento"}>
+                          {user.department?.name || (user.role === UserRole.EMPLEADO ? "Sin departamento" : "General")}
+                        </p>
+                        {Boolean(user.additionalDepartments?.length) && (
+                          <span
+                            title={`Áreas secundarias: ${user.additionalDepartments!.map((ad) => ad.department.name).join(", ")}`}
+                            className="shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30"
+                          >
+                            +{user.additionalDepartments!.length}
+                          </span>
+                        )}
+                      </div>
                     </DataTableCell>
 
                     <DataTableCell>
                       <div className="flex items-center gap-1.5 text-surface-700 dark:text-surface-300">
                         <MapPin className="w-3.5 h-3.5 text-surface-500 dark:text-surface-500 shrink-0" />
                         <span className="truncate">{user.location?.name || "Sin asignar"}</span>
+                        {Boolean(user.additionalLocations?.length) && (
+                          <span
+                            title={`Sedes adicionales: ${user.additionalLocations!.map((al) => al.location.name).join(", ")}`}
+                            className="shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-500/30"
+                          >
+                            +{user.additionalLocations!.length}
+                          </span>
+                        )}
                       </div>
                     </DataTableCell>
 

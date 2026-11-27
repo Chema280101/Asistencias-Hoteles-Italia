@@ -36,6 +36,7 @@ interface ScheduleItem {
   exitHour2?: number | null;
   exitMinute2?: number | null;
   toleranceMinutes2?: number | null;
+  dailyRules?: Record<string, any> | null;
   isActive: boolean;
   locationId?: string | null;
   location?: {
@@ -440,6 +441,11 @@ export default function SchedulesPage() {
                           {isNightShift && !sch.isSplit && (
                             <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">Nocturno</span>
                           )}
+                          {sch.dailyRules && Object.keys(sch.dailyRules).length > 0 && (
+                            <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-violet-50 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-500/30">
+                              Horas por día
+                            </span>
+                          )}
                         </div>
                         <p className="text-xs text-surface-500 dark:text-surface-400 mt-1">
                           Sede: <span className="text-surface-800 dark:text-surface-200 font-medium">{sch.location ? sch.location.name : "Global"}</span> • Jornada neta: <span className={`font-semibold ${
@@ -455,7 +461,7 @@ export default function SchedulesPage() {
                           icon={<Edit2 className="w-4 h-4" />}
                           onClick={() => {
                             setEditingSchedule({
-                              id: sch.id, name: sch.name, workdaysMask: sch.workdaysMask, entryHour: sch.entryHour, entryMinute: sch.entryMinute, exitHour: sch.exitHour, exitMinute: sch.exitMinute, toleranceMinutes: sch.toleranceMinutes, isSplit: sch.isSplit, entryHour2: sch.entryHour2, entryMinute2: sch.entryMinute2, exitHour2: sch.exitHour2, exitMinute2: sch.exitMinute2, toleranceMinutes2: sch.toleranceMinutes2, locationId: sch.location?.id || sch.locationId || null, isTemplate: sch.isTemplate || false, isActive: sch.isActive,
+                              id: sch.id, name: sch.name, workdaysMask: sch.workdaysMask, entryHour: sch.entryHour, entryMinute: sch.entryMinute, exitHour: sch.exitHour, exitMinute: sch.exitMinute, toleranceMinutes: sch.toleranceMinutes, isSplit: sch.isSplit, entryHour2: sch.entryHour2, entryMinute2: sch.entryMinute2, exitHour2: sch.exitHour2, exitMinute2: sch.exitMinute2, toleranceMinutes2: sch.toleranceMinutes2, dailyRules: sch.dailyRules || null, locationId: sch.location?.id || sch.locationId || null, isTemplate: sch.isTemplate || false, isActive: sch.isActive,
                             });
                             setIsModalOpen(true);
                           }}
@@ -775,7 +781,7 @@ export default function SchedulesPage() {
                               icon={<Edit2 className="w-3.5 h-3.5" />}
                               onClick={() => {
                                 setEditingSchedule({
-                                  id: sch.id, name: sch.name, workdaysMask: sch.workdaysMask, entryHour: sch.entryHour, entryMinute: sch.entryMinute, exitHour: sch.exitHour, exitMinute: sch.exitMinute, toleranceMinutes: sch.toleranceMinutes, isSplit: sch.isSplit, entryHour2: sch.entryHour2, entryMinute2: sch.entryMinute2, exitHour2: sch.exitHour2, exitMinute2: sch.exitMinute2, toleranceMinutes2: sch.toleranceMinutes2, locationId: sch.location?.id || sch.locationId || null, isTemplate: sch.isTemplate || false, isActive: sch.isActive,
+                                  id: sch.id, name: sch.name, workdaysMask: sch.workdaysMask, entryHour: sch.entryHour, entryMinute: sch.entryMinute, exitHour: sch.exitHour, exitMinute: sch.exitMinute, toleranceMinutes: sch.toleranceMinutes, isSplit: sch.isSplit, entryHour2: sch.entryHour2, entryMinute2: sch.entryMinute2, exitHour2: sch.exitHour2, exitMinute2: sch.exitMinute2, toleranceMinutes2: sch.toleranceMinutes2, dailyRules: sch.dailyRules || null, locationId: sch.location?.id || sch.locationId || null, isTemplate: sch.isTemplate || false, isActive: sch.isActive,
                                 });
                                 setIsModalOpen(true);
                               }}
@@ -948,7 +954,7 @@ export default function SchedulesPage() {
                               icon={<Edit2 className="w-3.5 h-3.5" />}
                               onClick={() => {
                                 setEditingSchedule({
-                                  id: sch.id, name: sch.name, workdaysMask: sch.workdaysMask, entryHour: sch.entryHour, entryMinute: sch.entryMinute, exitHour: sch.exitHour, exitMinute: sch.exitMinute, toleranceMinutes: sch.toleranceMinutes, isSplit: sch.isSplit, entryHour2: sch.entryHour2, entryMinute2: sch.entryMinute2, exitHour2: sch.exitHour2, exitMinute2: sch.exitMinute2, toleranceMinutes2: sch.toleranceMinutes2, locationId: sch.location?.id || sch.locationId || null, isTemplate: sch.isTemplate || false, isActive: sch.isActive,
+                                  id: sch.id, name: sch.name, workdaysMask: sch.workdaysMask, entryHour: sch.entryHour, entryMinute: sch.entryMinute, exitHour: sch.exitHour, exitMinute: sch.exitMinute, toleranceMinutes: sch.toleranceMinutes, isSplit: sch.isSplit, entryHour2: sch.entryHour2, entryMinute2: sch.entryMinute2, exitHour2: sch.exitHour2, exitMinute2: sch.exitMinute2, toleranceMinutes2: sch.toleranceMinutes2, dailyRules: sch.dailyRules || null, locationId: sch.location?.id || sch.locationId || null, isTemplate: sch.isTemplate || false, isActive: sch.isActive,
                                 });
                                 setIsModalOpen(true);
                               }}
