@@ -194,6 +194,72 @@ describe("Turnos Nocturnos y Dinámicos por Empresa (Hoteles 24/7)", () => {
     const expectedExit = buildZonedDateTime("2026-11-17", 4, 30, "America/Lima");
     expect(scheduledExit.getTime()).toBe(expectedExit.getTime());
   });
+
+  it("resuelve reglas personalizadas por día de la semana (dailyRules) en horarios particulares", () => {
+    const customWeeklySchedule: {
+      id: string;
+      name: string;
+      workdaysMask: number;
+      entryHour: number;
+      entryMinute: number;
+      exitHour: number;
+      exitMinute: number;
+      crossesMidnight?: boolean;
+      dailyRules: Record<string, { entryHour: number; entryMinute: number; exitHour: number; exitMinute: number }>;
+    } = {
+      id: "custom-1",
+      name: "Horario Especial Juan",
+      workdaysMask: 1 | 2 | 8, // Lun, Mar, Jue
+      entryHour: 9,
+      entryMinute: 0,
+      exitHour: 18,
+      exitMinute: 0,
+      dailyRules: {
+        "1": { entryHour: 8, entryMinute: 0, exitHour: 14, exitMinute: 0 }, // Lunes 08:00-14:00
+        "2": { entryHour: 22, entryMinute: 0, exitHour: 6, exitMinute: 0 }, // Martes nocturno 22:00-06:00
+      },
+    };
+
+    // Lunes 2026-11-16 -> aplica regla de Lunes (08:00-14:00)
+    const mon = resolveEffectiveSchedule({
+      dateStr: "2026-11-16",
+      shiftOverride: null,
+      userSchedules: [{ schedule: customWeeklySchedule }],
+    });
+    expect(mon.isDayOff).toBe(false);
+    expect(mon.schedule?.entryHour).toBe(8);
+    expect(mon.schedule?.exitHour).toBe(14);
+    expect(mon.schedule?.crossesMidnight).toBe(false);
+
+    // Martes 2026-11-17 -> aplica regla de Martes (22:00-06:00 nocturno)
+    const tue = resolveEffectiveSchedule({
+      dateStr: "2026-11-17",
+      shiftOverride: null,
+      userSchedules: [{ schedule: customWeeklySchedule }],
+    });
+    expect(tue.schedule?.entryHour).toBe(22);
+    expect(tue.schedule?.exitHour).toBe(6);
+    expect(tue.schedule?.crossesMidnight).toBe(true);
+
+    // Miércoles 2026-11-18 -> día libre según workdaysMask
+    const wed = resolveEffectiveSchedule({
+      dateStr: "2026-11-18",
+      shiftOverride: null,
+      userSchedules: [{ schedule: customWeeklySchedule }],
+    });
+    expect(wed.isDayOff).toBe(true);
+    expect(wed.schedule).toBeNull();
+
+    // Jueves 2026-11-19 -> sin regla específica, hereda horario base (09:00-18:00)
+    const thu = resolveEffectiveSchedule({
+      dateStr: "2026-11-19",
+      shiftOverride: null,
+      userSchedules: [{ schedule: customWeeklySchedule }],
+    });
+    expect(thu.isDayOff).toBe(false);
+    expect(thu.schedule?.entryHour).toBe(9);
+    expect(thu.schedule?.exitHour).toBe(18);
+  });
 });
 
 describe("Adaptador de Almacenamiento Cloud (S3/R2 + Fallback Base64)", () => {

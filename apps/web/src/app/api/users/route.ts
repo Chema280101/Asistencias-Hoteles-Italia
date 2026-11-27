@@ -36,6 +36,8 @@ const CreateUserSchema = z.object({
   scheduleId: optionalUuidOrNull,
   nfcCardUid: z.string().optional().nullable(),
   departmentId: optionalUuidOrNull,
+  additionalLocationIds: z.array(z.string().uuid()).optional(),
+  additionalDepartmentIds: z.array(z.string().uuid()).optional(),
 });
 
 function buildUsersWhereClause(
@@ -51,25 +53,47 @@ function buildUsersWhereClause(
   const isActiveParam = searchParams.get("isActive");
 
   const where: any = { organizationId };
+  const andFilters: any[] = [];
 
-  if (userRole === "SUPERVISOR" && supervisorLocationId) {
-    where.locationId = supervisorLocationId;
-  } else if (locationId) {
-    where.locationId = locationId;
+  const effectiveLocationId =
+    userRole === "SUPERVISOR" && supervisorLocationId
+      ? supervisorLocationId
+      : locationId && locationId !== "ALL"
+        ? locationId
+        : null;
+
+  if (effectiveLocationId) {
+    andFilters.push({
+      OR: [
+        { locationId: effectiveLocationId },
+        { additionalLocations: { some: { locationId: effectiveLocationId } } },
+      ],
+    });
   }
 
   if (departmentId && departmentId !== "ALL") {
-    where.departmentId = departmentId;
+    andFilters.push({
+      OR: [
+        { departmentId },
+        { additionalDepartments: { some: { departmentId } } },
+      ],
+    });
   }
 
   if (search) {
-    where.OR = [
-      { firstName: { contains: search, mode: "insensitive" } },
-      { lastName: { contains: search, mode: "insensitive" } },
-      { email: { contains: search, mode: "insensitive" } },
-      { documentId: { contains: search, mode: "insensitive" } },
-      { nfcCardUid: { contains: search, mode: "insensitive" } },
-    ];
+    andFilters.push({
+      OR: [
+        { firstName: { contains: search, mode: "insensitive" } },
+        { lastName: { contains: search, mode: "insensitive" } },
+        { email: { contains: search, mode: "insensitive" } },
+        { documentId: { contains: search, mode: "insensitive" } },
+        { nfcCardUid: { contains: search, mode: "insensitive" } },
+      ],
+    });
+  }
+
+  if (andFilters.length > 0) {
+    where.AND = andFilters;
   }
 
   if (role && Object.values(UserRole).includes(role)) {
@@ -128,13 +152,31 @@ export async function GET(req: Request) {
     const filterLocationId = searchParams.get("locationId");
     const filterDepartmentId = searchParams.get("departmentId");
     const baseOrgWhere: any = { organizationId: session.user.organizationId };
-    if (userRole === "SUPERVISOR" && supervisorLocationId) {
-      baseOrgWhere.locationId = supervisorLocationId;
-    } else if (filterLocationId && filterLocationId !== "ALL") {
-      baseOrgWhere.locationId = filterLocationId;
+    const baseAnd: any[] = [];
+    const baseLocId =
+      userRole === "SUPERVISOR" && supervisorLocationId
+        ? supervisorLocationId
+        : filterLocationId && filterLocationId !== "ALL"
+          ? filterLocationId
+          : null;
+    if (baseLocId) {
+      baseAnd.push({
+        OR: [
+          { locationId: baseLocId },
+          { additionalLocations: { some: { locationId: baseLocId } } },
+        ],
+      });
     }
     if (filterDepartmentId && filterDepartmentId !== "ALL") {
-      baseOrgWhere.departmentId = filterDepartmentId;
+      baseAnd.push({
+        OR: [
+          { departmentId: filterDepartmentId },
+          { additionalDepartments: { some: { departmentId: filterDepartmentId } } },
+        ],
+      });
+    }
+    if (baseAnd.length > 0) {
+      baseOrgWhere.AND = baseAnd;
     }
 
     const [users, total, orgTotal, orgActive, orgEmployees, orgSupervisors, orgValidQrs] =
@@ -164,6 +206,12 @@ export async function GET(req: Request) {
             departmentId: true,
             department: {
               select: { id: true, name: true },
+            },
+            additionalLocations: {
+              select: { location: { select: { id: true, name: true } } },
+            },
+            additionalDepartments: {
+              select: { department: { select: { id: true, name: true } } },
             },
             userSchedules: {
               where: {
@@ -363,6 +411,44 @@ export async function POST(req: Request) {
             validFrom: getLocalTodayDate(new Date(), DEFAULT_TIMEZONE),
           },
         });
+      }
+
+      // Asignar sedes secundarias (solo de la misma organización y distintas a la principal)
+      if (data.additionalLocationIds && data.additionalLocationIds.length > 0) {
+        const extraLocIds = Array.from(
+          new Set(data.additionalLocationIds.filter((lid) => lid !== targetLocationId))
+        );
+        if (extraLocIds.length > 0) {
+          const validLocs = await tx.location.findMany({
+            where: { id: { in: extraLocIds }, organizationId: session.user.organizationId },
+            select: { id: true },
+          });
+          if (validLocs.length > 0) {
+            await tx.userLocation.createMany({
+              data: validLocs.map((l) => ({ userId: user.id, locationId: l.id })),
+              skipDuplicates: true,
+            });
+          }
+        }
+      }
+
+      // Asignar áreas secundarias (solo de la misma organización y distintas a la principal)
+      if (data.additionalDepartmentIds && data.additionalDepartmentIds.length > 0) {
+        const extraDeptIds = Array.from(
+          new Set(data.additionalDepartmentIds.filter((did) => did !== data.departmentId))
+        );
+        if (extraDeptIds.length > 0) {
+          const validDepts = await tx.department.findMany({
+            where: { id: { in: extraDeptIds }, organizationId: session.user.organizationId },
+            select: { id: true },
+          });
+          if (validDepts.length > 0) {
+            await tx.userDepartment.createMany({
+              data: validDepts.map((d) => ({ userId: user.id, departmentId: d.id })),
+              skipDuplicates: true,
+            });
+          }
+        }
       }
 
       return user;

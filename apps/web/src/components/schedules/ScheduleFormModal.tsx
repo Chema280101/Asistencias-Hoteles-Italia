@@ -8,6 +8,20 @@ import { FormField, getFormInputClass } from "@/components/ui/FormField";
 import { Button } from "@/components/ui/Button";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 
+export interface DailyScheduleRuleInput {
+  entryHour: number;
+  entryMinute: number;
+  exitHour: number;
+  exitMinute: number;
+  toleranceMinutes?: number | null;
+  isSplit?: boolean;
+  entryHour2?: number | null;
+  entryMinute2?: number | null;
+  exitHour2?: number | null;
+  exitMinute2?: number | null;
+  toleranceMinutes2?: number | null;
+}
+
 export interface ScheduleFormData {
   id?: string;
   name: string;
@@ -23,6 +37,7 @@ export interface ScheduleFormData {
   exitHour2?: number | null;
   exitMinute2?: number | null;
   toleranceMinutes2?: number | null;
+  dailyRules?: Record<string, DailyScheduleRuleInput> | null;
   locationId?: string | null;
   isTemplate?: boolean;
   isActive?: boolean;
@@ -72,6 +87,12 @@ export function ScheduleFormModal({
   // Template flag
   const [isTemplate, setIsTemplate] = useState(false);
 
+  // Per-day custom hours (Horario súper particular)
+  const [useDailyRules, setUseDailyRules] = useState(false);
+  const [dailyTimeMap, setDailyTimeMap] = useState<
+    Record<string, { entry: string; exit: string; isSplit: boolean; entry2: string; exit2: string }>
+  >({});
+
   const [nameError, setNameError] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -117,6 +138,35 @@ export function ScheduleFormModal({
       setToleranceMinutes2(initialData.toleranceMinutes2 ?? 10);
       setLocationId(initialData.locationId || "");
       setIsTemplate(initialData.isTemplate || false);
+
+      const rawDaily = initialData.dailyRules;
+      if (rawDaily && typeof rawDaily === "object" && Object.keys(rawDaily).length > 0) {
+        setUseDailyRules(true);
+        const mapped: Record<
+          string,
+          { entry: string; exit: string; isSplit: boolean; entry2: string; exit2: string }
+        > = {};
+        for (const [bitKey, rule] of Object.entries(rawDaily)) {
+          if (!rule) continue;
+          mapped[bitKey] = {
+            entry: `${String(rule.entryHour).padStart(2, "0")}:${String(rule.entryMinute || 0).padStart(2, "0")}`,
+            exit: `${String(rule.exitHour).padStart(2, "0")}:${String(rule.exitMinute || 0).padStart(2, "0")}`,
+            isSplit: Boolean(rule.isSplit),
+            entry2:
+              rule.entryHour2 !== null && rule.entryHour2 !== undefined
+                ? `${String(rule.entryHour2).padStart(2, "0")}:${String(rule.entryMinute2 || 0).padStart(2, "0")}`
+                : "15:00",
+            exit2:
+              rule.exitHour2 !== null && rule.exitHour2 !== undefined
+                ? `${String(rule.exitHour2).padStart(2, "0")}:${String(rule.exitMinute2 || 0).padStart(2, "0")}`
+                : "19:00",
+          };
+        }
+        setDailyTimeMap(mapped);
+      } else {
+        setUseDailyRules(false);
+        setDailyTimeMap({});
+      }
     } else {
       setName("");
       setWorkdaysMask(31);
@@ -129,6 +179,8 @@ export function ScheduleFormModal({
       setToleranceMinutes2(10);
       setLocationId("");
       setIsTemplate(false);
+      setUseDailyRules(false);
+      setDailyTimeMap({});
     }
     setNameError("");
     setError("");
@@ -208,6 +260,57 @@ export function ScheduleFormModal({
       xM2 = parsedXM2;
     }
 
+    let builtDailyRules: Record<string, DailyScheduleRuleInput> | null = null;
+    if (useDailyRules) {
+      builtDailyRules = {};
+      for (const day of DAYS_OF_WEEK) {
+        if ((workdaysMask & day.bit) === 0) continue;
+        const bitKey = String(day.bit);
+        const cfg = dailyTimeMap[bitKey] || {
+          entry: entryTime,
+          exit: exitTime,
+          isSplit,
+          entry2: entryTime2,
+          exit2: exitTime2,
+        };
+        const [dEH, dEM] = cfg.entry.split(":").map(Number);
+        const [dXH, dXM] = cfg.exit.split(":").map(Number);
+        if (Number.isNaN(dEH) || Number.isNaN(dEM) || Number.isNaN(dXH) || Number.isNaN(dXM)) {
+          setError(`Por favor ingresa horas válidas para ${day.fullLabel}.`);
+          return;
+        }
+        let dEH2: number | null = null;
+        let dEM2: number | null = null;
+        let dXH2: number | null = null;
+        let dXM2: number | null = null;
+        if (cfg.isSplit) {
+          const [pEH2, pEM2] = cfg.entry2.split(":").map(Number);
+          const [pXH2, pXM2] = cfg.exit2.split(":").map(Number);
+          if (Number.isNaN(pEH2) || Number.isNaN(pEM2) || Number.isNaN(pXH2) || Number.isNaN(pXM2)) {
+            setError(`Por favor ingresa horas válidas para el Tramo 2 de ${day.fullLabel}.`);
+            return;
+          }
+          dEH2 = pEH2;
+          dEM2 = pEM2;
+          dXH2 = pXH2;
+          dXM2 = pXM2;
+        }
+        builtDailyRules[bitKey] = {
+          entryHour: dEH,
+          entryMinute: dEM,
+          exitHour: dXH,
+          exitMinute: dXM,
+          toleranceMinutes: Number(toleranceMinutes) || 0,
+          isSplit: cfg.isSplit,
+          entryHour2: dEH2,
+          entryMinute2: dEM2,
+          exitHour2: dXH2,
+          exitMinute2: dXM2,
+          toleranceMinutes2: cfg.isSplit ? Number(toleranceMinutes2) || 0 : null,
+        };
+      }
+    }
+
     setIsSubmitting(true);
     try {
       const success = await onSave({
@@ -225,6 +328,7 @@ export function ScheduleFormModal({
         exitHour2: xH2,
         exitMinute2: xM2,
         toleranceMinutes2: isSplit ? Number(toleranceMinutes2) || 0 : null,
+        dailyRules: builtDailyRules,
         locationId: locationId || null,
         isTemplate,
       });
@@ -588,6 +692,128 @@ export function ScheduleFormModal({
               </div>
             </div>
           )}
+
+          {/* Horas personalizadas por día de la semana */}
+          <div className="md:col-span-2 p-4 rounded-2xl bg-surface-50 dark:bg-white/5 border border-surface-200 dark:border-white/10 space-y-3">
+            <div className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                id="useDailyRules"
+                checked={useDailyRules}
+                onChange={(e) => {
+                  const enabled = e.target.checked;
+                  setUseDailyRules(enabled);
+                  if (enabled) {
+                    setDailyTimeMap((prev) => {
+                      const next = { ...prev };
+                      for (const day of DAYS_OF_WEEK) {
+                        const k = String(day.bit);
+                        if (!next[k]) {
+                          next[k] = {
+                            entry: entryTime,
+                            exit: exitTime,
+                            isSplit,
+                            entry2: entryTime2,
+                            exit2: exitTime2,
+                          };
+                        }
+                      }
+                      return next;
+                    });
+                  }
+                }}
+                className="mt-0.5 w-5 h-5 rounded-md bg-white dark:bg-surface-850 border-surface-300 dark:border-white/20 text-primary-500 focus:ring-primary-500/20 cursor-pointer"
+              />
+              <label htmlFor="useDailyRules" className="text-sm text-surface-700 dark:text-surface-300 font-medium cursor-pointer select-none flex-1">
+                <span className="block text-surface-900 dark:text-white font-semibold">
+                  Personalizar horas distintas por día de la semana
+                </span>
+                <span className="text-xs text-surface-500 dark:text-surface-400 block mt-0.5">
+                  Ideal para horarios particulares que se repiten cada semana (ej. Lun 08:00–14:00, Mar 14:00–22:00).
+                </span>
+              </label>
+            </div>
+
+            {useDailyRules && (
+              <div className="space-y-2 pt-2 border-t border-surface-200 dark:border-white/10">
+                {DAYS_OF_WEEK.filter((d) => Boolean(workdaysMask & d.bit)).map((day) => {
+                  const bitKey = String(day.bit);
+                  const cfg = dailyTimeMap[bitKey] || {
+                    entry: entryTime,
+                    exit: exitTime,
+                    isSplit,
+                    entry2: entryTime2,
+                    exit2: exitTime2,
+                  };
+                  const updateDayCfg = (patch: Partial<typeof cfg>) => {
+                    setDailyTimeMap((prev) => ({
+                      ...prev,
+                      [bitKey]: { ...cfg, ...patch },
+                    }));
+                  };
+
+                  return (
+                    <div
+                      key={bitKey}
+                      className="p-2.5 rounded-xl bg-white dark:bg-surface-900 border border-surface-200 dark:border-white/10 space-y-2"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-surface-900 dark:text-white w-20">
+                          {day.fullLabel}
+                        </span>
+                        <div className="flex items-center gap-1.5 flex-wrap flex-1">
+                          <input
+                            type="time"
+                            aria-label={`Entrada ${day.fullLabel}`}
+                            value={cfg.entry}
+                            onChange={(e) => updateDayCfg({ entry: e.target.value })}
+                            className="px-2 py-1.5 rounded-lg bg-surface-50 dark:bg-surface-850 border border-surface-200 dark:border-white/10 text-xs font-mono text-surface-900 dark:text-white [color-scheme:light] dark:[color-scheme:dark]"
+                          />
+                          <span className="text-xs text-surface-400">a</span>
+                          <input
+                            type="time"
+                            aria-label={`Salida ${day.fullLabel}`}
+                            value={cfg.exit}
+                            onChange={(e) => updateDayCfg({ exit: e.target.value })}
+                            className="px-2 py-1.5 rounded-lg bg-surface-50 dark:bg-surface-850 border border-surface-200 dark:border-white/10 text-xs font-mono text-surface-900 dark:text-white [color-scheme:light] dark:[color-scheme:dark]"
+                          />
+                          <label className="ml-auto inline-flex items-center gap-1.5 text-[11px] font-medium text-surface-600 dark:text-surface-400 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={cfg.isSplit}
+                              onChange={(e) => updateDayCfg({ isSplit: e.target.checked })}
+                              className="w-3.5 h-3.5 rounded text-primary-500"
+                            />
+                            Partido
+                          </label>
+                        </div>
+                      </div>
+                      {cfg.isSplit && (
+                        <div className="flex items-center gap-1.5 pl-0 sm:pl-22 text-xs">
+                          <span className="text-[11px] font-semibold text-info-600 dark:text-info-400">Tramo 2:</span>
+                          <input
+                            type="time"
+                            aria-label={`Entrada Tramo 2 ${day.fullLabel}`}
+                            value={cfg.entry2}
+                            onChange={(e) => updateDayCfg({ entry2: e.target.value })}
+                            className="px-2 py-1 rounded-lg bg-info-50/50 dark:bg-info-950/30 border border-info-200 dark:border-info-500/30 text-xs font-mono text-surface-900 dark:text-white [color-scheme:light] dark:[color-scheme:dark]"
+                          />
+                          <span className="text-xs text-surface-400">a</span>
+                          <input
+                            type="time"
+                            aria-label={`Salida Tramo 2 ${day.fullLabel}`}
+                            value={cfg.exit2}
+                            onChange={(e) => updateDayCfg({ exit2: e.target.value })}
+                            className="px-2 py-1 rounded-lg bg-info-50/50 dark:bg-info-950/30 border border-info-200 dark:border-info-500/30 text-xs font-mono text-surface-900 dark:text-white [color-scheme:light] dark:[color-scheme:dark]"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           <div className="md:col-span-2 flex items-center space-x-3 p-4 rounded-2xl bg-surface-50 dark:bg-white/5 border border-surface-200 dark:border-white/10">
             <input

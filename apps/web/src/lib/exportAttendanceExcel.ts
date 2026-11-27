@@ -44,6 +44,9 @@ export interface AttendanceExportItem {
   location?: {
     name: string;
   } | null;
+  location2?: {
+    name: string;
+  } | null;
   kiosk?: {
     name: string;
   } | null;
@@ -243,7 +246,9 @@ export async function generateAttendanceExcelWorkbook(options: {
       a.user.documentId || "-",
       fullName,
       roleText,
-      a.location?.name || "Sin sede",
+      a.location2?.name && a.location2.name !== a.location?.name
+        ? `${a.location?.name || "Sin sede"} / ${a.location2.name}`
+        : a.location?.name || "Sin sede",
       a.kiosk?.name || "Virtual / Web",
       in1,
       out1,

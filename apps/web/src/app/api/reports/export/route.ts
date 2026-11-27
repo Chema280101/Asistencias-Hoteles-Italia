@@ -156,6 +156,12 @@ export async function GET(req: Request) {
           location: {
             select: { name: true },
           },
+          location2: {
+            select: { name: true },
+          },
+          department: {
+            select: { name: true },
+          },
           kiosk: {
             select: { name: true },
           },
@@ -287,7 +293,9 @@ export async function GET(req: Request) {
         fullName,
         a.user.email,
         formatUserRole(a.user.role),
-        a.location?.name || "Sin sede",
+        a.location2?.name && a.location2.name !== a.location?.name
+          ? `${a.location?.name || "Sin sede"} / ${a.location2.name}`
+          : a.location?.name || "Sin sede",
         a.kiosk?.name || "Virtual",
         entryStr,
         exitStr,

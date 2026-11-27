@@ -56,7 +56,10 @@ model Department {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   name           String       // Ej: "Housekeeping", "Cocina Caliente", "Front Desk"
   
-  users          User[]
+  users           User[]
+  additionalUsers UserDepartment[]
+  attendances     Attendance[]
+  shiftOverrides  ShiftOverride[]
 
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
@@ -104,10 +107,12 @@ model Location {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  kiosks      Kiosk[]
-  users       User[]       @relation("UserLocation")
-  attendances Attendance[]
-  schedules   Schedule[]
+  kiosks          Kiosk[]
+  users           User[]         @relation("UserLocation")
+  additionalUsers UserLocation[]
+  attendances     Attendance[]   @relation("AttendanceLocation1")
+  attendances2    Attendance[]   @relation("AttendanceLocation2")
+  schedules       Schedule[]
 
   @@map("locations")
 }
@@ -154,19 +159,47 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  attendances       Attendance[]
-  userSchedules     UserSchedule[]
-  shiftOverrides    ShiftOverride[]
-  notifications     Notification[]
-  pushSubscriptions PushSubscription[]
-  auditLogs         AuditLog[]
-  timeOffRequests   TimeOffRequest[]
+  attendances           Attendance[]
+  userSchedules         UserSchedule[]
+  shiftOverrides        ShiftOverride[]
+  additionalLocations   UserLocation[]
+  additionalDepartments UserDepartment[]
+  notifications         Notification[]
+  pushSubscriptions     PushSubscription[]
+  auditLogs             AuditLog[]
+  timeOffRequests       TimeOffRequest[]
 
   @@index([qrToken])
   @@index([nfcCardUid])
   @@index([organizationId])
   @@index([email])
   @@map("users")
+}
+
+model UserLocation {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  locationId String   @db.Uuid
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, locationId])
+  @@index([locationId])
+  @@map("user_locations")
+}
+
+model UserDepartment {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String     @db.Uuid
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  departmentId String     @db.Uuid
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now())
+
+  @@unique([userId, departmentId])
+  @@index([departmentId])
+  @@map("user_departments")
 }
 
 enum UserRole {
@@ -216,6 +249,9 @@ model Schedule {
   exitMinute2       Int?
   toleranceMinutes2 Int?    @default(5)
 
+  // Reglas personalizadas por día de la semana (clave bitmask "1".."64" -> horas propias de ese día)
+  dailyRules Json?
+
   isTemplate Boolean @default(false)
 
   isActive  Boolean  @default(true)
@@ -246,8 +282,10 @@ model ShiftOverride {
   userId     String    @db.Uuid
   user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   
-  scheduleId String?   @db.Uuid
-  schedule   Schedule? @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  scheduleId   String?     @db.Uuid
+  schedule     Schedule?   @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  departmentId String?     @db.Uuid
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
   
   date       DateTime  @db.Date
   
@@ -290,10 +328,14 @@ model Attendance {
   id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId     String   @db.Uuid
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  locationId String   @db.Uuid
-  location   Location @relation(fields: [locationId], references: [id])
-  kioskId    String?  @db.Uuid
-  kiosk      Kiosk?   @relation(fields: [kioskId], references: [id])
+  locationId   String      @db.Uuid
+  location     Location    @relation("AttendanceLocation1", fields: [locationId], references: [id])
+  locationId2  String?     @db.Uuid
+  location2    Location?   @relation("AttendanceLocation2", fields: [locationId2], references: [id])
+  departmentId String?     @db.Uuid
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  kioskId      String?     @db.Uuid
+  kiosk        Kiosk?      @relation(fields: [kioskId], references: [id])
 
   date DateTime @db.Date // Fecha sin hora
 

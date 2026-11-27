@@ -179,6 +179,7 @@ interface ShiftExecutionContext {
   } | null;
   today: Date;
   shiftDateStr: string;
+  departmentId?: string | null;
   now: Date;
   timezone: string;
   localTimeFormatted: string;
@@ -307,6 +308,7 @@ async function handleSplitShiftEntry1(ctx: ShiftExecutionContext): Promise<Shift
       usedTolerance: usedTol,
       exceededTolerance: excTol,
       locationId: ctx.kiosk.locationId,
+      ...(ctx.departmentId ? { departmentId: ctx.departmentId } : {}),
       kioskId: ctx.kiosk.id,
       notes: ctx.initialDniNotes,
       statusChangedBy: ctx.changedBy,
@@ -315,6 +317,7 @@ async function handleSplitShiftEntry1(ctx: ShiftExecutionContext): Promise<Shift
     create: {
       userId: ctx.user.id,
       locationId: ctx.kiosk.locationId,
+      departmentId: ctx.departmentId ?? null,
       kioskId: ctx.kiosk.id,
       date: ctx.today,
       entryTime: ctx.now,
@@ -437,6 +440,9 @@ async function handleSplitShiftEntry2(
     where: { id: attendance.id },
     data: {
       entryTime2: ctx.now,
+      ...(ctx.kiosk.locationId !== attendance.locationId
+        ? { locationId2: ctx.kiosk.locationId }
+        : {}),
       status: nextStatus,
       lateMinutes: totalLate > 0 ? totalLate : null,
       lateMinutes2: diffLate2 > 0 ? diffLate2 : null,
@@ -482,6 +488,9 @@ async function handleSplitShiftExit2(
       where: { id: attendance.id },
       data: {
         exitTime2: ctx.now,
+        ...(ctx.kiosk.locationId !== attendance.locationId
+          ? { locationId2: ctx.kiosk.locationId }
+          : {}),
         workedMinutes,
         overtimeMinutes: overtime.overtimeMinutes,
         overtimeStatus: overtime.overtimeStatus,
@@ -618,6 +627,7 @@ async function handleContinuousEntry(ctx: ShiftExecutionContext): Promise<ShiftE
       usedTolerance: usedTol,
       exceededTolerance: excTol,
       locationId: ctx.kiosk.locationId,
+      ...(ctx.departmentId ? { departmentId: ctx.departmentId } : {}),
       kioskId: ctx.kiosk.id,
       notes: ctx.initialDniNotes,
       statusChangedBy: ctx.changedBy,
@@ -626,6 +636,7 @@ async function handleContinuousEntry(ctx: ShiftExecutionContext): Promise<ShiftE
     create: {
       userId: ctx.user.id,
       locationId: ctx.kiosk.locationId,
+      departmentId: ctx.departmentId ?? null,
       kioskId: ctx.kiosk.id,
       date: ctx.today,
       entryTime: ctx.now,
@@ -825,6 +836,7 @@ async function executeShiftAttendance(params: {
   schedule: ShiftExecutionContext["schedule"];
   today: Date;
   shiftDateStr: string;
+  departmentId?: string | null;
   existingAttendance?: AttendanceRecord | null;
   now: Date;
   timezone: string;
@@ -832,7 +844,7 @@ async function executeShiftAttendance(params: {
   searchQrToken: string;
   mode: "AUTO" | "ENTRY" | "EXIT";
 }): Promise<ShiftExecutionResult | null> {
-  const { user, kiosk, schedule, today, shiftDateStr, existingAttendance, now, timezone, isDniScan, searchQrToken, mode } = params;
+  const { user, kiosk, schedule, today, shiftDateStr, departmentId, existingAttendance, now, timezone, isDniScan, searchQrToken, mode } = params;
   const attendance =
     existingAttendance !== undefined
       ? existingAttendance
@@ -863,6 +875,7 @@ async function executeShiftAttendance(params: {
     schedule,
     today,
     shiftDateStr,
+    departmentId,
     now,
     timezone,
     localTimeFormatted: formatLocalTime(now, "HH:mm", timezone),
@@ -1065,6 +1078,7 @@ export async function POST(req: Request) {
         : null;
 
     let schedule: ShiftExecutionContext["schedule"] = null;
+    let effectiveDepartmentId: string | null = user.departmentId ?? null;
 
     if (isClosingOpenOvernight) {
       preloadedAttendance = isClosingOpenOvernight;
@@ -1076,6 +1090,7 @@ export async function POST(req: Request) {
         targetShiftDateStr
       );
       schedule = resolvedPrev.isDayOff ? null : (resolvedPrev.schedule || user.userSchedules?.[0]?.schedule);
+      effectiveDepartmentId = resolvedPrev.overrideDepartmentId ?? user.departmentId ?? null;
     } else {
       // 2. Verificar si es una entrada tardía post-medianoche de un turno nocturno de ayer (ej. turno Lunes 23:45, llega Martes 00:10)
       let matchedLateOvernight = false;
@@ -1106,6 +1121,7 @@ export async function POST(req: Request) {
               targetShiftDateStr = yesterdayStr;
               preloadedAttendance = yesterdayAtt;
               schedule = ySched;
+              effectiveDepartmentId = resolvedYesterday.overrideDepartmentId ?? user.departmentId ?? null;
             }
           }
         }
@@ -1120,6 +1136,7 @@ export async function POST(req: Request) {
           );
         }
         schedule = resolvedToday.isDayOff ? null : resolvedToday.schedule;
+        effectiveDepartmentId = resolvedToday.overrideDepartmentId ?? user.departmentId ?? null;
       }
     }
 
@@ -1130,6 +1147,7 @@ export async function POST(req: Request) {
       schedule,
       today: targetShiftDate,
       shiftDateStr: targetShiftDateStr,
+      departmentId: effectiveDepartmentId,
       existingAttendance: preloadedAttendance,
       now,
       timezone,

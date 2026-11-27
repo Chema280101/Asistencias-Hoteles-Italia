@@ -3,9 +3,29 @@ import { logAuditEvent } from "@/lib/audit";
 import { verifyOrgForeignKeys } from "@/lib/authGuards";
 import { parsePaginationParams, buildPaginationMeta } from "@/lib/pagination";
 import { isOvernightSchedule } from "@/lib/scheduleResolver";
-import { prisma } from "@asistencias/db";
+import { prisma, Prisma } from "@asistencias/db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+
+const DailyRuleSchema = z.object({
+  entryHour: z.number().int().min(0).max(23),
+  entryMinute: z.number().int().min(0).max(59),
+  exitHour: z.number().int().min(0).max(23),
+  exitMinute: z.number().int().min(0).max(59),
+  toleranceMinutes: z.number().int().min(0).max(120).optional().nullable(),
+  isSplit: z.boolean().optional(),
+  crossesMidnight: z.boolean().optional(),
+  entryHour2: z.number().int().min(0).max(23).optional().nullable(),
+  entryMinute2: z.number().int().min(0).max(59).optional().nullable(),
+  exitHour2: z.number().int().min(0).max(23).optional().nullable(),
+  exitMinute2: z.number().int().min(0).max(59).optional().nullable(),
+  toleranceMinutes2: z.number().int().min(0).max(120).optional().nullable(),
+});
+
+const DailyRulesSchema = z
+  .record(z.enum(["1", "2", "4", "8", "16", "32", "64"]), DailyRuleSchema)
+  .optional()
+  .nullable();
 
 const ScheduleSchema = z.object({
   name: z.string().min(1, "El nombre del horario es obligatorio"),
@@ -21,6 +41,7 @@ const ScheduleSchema = z.object({
   exitHour2: z.number().int().min(0).max(23).optional().nullable(),
   exitMinute2: z.number().int().min(0).max(59).optional().nullable(),
   toleranceMinutes2: z.number().int().min(0).max(120).optional().nullable(),
+  dailyRules: DailyRulesSchema,
   locationId: z.string().uuid().optional().nullable(),
   isTemplate: z.boolean().default(false),
 }).refine(
@@ -159,6 +180,10 @@ export async function POST(req: Request) {
         exitHour2: data.isSplit ? data.exitHour2 : null,
         exitMinute2: data.isSplit ? data.exitMinute2 : null,
         toleranceMinutes2: data.isSplit ? (data.toleranceMinutes2 ?? data.toleranceMinutes) : null,
+        dailyRules:
+          data.dailyRules && Object.keys(data.dailyRules).length > 0
+            ? (data.dailyRules as Prisma.InputJsonValue)
+            : Prisma.JsonNull,
         locationId: targetLocationId,
         isTemplate: data.isTemplate,
         isActive: true,

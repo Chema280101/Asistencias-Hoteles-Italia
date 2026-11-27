@@ -1,6 +1,25 @@
 import { prisma } from "@asistencias/db";
 import { buildZonedDateTime, DEFAULT_TIMEZONE, getLocalDateString } from "@/lib/dateUtils";
 
+export interface DailyScheduleRule {
+  entryHour: number;
+  entryMinute: number;
+  exitHour: number;
+  exitMinute: number;
+  toleranceMinutes?: number | null;
+  isSplit?: boolean;
+  crossesMidnight?: boolean;
+  entryHour2?: number | null;
+  entryMinute2?: number | null;
+  exitHour2?: number | null;
+  exitMinute2?: number | null;
+  toleranceMinutes2?: number | null;
+}
+
+export type DailyScheduleRulesMap = Partial<
+  Record<"1" | "2" | "4" | "8" | "16" | "32" | "64", DailyScheduleRule>
+>;
+
 export interface ScheduleLike {
   id?: string;
   name?: string;
@@ -17,6 +36,53 @@ export interface ScheduleLike {
   exitHour2?: number | null;
   exitMinute2?: number | null;
   toleranceMinutes2?: number | null;
+  dailyRules?: DailyScheduleRulesMap | unknown | null;
+}
+
+/**
+ * Si el horario define reglas personalizadas por día de la semana (`dailyRules`),
+ * devuelve una vista del horario con las horas exactas del día correspondiente a `dateStr`.
+ */
+export function applyDailyScheduleRule<T extends ScheduleLike>(
+  schedule: T,
+  dateStr: string
+): T {
+  const rawRules = schedule.dailyRules as Record<string, DailyScheduleRule> | null | undefined;
+  if (!rawRules || typeof rawRules !== "object") return schedule;
+
+  const dayBit = String(getSystemDayBit(dateStr));
+  const rule = rawRules[dayBit];
+  if (
+    !rule ||
+    typeof rule.entryHour !== "number" ||
+    typeof rule.exitHour !== "number"
+  ) {
+    return schedule;
+  }
+
+  const isSplit = Boolean(rule.isSplit);
+  const merged: T = {
+    ...schedule,
+    entryHour: rule.entryHour,
+    entryMinute: rule.entryMinute ?? 0,
+    exitHour: rule.exitHour,
+    exitMinute: rule.exitMinute ?? 0,
+    toleranceMinutes: rule.toleranceMinutes ?? schedule.toleranceMinutes ?? 5,
+    isSplit,
+    entryHour2: isSplit ? (rule.entryHour2 ?? null) : null,
+    entryMinute2: isSplit ? (rule.entryMinute2 ?? 0) : null,
+    exitHour2: isSplit ? (rule.exitHour2 ?? null) : null,
+    exitMinute2: isSplit ? (rule.exitMinute2 ?? 0) : null,
+    toleranceMinutes2: isSplit
+      ? (rule.toleranceMinutes2 ?? rule.toleranceMinutes ?? schedule.toleranceMinutes2 ?? 5)
+      : null,
+  };
+  merged.crossesMidnight =
+    typeof rule.crossesMidnight === "boolean"
+      ? rule.crossesMidnight
+      : isOvernightSchedule(merged);
+
+  return merged;
 }
 
 /**
@@ -63,7 +129,11 @@ export function resolveEffectiveSchedule<T extends ScheduleLike>(params: {
       return { schedule: null, isDayOff: true, isOverride: true };
     }
     if (shiftOverride.schedule) {
-      return { schedule: shiftOverride.schedule, isDayOff: false, isOverride: true };
+      return {
+        schedule: applyDailyScheduleRule(shiftOverride.schedule, dateStr),
+        isDayOff: false,
+        isOverride: true,
+      };
     }
   }
 
@@ -78,7 +148,11 @@ export function resolveEffectiveSchedule<T extends ScheduleLike>(params: {
     return { schedule: null, isDayOff: true, isOverride: false };
   }
 
-  return { schedule: baseSchedule, isDayOff: false, isOverride: false };
+  return {
+    schedule: applyDailyScheduleRule(baseSchedule, dateStr),
+    isDayOff: false,
+    isOverride: false,
+  };
 }
 
 /**
@@ -107,7 +181,11 @@ export async function fetchEffectiveScheduleForUserDate(
     }),
   ]);
 
-  return resolveEffectiveSchedule({ dateStr, shiftOverride, userSchedules });
+  const resolved = resolveEffectiveSchedule({ dateStr, shiftOverride, userSchedules });
+  return {
+    ...resolved,
+    overrideDepartmentId: shiftOverride?.departmentId ?? null,
+  };
 }
 
 /**

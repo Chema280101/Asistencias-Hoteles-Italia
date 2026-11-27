@@ -57,6 +57,8 @@ interface UserItem {
   location?: { id: string; name: string } | null;
   departmentId?: string | null;
   department?: { id: string; name: string } | null;
+  additionalLocations?: Array<{ location: { id: string; name: string } }>;
+  additionalDepartments?: Array<{ department: { id: string; name: string } }>;
   userSchedules?: Array<{
     schedule: {
       id: string;
@@ -762,6 +764,10 @@ function UsersPageContent() {
                                 role: user.role,
                                 locationId: user.location?.id || user.locationId || "",
                                 departmentId: user.department?.id || user.departmentId || "",
+                                additionalLocationIds:
+                                  user.additionalLocations?.map((al: any) => al.location?.id).filter(Boolean) || [],
+                                additionalDepartmentIds:
+                                  user.additionalDepartments?.map((ad: any) => ad.department?.id).filter(Boolean) || [],
                                 scheduleId: user.userSchedules?.[0]?.schedule?.id || "",
                                 nfcCardUid: user.nfcCardUid || "",
                                 isActive: user.isActive,
@@ -982,6 +988,10 @@ function UsersPageContent() {
                               role: user.role,
                               locationId: user.location?.id || user.locationId || "",
                               departmentId: user.department?.id || user.departmentId || "",
+                              additionalLocationIds:
+                                user.additionalLocations?.map((al: any) => al.location?.id).filter(Boolean) || [],
+                              additionalDepartmentIds:
+                                user.additionalDepartments?.map((ad: any) => ad.department?.id).filter(Boolean) || [],
                               scheduleId: user.userSchedules?.[0]?.schedule?.id || "",
                               nfcCardUid: user.nfcCardUid || "",
                               isActive: user.isActive,

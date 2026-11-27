@@ -143,6 +143,18 @@ export async function GET(req: Request) {
               name: true,
             },
           },
+          location2: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+          department: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
           kiosk: {
             select: {
               name: true,

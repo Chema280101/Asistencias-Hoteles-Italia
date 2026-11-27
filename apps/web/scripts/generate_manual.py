@@ -1420,9 +1420,9 @@ HTML_CONTENT = f"""<!DOCTYPE html>
       <div class="card">
         <div class="card-title">Crear o editar un colaborador</div>
         <ul>
-          <li>Pulsa <strong>Nuevo Usuario</strong> y completa: nombres, apellidos, DNI, correo, teléfono/WhatsApp, <strong>fecha de cumpleaños</strong>, rol, sede, departamento y horario asignado.</li>
-          <li><strong>Contraseña inicial obligatoria al crear:</strong> mínimo 8 caracteres, 1 número y 1 símbolo. Incluye botones rápidos <strong>Generar clave</strong> (<code>PrxAB-1234</code>), <strong>Ver</strong> y <strong>Copiar</strong> para enviarla al instante.</li>
-          <li>Al <strong>editar</strong> un colaborador existente, puedes dejar el campo de contraseña en blanco para conservar su clave actual.</li>
+          <li>Pulsa <strong>Nuevo Usuario</strong> y completa: nombres, apellidos, DNI, correo, teléfono/WhatsApp, cumpleaños, rol, <strong>Sede Principal / Sedes Adicionales</strong>, <strong>Área Principal / Áreas Secundarias</strong> y horario.</li>
+          <li><strong>Contraseña inicial obligatoria al crear:</strong> mínimo 8 caracteres, 1 número y 1 símbolo, con botones <strong>Generar clave</strong> (<code>PrxAB-1234</code>), <strong>Ver</strong> y <strong>Copiar</strong>. Al editar, dejarla vacía conserva la clave actual.</li>
+          <li><strong>Personal multi-sede / multi-área:</strong> los Supervisores ven al colaborador en todas sus sedes asignadas, y en turno partido el sistema registra incluso si trabajó Tramo 1 y Tramo 2 en sedes distintas.</li>
         </ul>
       </div>
       <div class="card">
@@ -1618,18 +1618,17 @@ HTML_CONTENT = f"""<!DOCTYPE html>
 
     <div class="grid-2">
       <div class="card">
-        <div class="card-title">Plantillas Base y Asignación Masiva</div>
+        <div class="card-title">Plantillas, Horas por Día y Asignación</div>
         <ul>
-          <li><strong>Plantillas Base:</strong> marca cualquier horario como plantilla o abre el catálogo de <strong>Plantillas Base</strong> para clonar horarios frecuentes en segundos.</li>
-          <li><strong>Asignación Masiva:</strong> desde la pantalla de Horarios, pulsa <strong>Asignar Masivamente</strong>, elige el turno y selecciona a todos los colaboradores que lo cumplirán filtrando por sede o nombre.</li>
+          <li><strong>Horas distintas por día de la semana:</strong> activa <em>Personalizar horas distintas por día</em> en un horario para definir horarios particulares recurrentes (ej. Lun 08:00–14:00, Mar 14:00–22:00, incluso partido o nocturno por día).</li>
+          <li><strong>Plantillas y Asignación Masiva:</strong> clona horarios frecuentes o pulsa <strong>Asignar Masivamente</strong> para asignar un turno fijo a un grupo por sede.</li>
         </ul>
       </div>
       <div class="card">
         <div class="card-title">Matriz de Rotación Semanal (/horarios/matriz)</div>
         <ul>
-          <li>Abre una cuadrícula interactiva de <strong>7 días (Lunes a Domingo)</strong> con todos los colaboradores y sus turnos día por día.</li>
-          <li><strong>Cambiar turno de un día:</strong> haz clic en cualquier celda (colaborador + día) para asignarle un turno distinto o marcarle <strong>Descanso</strong> en esa fecha.</li>
-          <li><strong>Restablecer Original:</strong> borra la excepción de esa celda y devuelve al colaborador a su horario base fijo.</li>
+          <li>Cuadrícula de <strong>7 días (Lun–Dom)</strong>: haz clic en cualquier celda para cambiar turno, marcar <strong>Descanso</strong> o elegir un <strong>Área de cobertura</strong> (imputa esa jornada a otra área en planilla).</li>
+          <li><strong>Copiar sem. anterior:</strong> replica en 1 clic las asignaciones de la semana previa a la semana actual; usa <strong>Restablecer Original</strong> para volver al horario base.</li>
         </ul>
       </div>
     </div>
@@ -1747,17 +1746,17 @@ HTML_CONTENT = f"""<!DOCTYPE html>
         <tr>
           <td class="td-bold">1. Excel Ejecutivo (.xlsx)</td>
           <td><span class="status-pill st-presente">Recomendado</span></td>
-          <td>Libro Excel de diseño corporativo con encabezado institucional, tarjetas KPI, resumen por sedes y listado detallado de cada marcación con badges de color por estado.</td>
+          <td>Libro Excel con encabezado institucional, KPIs, resumen por sedes (mostrando <code>Sede A / Sede B</code> si hubo turno partido multi-sede) y detalle de cada marcación con etiqueta <code>[Feriado Laborado]</code>.</td>
         </tr>
         <tr>
           <td class="td-bold">2. Tareo / Pre-Planilla (.xlsx)</td>
           <td><span class="status-pill st-he">Contabilidad</span></td>
-          <td><strong>Sábana contable de nómina (1 fila por colaborador):</strong> consolida días programados, días efectivamente laborados, faltas injustificadas, <strong>días incompletos</strong> (sin salida registrada), vacaciones/licencias, minutos acumulados de tardanza, total de horas trabajadas y <strong>horas extras aprobadas vs. pendientes</strong>, más una 2.ª hoja con el detalle día por día.</td>
+          <td><strong>Sábana contable (1 fila por colaborador):</strong> consolida días efectivos, <strong>Feriados Desc.</strong>, <strong>Feriados Trab.</strong>, <strong>Horas Feriado</strong> y detalle de feriados laborados, desglose de áreas cubiertas, incompletos, tardanzas y horas extras aprobadas, más una <strong>Hoja 2: Feriados Trabajados</strong> lista para sobretasas.</td>
         </tr>
         <tr>
           <td class="td-bold">3. Documento PDF Oficial (.pdf)</td>
           <td><span class="status-pill st-ausente">Imprimible</span></td>
-          <td>Abre la vista previa del <strong>Acta Oficial de Asistencia</strong> con membrete de Hotel Italia, métricas de resumen, tabla nominal, pie legal y bloques de firma para Gerencia / RR. HH.</td>
+          <td>Vista previa del <strong>Acta Oficial de Asistencia</strong> con membrete, métricas de resumen (incluyendo jornadas/horas en feriado trabajado), tabla nominal y bloques de firma para Gerencia / RR. HH.</td>
         </tr>
         <tr>
           <td class="td-bold">4. Archivo CSV Plano (.csv)</td>

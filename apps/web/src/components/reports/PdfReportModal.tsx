@@ -73,6 +73,9 @@ interface PdfReportModalProps {
       location: {
         name: string;
       } | null;
+      location2?: {
+        name: string;
+      } | null;
       kiosk: {
         name: string;
       } | null;
@@ -373,8 +376,10 @@ export function PdfReportModal({ isOpen, onClose, reportData }: PdfReportModalPr
                     <td className="py-1.5 px-2 font-mono text-surface-600 whitespace-nowrap">
                       {a.user.documentId || "—"}
                     </td>
-                    <td className="py-1.5 px-2 text-surface-600 truncate max-w-[110px]">
-                      {a.location?.name || "—"}
+                    <td className="py-1.5 px-2 text-surface-600 truncate max-w-[130px]">
+                      {a.location2?.name && a.location2.name !== a.location?.name
+                        ? `${a.location?.name || "—"} / ${a.location2.name}`
+                        : a.location?.name || "—"}
                     </td>
                     <td className="py-1.5 px-2 text-center font-mono font-medium text-surface-900 whitespace-nowrap">
                       <div>{entryFormatted}</div>

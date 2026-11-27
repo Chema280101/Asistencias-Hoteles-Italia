@@ -35,14 +35,39 @@ export async function GET(req: Request) {
       isActive: true,
     };
 
+    const andFilters: any[] = [];
+
     if (role === "SUPERVISOR" && supervisorLocationId) {
-      whereUser.locationId = supervisorLocationId;
+      andFilters.push({
+        OR: [
+          { locationId: supervisorLocationId },
+          { additionalLocations: { some: { locationId: supervisorLocationId } } },
+        ],
+      });
     } else if (locationId && locationId !== "ALL") {
-      whereUser.locationId = locationId === "GLOBAL" ? null : locationId;
+      if (locationId === "GLOBAL") {
+        andFilters.push({ locationId: null });
+      } else {
+        andFilters.push({
+          OR: [
+            { locationId },
+            { additionalLocations: { some: { locationId } } },
+          ],
+        });
+      }
     }
 
     if (departmentId && departmentId !== "ALL") {
-      whereUser.departmentId = departmentId;
+      andFilters.push({
+        OR: [
+          { departmentId },
+          { additionalDepartments: { some: { departmentId } } },
+        ],
+      });
+    }
+
+    if (andFilters.length > 0) {
+      whereUser.AND = andFilters;
     }
 
     const users = await prisma.user.findMany({
@@ -54,6 +79,12 @@ export async function GET(req: Request) {
         email: true,
         location: { select: { id: true, name: true } },
         department: { select: { id: true, name: true } },
+        additionalLocations: {
+          select: { location: { select: { id: true, name: true } } },
+        },
+        additionalDepartments: {
+          select: { department: { select: { id: true, name: true } } },
+        },
         userSchedules: {
           where: {
             OR: [
@@ -76,6 +107,7 @@ export async function GET(req: Request) {
                 entryMinute2: true,
                 exitHour2: true,
                 exitMinute2: true,
+                dailyRules: true,
               }
             }
           }
@@ -88,6 +120,7 @@ export async function GET(req: Request) {
             }
           },
           include: {
+            department: { select: { id: true, name: true } },
             schedule: {
               select: {
                 id: true,
@@ -101,6 +134,7 @@ export async function GET(req: Request) {
                 entryMinute2: true,
                 exitHour2: true,
                 exitMinute2: true,
+                dailyRules: true,
               }
             }
           }
@@ -121,6 +155,7 @@ const UpdateMatrixSchema = z
     userId: z.string().uuid(),
     date: z.string(), // YYYY-MM-DD
     scheduleId: z.string().uuid().nullable().optional(),
+    departmentId: z.string().uuid().nullable().optional(),
     isDayOff: z.boolean().optional(),
   })
   .refine((data) => data.isDayOff === true || Boolean(data.scheduleId), {
@@ -147,23 +182,40 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Datos inválidos", details: parsed.error.format() }, { status: 400 });
     }
 
-    const { userId, date, scheduleId, isDayOff = false } = parsed.data;
+    const { userId, date, scheduleId, departmentId = null, isDayOff = false } = parsed.data;
     const targetDate = new Date(`${date}T00:00:00.000Z`);
 
     const supervisorLocationId = (session.user as any)?.locationId as string | undefined;
 
-    // Validar que el usuario pertenezca a la organización (y sede si es supervisor)
+    // Validar que el usuario pertenezca a la organización (y sede principal o secundaria si es supervisor)
     const user = await prisma.user.findFirst({
       where: {
         id: userId,
         organizationId: session.user.organizationId,
-        ...(role === "SUPERVISOR" && supervisorLocationId ? { locationId: supervisorLocationId } : {}),
+        ...(role === "SUPERVISOR" && supervisorLocationId
+          ? {
+              OR: [
+                { locationId: supervisorLocationId },
+                { additionalLocations: { some: { locationId: supervisorLocationId } } },
+              ],
+            }
+          : {}),
       },
       select: { id: true },
     });
 
     if (!user) {
       return NextResponse.json({ error: "Usuario no encontrado o no pertenece a la organización" }, { status: 404 });
+    }
+
+    if (departmentId) {
+      const dept = await prisma.department.findFirst({
+        where: { id: departmentId, organizationId: session.user.organizationId },
+        select: { id: true },
+      });
+      if (!dept) {
+        return NextResponse.json({ error: "Departamento inválido o no encontrado" }, { status: 404 });
+      }
     }
 
     if (!isDayOff) {
@@ -191,15 +243,18 @@ export async function POST(req: Request) {
       },
       update: {
         scheduleId: isDayOff ? null : scheduleId!,
+        departmentId: isDayOff ? null : departmentId,
         isDayOff,
       },
       create: {
         userId,
         date: targetDate,
         scheduleId: isDayOff ? null : scheduleId!,
+        departmentId: isDayOff ? null : departmentId,
         isDayOff,
       },
       include: {
+        department: { select: { id: true, name: true } },
         schedule: {
           select: {
             id: true,
@@ -213,6 +268,7 @@ export async function POST(req: Request) {
             entryMinute2: true,
             exitHour2: true,
             exitMinute2: true,
+            dailyRules: true,
           }
         }
       }

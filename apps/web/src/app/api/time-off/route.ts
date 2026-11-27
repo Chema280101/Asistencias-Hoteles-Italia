@@ -51,7 +51,10 @@ export async function GET(req: Request) {
       baseWhere.userId = session.user.id;
     } else if (userRole === "SUPERVISOR" && supervisorLocationId) {
       baseWhere.user = {
-        locationId: supervisorLocationId,
+        OR: [
+          { locationId: supervisorLocationId },
+          { additionalLocations: { some: { locationId: supervisorLocationId } } },
+        ],
       };
     }
 
@@ -65,15 +68,19 @@ export async function GET(req: Request) {
     }
 
     if (departmentId && departmentId !== "ALL") {
-      metricsWhere.user = {
-        ...(metricsWhere.user || {}),
-        departmentId,
+      const deptFilter = {
+        OR: [
+          { departmentId },
+          { additionalDepartments: { some: { departmentId } } },
+        ],
       };
+      metricsWhere.user = metricsWhere.user
+        ? { AND: [metricsWhere.user, deptFilter] }
+        : deptFilter;
     }
 
     if (search) {
-      metricsWhere.user = {
-        ...(metricsWhere.user || {}),
+      const searchFilter = {
         OR: [
           { firstName: { contains: search, mode: "insensitive" } },
           { lastName: { contains: search, mode: "insensitive" } },
@@ -81,6 +88,9 @@ export async function GET(req: Request) {
           { department: { name: { contains: search, mode: "insensitive" } } },
         ],
       };
+      metricsWhere.user = metricsWhere.user
+        ? { AND: [metricsWhere.user, searchFilter] }
+        : searchFilter;
     }
 
     const whereClause: any = {

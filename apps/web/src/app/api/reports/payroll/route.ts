@@ -48,12 +48,30 @@ export async function GET(req: Request) {
       organizationId: session.user.organizationId,
       isActive: true,
     };
-    if (role === "SUPERVISOR" && supervisorLocationId) {
-      userWhere.locationId = supervisorLocationId;
-    } else if (locationId && locationId !== "ALL") {
-      userWhere.locationId = locationId;
+    const userAnd: any[] = [];
+    const effectiveLocId =
+      role === "SUPERVISOR" && supervisorLocationId
+        ? supervisorLocationId
+        : locationId && locationId !== "ALL"
+          ? locationId
+          : null;
+    if (effectiveLocId) {
+      userAnd.push({
+        OR: [
+          { locationId: effectiveLocId },
+          { additionalLocations: { some: { locationId: effectiveLocId } } },
+        ],
+      });
     }
-    if (departmentId && departmentId !== "ALL") userWhere.departmentId = departmentId;
+    if (departmentId && departmentId !== "ALL") {
+      userAnd.push({
+        OR: [
+          { departmentId },
+          { additionalDepartments: { some: { departmentId } } },
+        ],
+      });
+    }
+    if (userAnd.length > 0) userWhere.AND = userAnd;
     if (roleFilter && roleFilter !== "ALL") userWhere.role = roleFilter;
     if (userId && userId !== "ALL") userWhere.id = userId;
 
@@ -82,6 +100,7 @@ export async function GET(req: Request) {
             select: {
               date: true,
               locationId: true,
+              department: { select: { name: true } },
               status: true,
               entryTime: true,
               exitTime: true,
@@ -144,12 +163,17 @@ export async function GET(req: Request) {
 
       const fullName = `${u.firstName} ${u.lastName}`.trim();
       const locationName = u.location?.name || "Sin sede";
-      const departmentName = u.department?.name || "General";
+      const baseDepartmentName = u.department?.name || "General";
+      const deptDayCounts = new Map<string, number>();
 
       for (const att of u.attendances) {
         totalWorkedMinutes += att.workedMinutes || 0;
         if (att.overtimeStatus === "APPROVED") {
           approvedOvertimeMinutes += att.overtimeMinutes || 0;
+        }
+        if (att.entryTime || att.entryTime2) {
+          const dName = att.department?.name || baseDepartmentName;
+          deptDayCounts.set(dName, (deptDayCounts.get(dName) || 0) + 1);
         }
 
         const holidayName = holidayLookup.findHolidayName(
@@ -170,7 +194,7 @@ export async function GET(req: Request) {
             documentId: u.documentId || "—",
             fullName,
             locationName,
-            departmentName,
+            departmentName: att.department?.name || baseDepartmentName,
             status: att.status,
             entryTime: firstEntry ? formatLocalTime(firstEntry, "HH:mm") : "--:--",
             exitTime: lastExit ? formatLocalTime(lastExit, "HH:mm") : "--:--",
@@ -212,6 +236,14 @@ export async function GET(req: Request) {
             break;
         }
       }
+
+      const departmentName =
+        deptDayCounts.size > 1
+          ? Array.from(deptDayCounts.entries())
+              .sort((a, b) => b[1] - a[1])
+              .map(([name, days]) => `${name} (${days}d)`)
+              .join(", ")
+          : baseDepartmentName;
 
       return {
         userId: u.id,

@@ -73,6 +73,8 @@ export interface UserFormData {
   nfcCardUid?: string;
   isActive?: boolean;
   departmentId?: string;
+  additionalLocationIds?: string[];
+  additionalDepartmentIds?: string[];
 }
 
 interface UserFormModalProps {
@@ -117,6 +119,8 @@ export function UserFormModal({
     nfcCardUid: "",
     isActive: true,
     departmentId: "",
+    additionalLocationIds: [],
+    additionalDepartmentIds: [],
   });
 
   const [isNfcScanning, setIsNfcScanning] = useState(false);
@@ -181,6 +185,8 @@ export function UserFormModal({
         nfcCardUid: initialData.nfcCardUid || "",
         isActive: initialData.isActive !== undefined ? initialData.isActive : true,
         departmentId: initialData.departmentId || "",
+        additionalLocationIds: initialData.additionalLocationIds || [],
+        additionalDepartmentIds: initialData.additionalDepartmentIds || [],
       });
     } else {
       setFormData({
@@ -197,6 +203,8 @@ export function UserFormModal({
         nfcCardUid: "",
         isActive: true,
         departmentId: "",
+        additionalLocationIds: [],
+        additionalDepartmentIds: [],
       });
     }
     setError("");
@@ -519,23 +527,107 @@ export function UserFormModal({
             />
           </FormField>
 
-          <FormField label="Sede / Ubicación Asignada" icon={Building}>
+          <FormField label="Sede / Ubicación Principal" icon={Building}>
             <CustomSelect
               value={formData.locationId || ""}
-              onChange={(val) => setFormData({ ...formData, locationId: val })}
+              onChange={(val) =>
+                setFormData({
+                  ...formData,
+                  locationId: val,
+                  additionalLocationIds: (formData.additionalLocationIds || []).filter((id) => id !== val),
+                })
+              }
               options={locationOptions}
               hasLeftIcon
             />
           </FormField>
 
-          <FormField label="Departamento / Área" icon={Layers}>
+          <FormField label="Departamento / Área Principal" icon={Layers}>
             <CustomSelect
               value={formData.departmentId || ""}
-              onChange={(val) => setFormData({ ...formData, departmentId: val })}
+              onChange={(val) =>
+                setFormData({
+                  ...formData,
+                  departmentId: val,
+                  additionalDepartmentIds: (formData.additionalDepartmentIds || []).filter((id) => id !== val),
+                })
+              }
               options={departmentOptions}
               hasLeftIcon
             />
           </FormField>
+
+          {locations.length > 1 && (
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-surface-700 dark:text-surface-300 flex items-center gap-1.5">
+                <Building className="w-3.5 h-3.5 text-surface-400" />
+                Sedes Adicionales <span className="text-[11px] font-normal text-surface-400">(opcional)</span>
+              </label>
+              <div className="flex flex-wrap gap-1.5 p-2.5 rounded-xl bg-surface-50 dark:bg-surface-900/50 border border-surface-200 dark:border-white/10 min-h-[42px]">
+                {locations
+                  .filter((l) => l.id !== formData.locationId)
+                  .map((loc) => {
+                    const selected = (formData.additionalLocationIds || []).includes(loc.id);
+                    return (
+                      <button
+                        key={loc.id}
+                        type="button"
+                        onClick={() => {
+                          const curr = formData.additionalLocationIds || [];
+                          const next = selected ? curr.filter((x) => x !== loc.id) : [...curr, loc.id];
+                          setFormData({ ...formData, additionalLocationIds: next });
+                        }}
+                        className={clsx(
+                          "px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer",
+                          selected
+                            ? "bg-primary-500 text-white border-primary-600 shadow-xs"
+                            : "bg-white dark:bg-surface-850 text-surface-600 dark:text-surface-300 border-surface-200 dark:border-white/10 hover:border-primary-400"
+                        )}
+                      >
+                        {selected ? "✓ " : "+ "}
+                        {loc.name}
+                      </button>
+                    );
+                  })}
+              </div>
+            </div>
+          )}
+
+          {departments.length > 1 && (
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-surface-700 dark:text-surface-300 flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-surface-400" />
+                Áreas Secundarias <span className="text-[11px] font-normal text-surface-400">(opcional)</span>
+              </label>
+              <div className="flex flex-wrap gap-1.5 p-2.5 rounded-xl bg-surface-50 dark:bg-surface-900/50 border border-surface-200 dark:border-white/10 min-h-[42px]">
+                {departments
+                  .filter((d) => d.id !== formData.departmentId)
+                  .map((dept) => {
+                    const selected = (formData.additionalDepartmentIds || []).includes(dept.id);
+                    return (
+                      <button
+                        key={dept.id}
+                        type="button"
+                        onClick={() => {
+                          const curr = formData.additionalDepartmentIds || [];
+                          const next = selected ? curr.filter((x) => x !== dept.id) : [...curr, dept.id];
+                          setFormData({ ...formData, additionalDepartmentIds: next });
+                        }}
+                        className={clsx(
+                          "px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer",
+                          selected
+                            ? "bg-sky-500 text-white border-sky-600 shadow-xs"
+                            : "bg-white dark:bg-surface-850 text-surface-600 dark:text-surface-300 border-surface-200 dark:border-white/10 hover:border-sky-400"
+                        )}
+                      >
+                        {selected ? "✓ " : "+ "}
+                        {dept.name}
+                      </button>
+                    );
+                  })}
+              </div>
+            </div>
+          )}
 
           <FormField label="Turno / Horario Asignado" icon={Clock}>
             <CustomSelect

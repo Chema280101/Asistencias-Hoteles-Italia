@@ -33,6 +33,8 @@ const UpdateUserSchema = z.object({
   scheduleId: optionalUuidOrNull,
   nfcCardUid: z.string().optional().nullable(),
   isActive: z.boolean().optional(),
+  additionalLocationIds: z.array(z.string().uuid()).optional(),
+  additionalDepartmentIds: z.array(z.string().uuid()).optional(),
 });
 
 // GET /api/users/[id]
@@ -128,6 +130,9 @@ export async function PUT(
         id,
         organizationId: session.user.organizationId,
       },
+      include: {
+        additionalLocations: { select: { locationId: true } },
+      },
     });
 
     if (!existing) {
@@ -146,6 +151,8 @@ export async function PUT(
       delete data.email;
       delete data.documentId;
       delete data.password;
+      delete data.additionalLocationIds;
+      delete data.additionalDepartmentIds;
     } else {
       if (!canManageTargetRole(userRole, existing.role)) {
         return NextResponse.json(
@@ -154,7 +161,11 @@ export async function PUT(
         );
       }
 
-      if (userRole === "SUPERVISOR" && supervisorLocationId && existing.locationId !== supervisorLocationId) {
+      const belongsToSupervisorLoc =
+        existing.locationId === supervisorLocationId ||
+        existing.additionalLocations.some((al) => al.locationId === supervisorLocationId);
+
+      if (userRole === "SUPERVISOR" && supervisorLocationId && !belongsToSupervisorLoc) {
         return NextResponse.json(
           { error: "No tienes permiso para modificar usuarios de otra sede" },
           { status: 403 }
@@ -259,6 +270,46 @@ export async function PUT(
               validFrom: effectiveNow,
             },
           });
+        }
+      }
+
+      if (data.additionalLocationIds !== undefined) {
+        const primaryLocId = data.locationId !== undefined ? data.locationId : existing.locationId;
+        const extraLocIds = Array.from(
+          new Set(data.additionalLocationIds.filter((lid) => lid !== primaryLocId))
+        );
+        await tx.userLocation.deleteMany({ where: { userId: id } });
+        if (extraLocIds.length > 0) {
+          const validLocs = await tx.location.findMany({
+            where: { id: { in: extraLocIds }, organizationId: session.user.organizationId },
+            select: { id: true },
+          });
+          if (validLocs.length > 0) {
+            await tx.userLocation.createMany({
+              data: validLocs.map((l) => ({ userId: id, locationId: l.id })),
+              skipDuplicates: true,
+            });
+          }
+        }
+      }
+
+      if (data.additionalDepartmentIds !== undefined) {
+        const primaryDeptId = data.departmentId !== undefined ? data.departmentId : existing.departmentId;
+        const extraDeptIds = Array.from(
+          new Set(data.additionalDepartmentIds.filter((did) => did !== primaryDeptId))
+        );
+        await tx.userDepartment.deleteMany({ where: { userId: id } });
+        if (extraDeptIds.length > 0) {
+          const validDepts = await tx.department.findMany({
+            where: { id: { in: extraDeptIds }, organizationId: session.user.organizationId },
+            select: { id: true },
+          });
+          if (validDepts.length > 0) {
+            await tx.userDepartment.createMany({
+              data: validDepts.map((d) => ({ userId: id, departmentId: d.id })),
+              skipDuplicates: true,
+            });
+          }
         }
       }
 

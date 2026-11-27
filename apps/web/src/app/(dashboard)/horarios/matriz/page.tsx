@@ -4,10 +4,18 @@ import { useState, useEffect, useMemo } from "react";
 import { format, addDays, startOfWeek, endOfWeek, isSameDay, getDay } from "date-fns";
 import { es } from "date-fns/locale";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, Calendar as CalendarIcon, X, Building, FolderTree, Search, Pencil } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, Calendar as CalendarIcon, X, Building, FolderTree, Search, Pencil, Copy } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/providers/ToastProvider";
 import { CustomSelect } from "@/components/ui/CustomSelect";
+
+interface DailyRuleInfo {
+  entryHour: number;
+  entryMinute: number;
+  exitHour: number;
+  exitMinute: number;
+  isSplit?: boolean;
+}
 
 interface ScheduleInfo {
   id: string;
@@ -18,6 +26,7 @@ interface ScheduleInfo {
   exitMinute: number;
   isSplit?: boolean;
   workdaysMask?: number;
+  dailyRules?: Record<string, DailyRuleInfo> | null;
 }
 
 interface UserMatrix {
@@ -27,8 +36,30 @@ interface UserMatrix {
   email: string;
   location?: { id: string; name: string } | null;
   department?: { id: string; name: string } | null;
+  additionalLocations?: Array<{ location: { id: string; name: string } }>;
+  additionalDepartments?: Array<{ department: { id: string; name: string } }>;
   userSchedules: { schedule: ScheduleInfo; validUntil: string | null }[];
-  shiftOverrides: { date: string; isDayOff?: boolean; schedule: ScheduleInfo | null }[];
+  shiftOverrides: {
+    date: string;
+    isDayOff?: boolean;
+    department?: { id: string; name: string } | null;
+    schedule: ScheduleInfo | null;
+  }[];
+}
+
+function resolveDailyHours(schedule: ScheduleInfo, bitMap: number): ScheduleInfo {
+  const rule = schedule.dailyRules?.[String(bitMap)];
+  if (!rule || typeof rule.entryHour !== "number" || typeof rule.exitHour !== "number") {
+    return schedule;
+  }
+  return {
+    ...schedule,
+    entryHour: rule.entryHour,
+    entryMinute: rule.entryMinute ?? 0,
+    exitHour: rule.exitHour,
+    exitMinute: rule.exitMinute ?? 0,
+    isSplit: Boolean(rule.isSplit),
+  };
 }
 
 export default function MatrizRotacionPage() {
@@ -47,6 +78,8 @@ export default function MatrizRotacionPage() {
   const [isLoading, setIsLoading] = useState(true);
   
   const [editingCell, setEditingCell] = useState<{ userId: string; date: Date } | null>(null);
+  const [editingDeptId, setEditingDeptId] = useState<string>("");
+  const [isCopyingWeek, setIsCopyingWeek] = useState(false);
   const [selectedDayIdx, setSelectedDayIdx] = useState<number>(0);
   const [mobileViewMode, setMobileViewMode] = useState<"day" | "table">("day");
   
@@ -133,40 +166,74 @@ export default function MatrizRotacionPage() {
     setWeekEnd(endOfWeek(today, { weekStartsOn: 1 }));
   };
   
+  const handleCopyPrevWeek = async () => {
+    setIsCopyingWeek(true);
+    try {
+      const res = await fetch("/api/schedules/matrix/copy-week", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          targetWeekStart: format(weekStart, "yyyy-MM-dd"),
+          locationId: selectedLocation,
+          departmentId: selectedDepartment,
+          overwrite: false,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Error al copiar semana");
+      if (data.copiedCount > 0) {
+        toast.success(data.message);
+        fetchData();
+      } else {
+        toast.info(data.message || "No había excepciones nuevas por copiar");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "No se pudo copiar la semana anterior");
+    } finally {
+      setIsCopyingWeek(false);
+    }
+  };
+
   const getScheduleForDay = (user: UserMatrix, date: Date) => {
     const dateKey = format(date, "yyyy-MM-dd");
+    const jsDay = getDay(date); // 0=Sun, 1=Mon...6=Sat
+    const bitMap = jsDay === 0 ? 64 : Math.pow(2, jsDay - 1);
+
     // Check overrides first (compare calendar date YYYY-MM-DD to avoid UTC->local day shift)
     const override = user.shiftOverrides.find((o) => o.date.slice(0, 10) === dateKey);
     if (override) {
       if (override.isDayOff || !override.schedule) {
-        return { schedule: null, isOverride: true, isRestDay: true };
+        return { schedule: null, isOverride: true, isRestDay: true, overrideDepartment: null };
       }
-      return { schedule: override.schedule, isOverride: true };
+      return {
+        schedule: resolveDailyHours(override.schedule, bitMap),
+        isOverride: true,
+        overrideDepartment: override.department ?? null,
+      };
     }
-    
+
     // Check base schedule
     if (user.userSchedules.length > 0) {
       const baseSched = user.userSchedules[0].schedule;
-      // Evaluate workdaysMask
-      // JavaScript getDay() returns 0 for Sunday, 1 for Monday...
-      // Our mask: Lu=1, Ma=2, Mi=4, Ju=8, Vi=16, Sa=32, Do=64
-      let jsDay = getDay(date); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
-      let bitMap = jsDay === 0 ? 64 : Math.pow(2, jsDay - 1);
-      
       if ((baseSched.workdaysMask ?? 127) & bitMap) {
-        return { schedule: baseSched, isOverride: false };
+        return {
+          schedule: resolveDailyHours(baseSched, bitMap),
+          isOverride: false,
+          overrideDepartment: null,
+        };
       }
-      return { schedule: null, isOverride: false, isRestDay: true };
+      return { schedule: null, isOverride: false, isRestDay: true, overrideDepartment: null };
     }
-    
-    return { schedule: null, isOverride: false };
+
+    return { schedule: null, isOverride: false, overrideDepartment: null };
   };
 
   const updateShift = async (
     userId: string,
     date: Date,
     scheduleId: string | null,
-    isDayOff = false
+    isDayOff = false,
+    departmentId?: string | null
   ) => {
     try {
       const dateStr = format(date, 'yyyy-MM-dd');
@@ -185,12 +252,14 @@ export default function MatrizRotacionPage() {
             userId,
             date: dateStr,
             scheduleId: isDayOff ? null : scheduleId,
+            departmentId: isDayOff ? null : (departmentId || null),
             isDayOff,
           })
         });
         if (!res.ok) throw new Error("POST failed");
       }
       setEditingCell(null);
+      setEditingDeptId("");
       fetchData(); // Reload data
       toast.success(isDayOff ? "Descanso asignado" : "Turno actualizado");
     } catch (error) {
@@ -262,6 +331,21 @@ export default function MatrizRotacionPage() {
               title="Semana siguiente"
             >
               <ChevronRight className="w-5 h-5" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCopyPrevWeek}
+              disabled={isCopyingWeek}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-100 dark:bg-surface-800 hover:bg-primary-50 dark:hover:bg-primary-950/50 text-surface-700 dark:text-surface-200 hover:text-primary-700 dark:hover:text-primary-300 border border-surface-200 dark:border-surface-700 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+              title="Copiar excepciones de la semana anterior a esta semana"
+            >
+              {isCopyingWeek ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline">Copiar sem. anterior</span>
             </button>
           </div>
 
@@ -675,14 +759,26 @@ export default function MatrizRotacionPage() {
                                 </button>
                               </div>
                               <select
+                                aria-label="Área de cobertura opcional"
+                                value={editingDeptId || shiftData.overrideDepartment?.id || ""}
+                                onChange={(e) => setEditingDeptId(e.target.value)}
+                                className="w-full text-[11px] bg-surface-50 dark:bg-surface-950 text-surface-700 dark:text-surface-200 border border-surface-200 dark:border-surface-700 rounded-lg p-1.5 outline-none focus:ring-2 focus:ring-primary-500/30 cursor-pointer"
+                              >
+                                <option value="">Área habitual ({user.department?.name || "General"})</option>
+                                {departments.map((d) => (
+                                  <option key={d.id} value={d.id}>Cubrir: {d.name}</option>
+                                ))}
+                              </select>
+                              <select
                                 aria-label={`Seleccionar turno para ${user.firstName} ${user.lastName}`}
                                 className="w-full text-xs bg-surface-50 dark:bg-surface-950 text-surface-900 dark:text-white border border-surface-200 dark:border-surface-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-primary-500/30 cursor-pointer"
                                 onChange={(e) => {
                                   const val = e.target.value;
+                                  const deptChoice = editingDeptId || shiftData.overrideDepartment?.id || null;
                                   if (val === "__DAY_OFF__") {
-                                    updateShift(user.id, day, null, true);
+                                    updateShift(user.id, day, null, true, null);
                                   } else {
-                                    updateShift(user.id, day, val, false);
+                                    updateShift(user.id, day, val, false, deptChoice);
                                   }
                                 }}
                                 defaultValue={
@@ -737,6 +833,11 @@ export default function MatrizRotacionPage() {
                               >
                                 {shiftData.schedule.name}
                               </span>
+                              {shiftData.overrideDepartment && (
+                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/50 truncate max-w-full">
+                                  {shiftData.overrideDepartment.name}
+                                </span>
+                              )}
                             </div>
                           ) : (
                             <span

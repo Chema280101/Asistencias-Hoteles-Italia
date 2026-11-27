@@ -3,9 +3,29 @@ import { logAuditEvent } from "@/lib/audit";
 import { verifyOrgForeignKeys } from "@/lib/authGuards";
 import { getLocalTodayDate, DEFAULT_TIMEZONE } from "@/lib/dateUtils";
 import { isOvernightSchedule } from "@/lib/scheduleResolver";
-import { prisma } from "@asistencias/db";
+import { prisma, Prisma } from "@asistencias/db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+
+const DailyRuleSchema = z.object({
+  entryHour: z.number().int().min(0).max(23),
+  entryMinute: z.number().int().min(0).max(59),
+  exitHour: z.number().int().min(0).max(23),
+  exitMinute: z.number().int().min(0).max(59),
+  toleranceMinutes: z.number().int().min(0).max(120).optional().nullable(),
+  isSplit: z.boolean().optional(),
+  crossesMidnight: z.boolean().optional(),
+  entryHour2: z.number().int().min(0).max(23).optional().nullable(),
+  entryMinute2: z.number().int().min(0).max(59).optional().nullable(),
+  exitHour2: z.number().int().min(0).max(23).optional().nullable(),
+  exitMinute2: z.number().int().min(0).max(59).optional().nullable(),
+  toleranceMinutes2: z.number().int().min(0).max(120).optional().nullable(),
+});
+
+const DailyRulesSchema = z
+  .record(z.enum(["1", "2", "4", "8", "16", "32", "64"]), DailyRuleSchema)
+  .optional()
+  .nullable();
 
 const UpdateScheduleSchema = z.object({
   name: z.string().min(1, "El nombre del horario es obligatorio").optional(),
@@ -21,6 +41,7 @@ const UpdateScheduleSchema = z.object({
   exitHour2: z.number().int().min(0).max(23).optional().nullable(),
   exitMinute2: z.number().int().min(0).max(59).optional().nullable(),
   toleranceMinutes2: z.number().int().min(0).max(120).optional().nullable(),
+  dailyRules: DailyRulesSchema,
   locationId: z.string().uuid().optional().nullable(),
   isActive: z.boolean().optional(),
 });
@@ -173,10 +194,19 @@ export async function PUT(
     };
     const crossesMidnight = isOvernightSchedule(mergedForOvernight);
 
+    const { dailyRules, ...restUpdate } = parsed.data;
     const updated = await prisma.schedule.update({
       where: { id },
       data: {
-        ...parsed.data,
+        ...restUpdate,
+        ...(dailyRules !== undefined
+          ? {
+              dailyRules:
+                dailyRules && Object.keys(dailyRules).length > 0
+                  ? (dailyRules as Prisma.InputJsonValue)
+                  : Prisma.JsonNull,
+            }
+          : {}),
         ...(effectiveIsSplit
           ? {}
           : {
