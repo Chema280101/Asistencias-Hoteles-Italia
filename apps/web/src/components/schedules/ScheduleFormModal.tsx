@@ -430,7 +430,7 @@ export function ScheduleFormModal({
               </div>
             </div>
 
-            <div className="grid grid-cols-7 gap-2">
+            <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5 sm:gap-2">
               {DAYS_OF_WEEK.map((d) => {
                 const isSelected = Boolean(workdaysMask & d.bit);
                 return (

@@ -234,6 +234,72 @@ export default function DepartmentsPage() {
           <SkeletonTable rows={5} cols={4} />
         ) : (
           <DataTableContainer
+            mobileContent={
+              filteredDepartments.length === 0 ? (
+                <div className="py-10 text-center text-sm text-surface-500 dark:text-surface-400">
+                  {search ? "No se encontraron departamentos con el criterio de búsqueda." : "Aún no se han configurado áreas de trabajo."}
+                </div>
+              ) : (
+                filteredDepartments.map((dept) => {
+                  const userCount = dept._count?.users || 0;
+                  return (
+                    <div
+                      key={dept.id}
+                      className="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-50/70 dark:bg-surface-900/50 p-3.5 space-y-3"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-9 h-9 rounded-xl bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400 border border-primary-200/80 dark:border-primary-500/20 flex items-center justify-center shrink-0">
+                            <Building2 className="w-4 h-4" aria-hidden="true" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-bold text-sm text-surface-900 dark:text-white truncate">
+                              {dept.name}
+                            </p>
+                            <p className="text-[11px] text-surface-500 dark:text-surface-400 font-mono">
+                              ID: {dept.id.slice(0, 8)}
+                            </p>
+                          </div>
+                        </div>
+                        <ActionButtonGroup align="right">
+                          <ActionButton
+                            size="sm"
+                            variant="warning"
+                            icon={<Edit2 className="w-3.5 h-3.5" />}
+                            onClick={() => {
+                              setEditingDepartment({ id: dept.id, name: dept.name });
+                              setIsModalOpen(true);
+                            }}
+                            title="Editar departamento"
+                          />
+                          <ActionButton
+                            size="sm"
+                            variant="danger"
+                            icon={<Trash2 className="w-3.5 h-3.5" />}
+                            onClick={() => handleDelete(dept)}
+                            title={userCount > 0 ? "No se puede eliminar (tiene colaboradores)" : "Eliminar departamento"}
+                            disabled={userCount > 0}
+                          />
+                        </ActionButtonGroup>
+                      </div>
+                      <div className="flex items-center justify-between pt-2 border-t border-surface-200/70 dark:border-surface-800/70">
+                        <span className="text-[11px] uppercase tracking-wider font-semibold text-surface-500 dark:text-surface-400">
+                          Asignados
+                        </span>
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                          userCount > 0
+                            ? "bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-300 border border-primary-200/80 dark:border-primary-500/20"
+                            : "bg-surface-100 dark:bg-surface-800 text-surface-500 dark:text-surface-400 border border-surface-200 dark:border-surface-700"
+                        }`}>
+                          <Users className="w-3.5 h-3.5" />
+                          <span>{userCount} {userCount === 1 ? "colaborador" : "colaboradores"}</span>
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })
+              )
+            }
             footer={
               <DataTablePagination
                 currentPage={pagination.page}

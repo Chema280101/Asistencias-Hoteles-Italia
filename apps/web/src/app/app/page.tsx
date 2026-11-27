@@ -409,11 +409,11 @@ export default function EmployeeAppPage() {
       Notification.permission === "granted");
 
   return (
-    <div className="min-h-screen font-sans antialiased relative overflow-x-hidden selection:bg-primary-500 selection:text-black flex flex-col transition-colors duration-200 bg-surface-50 dark:bg-command-bg text-surface-900 dark:text-surface-200">
+    <div className="min-h-[100dvh] font-sans antialiased relative overflow-x-hidden selection:bg-primary-500 selection:text-black flex flex-col transition-colors duration-200 bg-surface-50 dark:bg-command-bg text-surface-900 dark:text-surface-200">
       {/* Background ambient lighting */}
       <div
         aria-hidden="true"
-        className="fixed inset-0 pointer-events-none z-0 overflow-hidden hidden dark:block"
+        className="fixed inset-0 pointer-events-none z-0 overflow-hidden hidden md:dark:block"
       >
         <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[720px] h-[360px] bg-primary-500/10 rounded-full blur-[140px]" />
         <div className="absolute top-[50%] right-[-10%] w-[500px] h-[500px] bg-primary-900/10 rounded-full blur-[160px]" />

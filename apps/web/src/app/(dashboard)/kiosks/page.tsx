@@ -739,6 +739,136 @@ export default function KiosksPage() {
           <SkeletonTable rows={5} cols={7} />
         ) : (
           <DataTableContainer
+            mobileContent={
+              filteredKiosks.length === 0 ? (
+                <div className="py-10 text-center text-sm text-surface-500 dark:text-surface-400">
+                  {search ? "Prueba cambiando los criterios de búsqueda." : "No hay terminales kiosk registrados aún."}
+                </div>
+              ) : (
+                filteredKiosks
+                  .slice(
+                    (Math.min(page, Math.max(1, Math.ceil(filteredKiosks.length / pageSize))) - 1) * pageSize,
+                    Math.min(page, Math.max(1, Math.ceil(filteredKiosks.length / pageSize))) * pageSize
+                  )
+                  .map((k) => {
+                    const online = isKioskOnline(k.lastSeenAt);
+                    const isProvisioning = !k.isActive;
+                    const isSelectedForPairing = activeFastPairKiosk?.id === k.id;
+                    return (
+                      <div
+                        key={k.id}
+                        className="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-50/70 dark:bg-surface-900/50 p-3.5 space-y-3"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                              online
+                                ? "bg-primary-50 dark:bg-emerald-500/15 text-primary-700 dark:text-emerald-400 border-primary-200 dark:border-emerald-500/30"
+                                : isProvisioning
+                                ? "bg-danger-50 dark:bg-rose-500/15 text-danger-700 dark:text-rose-400 border-danger-200 dark:border-rose-500/30"
+                                : "bg-warning-50 dark:bg-amber-500/15 text-warning-700 dark:text-amber-400 border-warning-200 dark:border-amber-500/30"
+                            }`}>
+                              <Tablet className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="font-bold text-sm text-surface-900 dark:text-white truncate">{k.name}</span>
+                                {isSelectedForPairing && (
+                                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-info-100 dark:bg-cyan-500/20 text-info-700 dark:text-cyan-300 font-mono">
+                                    Fast-Pair
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-1 text-xs text-surface-500 dark:text-surface-400 truncate">
+                                <Building className="w-3 h-3 shrink-0" />
+                                <span className="truncate">{k.location.name}</span>
+                              </div>
+                            </div>
+                          </div>
+                          {k.isActive ? (
+                            online ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary-50 dark:bg-emerald-500/15 text-primary-700 dark:text-emerald-400 border border-primary-200 dark:border-emerald-500/30 shrink-0">
+                                <span className="w-1.5 h-1.5 rounded-full bg-primary-500 dark:bg-emerald-400 animate-pulse"></span>
+                                Online
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-warning-50 dark:bg-amber-500/15 text-warning-700 dark:text-amber-400 border border-warning-200 dark:border-amber-500/30 shrink-0">
+                                <span className="w-1.5 h-1.5 rounded-full bg-warning-500 dark:bg-amber-400"></span>
+                                Offline
+                              </span>
+                            )
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-danger-50 dark:bg-rose-500/15 text-danger-700 dark:text-rose-400 border border-danger-200 dark:border-rose-500/30 shrink-0">
+                              <span className="w-1.5 h-1.5 rounded-full bg-danger-500 dark:bg-rose-400"></span>
+                              Inactivo
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 text-xs text-surface-600 dark:text-surface-400">
+                          <div>
+                            <span className="block text-[10px] uppercase tracking-wider text-surface-400">Último latido</span>
+                            <span className="font-mono">
+                              {k.lastSeenAt
+                                ? formatDistanceToNow(parseISO(k.lastSeenAt), { addSuffix: true, locale: es })
+                                : "Sin conexión"}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="block text-[10px] uppercase tracking-wider text-surface-400">IP / Marcaciones</span>
+                            <span className="font-mono">{k.ipAddress || "127.0.0.1"} · {k._count?.attendances || 0}</span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between pt-2 border-t border-surface-200/70 dark:border-surface-800/70">
+                          <span className="text-[11px] font-mono text-surface-400">ID: {k.id.slice(0, 8)}</span>
+                          <ActionButtonGroup align="right">
+                            <ActionButton
+                              size="sm"
+                              variant={isSelectedForPairing ? "primary" : "neutral"}
+                              icon={<QrCode className="w-3.5 h-3.5" />}
+                              onClick={() => setSelectedFastPairKioskId(k.id)}
+                              title="Fast-Pair QR"
+                            />
+                            <ActionButton
+                              size="sm"
+                              variant="neutral"
+                              icon={<Key className="w-3.5 h-3.5" />}
+                              onClick={() => {
+                                setSelectedKiosk(k);
+                                setIsKeyModalOpen(true);
+                              }}
+                              title="Ver Llave API"
+                            />
+                            <ActionButton
+                              size="sm"
+                              variant="warning"
+                              icon={<Edit2 className="w-3.5 h-3.5" />}
+                              onClick={() => {
+                                setEditingKiosk({
+                                  id: k.id,
+                                  name: k.name,
+                                  locationId: k.location.id,
+                                  isActive: k.isActive,
+                                });
+                                setIsFormOpen(true);
+                              }}
+                              title="Editar terminal"
+                            />
+                            <ActionButton
+                              size="sm"
+                              variant={k.isActive ? "danger" : "success"}
+                              icon={<Trash2 className="w-3.5 h-3.5" />}
+                              onClick={() => handleToggleStatus(k)}
+                              title={k.isActive ? "Desactivar Kiosko" : "Reactivar Kiosko"}
+                            />
+                          </ActionButtonGroup>
+                        </div>
+                      </div>
+                    );
+                  })
+              )
+            }
             footer={
               <DataTablePagination
                 currentPage={Math.min(page, Math.max(1, Math.ceil(filteredKiosks.length / pageSize)))}

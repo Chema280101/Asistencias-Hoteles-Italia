@@ -395,6 +395,9 @@ export function AttendanceHeatmap({
           </div>
 
           {/* Heatmap Matrix Table Wrapper */}
+          <p className="md:hidden text-[11px] font-medium text-surface-500 dark:text-surface-400 mb-1.5">
+            Desliza horizontalmente para ver todas las horas →
+          </p>
           <div className="overflow-x-auto pb-3 pt-1">
             <div className="min-w-[840px] space-y-1.5">
               {/* Hours Header Row */}

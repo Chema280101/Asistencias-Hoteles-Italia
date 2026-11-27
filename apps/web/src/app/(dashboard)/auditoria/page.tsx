@@ -421,6 +421,72 @@ export default function AuditoriaPage() {
         <SkeletonTable rows={7} cols={6} />
       ) : (
         <DataTableContainer
+          mobileContent={
+            filteredLogs.length === 0 ? (
+              <div className="py-10 text-center text-sm text-surface-500 dark:text-surface-400">
+                No hay registros de auditoría que coincidan con los filtros aplicados.
+              </div>
+            ) : (
+              filteredLogs.map((log) => {
+                const actionInfo = ACTION_TRANSLATIONS[log.action] || {
+                  label: log.action,
+                  badgeClass:
+                    "bg-surface-100 text-surface-700 border-surface-200 dark:bg-surface-800 dark:text-surface-300 dark:border-surface-700",
+                };
+                const entityInfo = ENTITY_CONFIG[log.entityType] || {
+                  label: log.entityType,
+                  icon: FileText,
+                };
+                const EntityIcon = entityInfo.icon;
+
+                return (
+                  <div
+                    key={log.id}
+                    className="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-50/70 dark:bg-surface-900/50 p-3.5 space-y-2.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-bold border tracking-wide ${actionInfo.badgeClass}`}
+                      >
+                        {actionInfo.label}
+                      </span>
+                      <span className="text-[11px] font-mono text-surface-500 dark:text-surface-400 shrink-0">
+                        {format(new Date(log.createdAt), "dd MMM HH:mm", { locale: es })}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <EntityIcon className="w-3.5 h-3.5 text-surface-500 dark:text-surface-400 shrink-0" />
+                        <span className="font-bold text-surface-900 dark:text-surface-100 truncate">
+                          {log.targetName || entityInfo.label}
+                        </span>
+                      </div>
+                      <span className="text-[11px] text-surface-500 dark:text-surface-400 truncate">
+                        {log.user ? `${log.user.firstName} ${log.user.lastName}` : "Sistema (Cron)"}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-surface-200/70 dark:border-surface-800/70">
+                      <div className="min-w-0 flex-1 text-xs">
+                        {renderQuickSummary(log)}
+                      </div>
+                      <ActionButtonGroup align="right">
+                        <ActionButton
+                          variant="neutral"
+                          size="sm"
+                          icon={<Eye className="w-3.5 h-3.5" />}
+                          title="Ver detalle completo del evento"
+                          aria-label="Ver detalle del evento"
+                          onClick={() => handleOpenDetail(log)}
+                        />
+                      </ActionButtonGroup>
+                    </div>
+                  </div>
+                );
+              })
+            )
+          }
           footer={
             <DataTablePagination
               currentPage={pagination.page}

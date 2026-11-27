@@ -509,6 +509,104 @@ export default function FeriadosPage() {
           </div>
         ) : (
           <DataTableContainer
+            mobileContent={
+              paginatedHolidays.map((holiday) => {
+                const hDate = new Date(holiday.date);
+                const now = new Date();
+                now.setHours(0, 0, 0, 0);
+                const isPast = hDate < now;
+                const isToday = hDate.toDateString() === now.toDateString();
+                const locationName = holiday.locationId
+                  ? locations.find((l) => l.id === holiday.locationId)?.name || "Sede específica"
+                  : "Alcance Global (Todas las sedes)";
+
+                const weekdayFull = new Intl.DateTimeFormat("es-PE", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                  timeZone: "UTC",
+                }).format(hDate);
+
+                const monthStr = new Intl.DateTimeFormat("es-PE", {
+                  month: "short",
+                  timeZone: "UTC",
+                }).format(hDate);
+
+                const dayStr = new Intl.DateTimeFormat("es-PE", {
+                  day: "2-digit",
+                  timeZone: "UTC",
+                }).format(hDate);
+
+                return (
+                  <div
+                    key={holiday.id}
+                    className="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-50/70 dark:bg-surface-900/50 p-3.5 space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`w-11 h-11 rounded-xl flex flex-col items-center justify-center shrink-0 border shadow-2xs ${
+                            isPast
+                              ? "bg-surface-200/50 dark:bg-surface-800 border-surface-300/50 dark:border-surface-700 text-surface-500 dark:text-surface-400"
+                              : isToday
+                              ? "bg-cyan-50 dark:bg-cyan-500/10 border-cyan-200 dark:border-cyan-500/20 text-cyan-600 dark:text-cyan-400"
+                              : "bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/20 text-emerald-600 dark:text-emerald-400"
+                          }`}
+                        >
+                          <span className="text-[9px] font-black uppercase tracking-wider leading-none mb-0.5">
+                            {monthStr}
+                          </span>
+                          <span className="text-base font-extrabold leading-none">
+                            {dayStr}
+                          </span>
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                            <p className="font-bold text-sm text-surface-900 dark:text-white truncate">
+                              {holiday.name}
+                            </p>
+                          </div>
+                          <p className="text-xs text-surface-500 dark:text-surface-400 capitalize truncate">
+                            {weekdayFull}
+                          </p>
+                        </div>
+                      </div>
+                      <ActionButtonGroup align="right">
+                        <ActionButton
+                          size="sm"
+                          variant="danger"
+                          title="Eliminar feriado"
+                          icon={<Trash2 className="w-3.5 h-3.5" />}
+                          onClick={() => handleDelete(holiday)}
+                        />
+                      </ActionButtonGroup>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-surface-200/70 dark:border-surface-800/70">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 border border-surface-200 dark:border-surface-700/60">
+                        <MapPin className="w-3.5 h-3.5 text-primary-500 shrink-0" />
+                        <span className="truncate max-w-[180px]">{locationName}</span>
+                      </div>
+                      {isToday ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-100 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-800/40">
+                          <Clock className="w-3 h-3" />
+                          ¡Hoy!
+                        </span>
+                      ) : isPast ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-surface-200/60 dark:bg-surface-800 text-surface-600 dark:text-surface-400">
+                          Pasado
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/40">
+                          Próximo
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            }
             footer={
               <DataTablePagination
                 currentPage={safePage}

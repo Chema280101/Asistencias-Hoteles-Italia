@@ -671,6 +671,122 @@ export default function SchedulesPage() {
             </div>
           ) : (
             <DataTableContainer
+              mobileContent={
+                filteredSchedules
+                  .slice(
+                    (Math.min(page, Math.max(1, Math.ceil(filteredSchedules.length / pageSize))) - 1) * pageSize,
+                    Math.min(page, Math.max(1, Math.ceil(filteredSchedules.length / pageSize))) * pageSize
+                  )
+                  .map((sch) => {
+                    const isNightShift = sch.exitHour < sch.entryHour || sch.entryHour >= 18;
+                    const accentColor = sch.isSplit ? "cyan" : isNightShift ? "indigo" : "emerald";
+                    const IconComp = sch.isSplit ? Sun : isNightShift ? Moon : Sun;
+                    const entryStr = `${String(sch.entryHour).padStart(2, "0")}:${String(sch.entryMinute).padStart(2, "0")}`;
+                    const exitStr = `${String(sch.exitHour).padStart(2, "0")}:${String(sch.exitMinute).padStart(2, "0")}`;
+                    const entryStr2 = sch.entryHour2 !== null && sch.entryHour2 !== undefined
+                      ? `${String(sch.entryHour2).padStart(2, "0")}:${String(sch.entryMinute2 || 0).padStart(2, "0")}`
+                      : null;
+                    const exitStr2 = sch.exitHour2 !== null && sch.exitHour2 !== undefined
+                      ? `${String(sch.exitHour2).padStart(2, "0")}:${String(sch.exitMinute2 || 0).padStart(2, "0")}`
+                      : null;
+                    const duration = calculateHours(
+                      sch.entryHour, sch.entryMinute, sch.exitHour, sch.exitMinute,
+                      sch.isSplit, sch.entryHour2, sch.entryMinute2, sch.exitHour2, sch.exitMinute2
+                    );
+
+                    return (
+                      <div
+                        key={sch.id}
+                        className="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-50/70 dark:bg-surface-900/50 p-3.5 space-y-3"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                              accentColor === 'cyan' ? 'bg-cyan-50 dark:bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-200 dark:border-cyan-500/20' :
+                              accentColor === 'indigo' ? 'bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-500/20' :
+                              'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20'
+                            }`}>
+                              <IconComp className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="font-semibold text-sm text-surface-900 dark:text-white truncate">{sch.name}</p>
+                              <div className="flex items-center gap-1.5 text-xs text-surface-500 dark:text-surface-400">
+                                <MapPin className="w-3 h-3 shrink-0" />
+                                <span className="truncate">{sch.location ? sch.location.name : "Global"}</span>
+                              </div>
+                            </div>
+                          </div>
+                          {sch.isActive ? (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 shrink-0">
+                              Activo
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-400 border border-surface-200 dark:border-surface-700 shrink-0">
+                              Inactivo
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <div className="font-mono text-surface-900 dark:text-white font-semibold">
+                            {sch.isSplit ? `T1 ${entryStr}-${exitStr} · T2 ${entryStr2}-${exitStr2}` : `${entryStr} - ${exitStr}`}
+                            <span className="ml-1.5 text-surface-500 dark:text-surface-400 font-sans">({duration})</span>
+                          </div>
+                          <span className="font-mono text-xs font-semibold text-warning-600 dark:text-amber-400 bg-warning-50 dark:bg-amber-500/10 px-2 py-0.5 rounded border border-warning-200 dark:border-amber-500/20">
+                            ±{sch.toleranceMinutes} min
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-1">
+                          {DAYS.map((d) => {
+                            const active = Boolean(sch.workdaysMask & d.bit);
+                            return (
+                              <span
+                                key={d.bit}
+                                className={`w-6 h-6 rounded text-[11px] font-mono font-bold flex items-center justify-center ${
+                                  active
+                                    ? "bg-primary-100 dark:bg-emerald-500/20 text-primary-700 dark:text-emerald-300 border border-primary-300 dark:border-emerald-500/30"
+                                    : "bg-surface-100 dark:bg-surface-800 text-surface-400 dark:text-surface-600"
+                                }`}
+                              >
+                                {d.label}
+                              </span>
+                            );
+                          })}
+                        </div>
+
+                        <div className="flex items-center justify-between pt-2 border-t border-surface-200/70 dark:border-surface-800/70">
+                          <div className="flex items-center gap-1.5 text-xs">
+                            <Users className="w-3.5 h-3.5 text-surface-400" />
+                            <span className="font-bold text-surface-900 dark:text-white">{sch._count?.userSchedules || 0}</span>
+                            <span className="text-surface-500 dark:text-surface-400">usuarios</span>
+                          </div>
+                          <ActionButtonGroup align="right">
+                            <ActionButton
+                              size="sm"
+                              variant="warning"
+                              title="Editar Horario"
+                              icon={<Edit2 className="w-3.5 h-3.5" />}
+                              onClick={() => {
+                                setEditingSchedule({
+                                  id: sch.id, name: sch.name, workdaysMask: sch.workdaysMask, entryHour: sch.entryHour, entryMinute: sch.entryMinute, exitHour: sch.exitHour, exitMinute: sch.exitMinute, toleranceMinutes: sch.toleranceMinutes, isSplit: sch.isSplit, entryHour2: sch.entryHour2, entryMinute2: sch.entryMinute2, exitHour2: sch.exitHour2, exitMinute2: sch.exitMinute2, toleranceMinutes2: sch.toleranceMinutes2, locationId: sch.location?.id || sch.locationId || null, isTemplate: sch.isTemplate || false, isActive: sch.isActive,
+                                });
+                                setIsModalOpen(true);
+                              }}
+                            />
+                            <ActionButton
+                              size="sm"
+                              variant={sch.isActive ? "danger" : "success"}
+                              title={sch.isActive ? "Desactivar Horario" : "Reactivar Horario"}
+                              icon={<Trash2 className="w-3.5 h-3.5" />}
+                              onClick={() => handleToggleStatus(sch)}
+                            />
+                          </ActionButtonGroup>
+                        </div>
+                      </div>
+                    );
+                  })
+              }
               footer={
                 <DataTablePagination
                   currentPage={Math.min(page, Math.max(1, Math.ceil(filteredSchedules.length / pageSize)))}

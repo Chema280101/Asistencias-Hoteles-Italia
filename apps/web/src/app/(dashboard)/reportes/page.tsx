@@ -582,7 +582,7 @@ export default function ReportsPage() {
             searchable: true,
             searchPlaceholder: "Buscar por DNI o apellido...",
             className: "w-full sm:w-auto sm:min-w-[260px] lg:min-w-[300px]",
-            dropdownClassName: "min-w-[300px] sm:min-w-[360px]",
+            dropdownClassName: "min-w-[260px] max-w-[calc(100vw-2rem)] sm:min-w-[360px]",
           },
           {
             id: "role",

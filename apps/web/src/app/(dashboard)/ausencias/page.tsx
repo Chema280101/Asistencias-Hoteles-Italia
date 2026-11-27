@@ -420,7 +420,84 @@ export default function AusenciasPage() {
               <SkeletonTable rows={6} cols={6} />
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+              <div className="md:hidden p-3 space-y-3">
+                {kardexList.map((row) => {
+                  const pct = row.totalAssigned > 0 ? Math.min(100, Math.round((row.daysTaken / row.totalAssigned) * 100)) : 0;
+                  return (
+                    <div
+                      key={row.userId}
+                      className="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-50/70 dark:bg-surface-900/50 p-3.5 space-y-2.5"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-bold text-sm text-surface-900 dark:text-white truncate">{row.fullName}</div>
+                          <div className="text-[11px] font-mono text-surface-500 dark:text-surface-400 truncate">{row.documentId || row.email}</div>
+                          <div className="text-[11px] text-surface-500 dark:text-surface-400 truncate mt-0.5">
+                            {row.departmentName} · {row.locationName}
+                          </div>
+                        </div>
+                        <ActionButtonGroup align="right">
+                          <ActionButton
+                            size="sm"
+                            variant="neutral"
+                            icon={<SlidersHorizontal className="w-3.5 h-3.5" />}
+                            title="Ajustar saldo de vacaciones"
+                            onClick={() =>
+                              setEditingKardexUser({
+                                userId: row.userId,
+                                fullName: row.fullName,
+                                vacationDaysPerYear: row.vacationDaysPerYear,
+                                vacationDaysAdjustment: row.vacationDaysAdjustment,
+                              })
+                            }
+                          >
+                            Ajustar
+                          </ActionButton>
+                        </ActionButtonGroup>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 text-center text-xs bg-white/70 dark:bg-surface-950/40 rounded-lg p-2 border border-surface-200/70 dark:border-surface-800/70">
+                        <div>
+                          <span className="block text-[10px] text-surface-400 uppercase">Anual</span>
+                          <span className="font-mono font-bold text-surface-900 dark:text-white">
+                            {row.vacationDaysPerYear}d
+                            {row.vacationDaysAdjustment !== 0 && (
+                              <span className={`ml-0.5 text-[10px] ${row.vacationDaysAdjustment > 0 ? "text-emerald-600" : "text-rose-500"}`}>
+                                ({row.vacationDaysAdjustment > 0 ? `+${row.vacationDaysAdjustment}` : row.vacationDaysAdjustment})
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="block text-[10px] text-surface-400 uppercase">Gozados</span>
+                          <span className="font-mono font-bold text-cyan-600 dark:text-cyan-400">{row.daysTaken} d</span>
+                        </div>
+                        <div>
+                          <span className="block text-[10px] text-surface-400 uppercase">Pendientes</span>
+                          <span className="font-mono font-bold text-amber-600 dark:text-amber-400">{row.pendingDays > 0 ? `${row.pendingDays} d` : "—"}</span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="flex items-center justify-between text-xs mb-1">
+                          <span className={`font-mono font-black ${row.availableDays <= 3 ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}`}>
+                            {row.availableDays} días libres
+                          </span>
+                          <span className="text-[11px] text-surface-500 dark:text-surface-400">{pct}% usado</span>
+                        </div>
+                        <div className="w-full h-1.5 rounded-full bg-surface-200 dark:bg-surface-800 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${row.availableDays <= 3 ? "bg-rose-500" : "bg-emerald-500"}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-surface-50 dark:bg-surface-950/60 border-b border-surface-200 dark:border-surface-800 text-surface-500 dark:text-surface-400 uppercase font-bold">
                   <tr>
@@ -499,7 +576,8 @@ export default function AusenciasPage() {
                   })}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           )}
         </div>
       ) : (
@@ -593,6 +671,168 @@ export default function AusenciasPage() {
         <SkeletonTable rows={7} cols={6} />
       ) : (
         <DataTableContainer
+          mobileContent={
+            paginatedRequests.length === 0 ? (
+              <div className="py-10 text-center text-sm text-surface-500 dark:text-surface-400">
+                {search || statusFilter !== "ALL" || typeFilter !== "ALL"
+                  ? "No se encontraron solicitudes con los filtros seleccionados."
+                  : "No hay solicitudes de permiso o ausencia registradas."}
+              </div>
+            ) : (
+              paginatedRequests.map((req) => {
+                const typeConf = TYPE_CONFIG[req.type] || TYPE_CONFIG.VACACIONES;
+                const TypeIcon = typeConf.icon;
+                const startDateObj = new Date(req.startDate);
+                const endDateObj = new Date(req.endDate);
+                const startFormatted = startDateObj.toLocaleDateString("es-PE", {
+                  day: "2-digit",
+                  month: "short",
+                  timeZone: "UTC",
+                });
+                const endFormatted = endDateObj.toLocaleDateString("es-PE", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                  timeZone: "UTC",
+                });
+                const diffDays =
+                  Math.round(
+                    (endDateObj.getTime() - startDateObj.getTime()) / (1000 * 60 * 60 * 24)
+                  ) + 1;
+                const userInitials = req.user
+                  ? `${req.user.firstName?.[0] || ""}${req.user.lastName?.[0] || ""}`.toUpperCase() || "U"
+                  : "U";
+
+                return (
+                  <div
+                    key={req.id}
+                    className="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-50/70 dark:bg-surface-900/50 p-3.5 space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {req.user?.photoUrl ? (
+                          <img
+                            src={req.user.photoUrl}
+                            alt="Avatar"
+                            className="w-9 h-9 rounded-xl object-cover ring-1 ring-surface-200 dark:ring-surface-700 shrink-0"
+                          />
+                        ) : (
+                          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary-600 to-primary-500 text-white font-black text-xs flex items-center justify-center shrink-0 shadow-sm">
+                            {userInitials}
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <div className="font-bold text-sm text-surface-900 dark:text-white leading-tight truncate">
+                            {req.user?.firstName} {req.user?.lastName}
+                          </div>
+                          <div className="text-[11px] text-surface-500 dark:text-surface-400 font-mono truncate">
+                            {req.user?.email}
+                          </div>
+                        </div>
+                      </div>
+                      {req.status === "PENDING" && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20 shrink-0">
+                          <Clock className="w-3 h-3" />
+                          Pendiente
+                        </span>
+                      )}
+                      {req.status === "APPROVED" && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 shrink-0">
+                          <CheckCircle2 className="w-3 h-3" />
+                          Aprobado
+                        </span>
+                      )}
+                      {req.status === "REJECTED" && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20 shrink-0">
+                          <XCircle className="w-3 h-3" />
+                          Rechazado
+                        </span>
+                      )}
+                      {req.status === "CANCELLED" && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-400 border border-surface-200 dark:border-surface-700 shrink-0">
+                          <X className="w-3 h-3" />
+                          Cancelado
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xl text-xs font-semibold border ${typeConf.color}`}>
+                        <TypeIcon className="w-3.5 h-3.5 shrink-0" />
+                        <span>{typeConf.label}</span>
+                      </div>
+                      <span className="text-xs font-bold text-surface-800 dark:text-surface-200 flex items-center gap-1">
+                        <Calendar className="w-3.5 h-3.5 text-primary-500" />
+                        {startFormatted} — {endFormatted} ({diffDays}d)
+                      </span>
+                    </div>
+
+                    {(req.reason || req.rejectionReason) && (
+                      <div className="text-xs text-surface-600 dark:text-surface-400 space-y-1">
+                        {req.reason && <p className="line-clamp-2">{req.reason}</p>}
+                        {req.rejectionReason && (
+                          <p className="text-[11px] text-danger-600 dark:text-danger-400 font-medium">
+                            Motivo rechazo: {req.rejectionReason}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-200/70 dark:border-surface-800/70">
+                      <ActionButtonGroup align="right">
+                        {req.status === "PENDING" ? (
+                          <>
+                            <ActionButton
+                              size="sm"
+                              variant="success"
+                              icon={<Check className="w-3.5 h-3.5" />}
+                              title="Aprobar solicitud"
+                              onClick={() => handleApprove(req)}
+                            >
+                              Aprobar
+                            </ActionButton>
+                            <ActionButton
+                              size="sm"
+                              variant="danger"
+                              icon={<X className="w-3.5 h-3.5" />}
+                              title="Rechazar solicitud"
+                              onClick={() => {
+                                setRejectingRequest(req);
+                                setRejectionReasonText("");
+                              }}
+                            >
+                              Rechazar
+                            </ActionButton>
+                          </>
+                        ) : (
+                          <ActionButton
+                            size="sm"
+                            variant="danger"
+                            icon={<Trash2 className="w-3.5 h-3.5" />}
+                            title="Eliminar registro"
+                            onClick={() => handleDelete(req)}
+                          />
+                        )}
+                        {req.documentUrl && (
+                          <ActionButton
+                            size="sm"
+                            variant="neutral"
+                            icon={<FileText className="w-3.5 h-3.5" />}
+                            title="Ver documento adjunto"
+                            onClick={() => {
+                              if (req.documentUrl) {
+                                window.open(req.documentUrl, "_blank", "noopener,noreferrer");
+                              }
+                            }}
+                          />
+                        )}
+                      </ActionButtonGroup>
+                    </div>
+                  </div>
+                );
+              })
+            )
+          }
           footer={
             <DataTablePagination
               currentPage={safeCurrentPage}

@@ -525,6 +525,9 @@ export default function MatrizRotacionPage() {
             mobileViewMode === "day" ? "hidden lg:block" : "block"
           }`}
         >
+          <div className="lg:hidden px-3 py-1.5 text-[11px] font-medium text-surface-500 dark:text-surface-400 border-b border-surface-200 dark:border-surface-800 bg-surface-50/80 dark:bg-surface-950/60">
+            Desliza horizontalmente para ver los 7 días →
+          </div>
           <div className="min-w-[920px]">
             {/* Sticky Header Row */}
             <div className="sticky top-0 z-20 grid grid-cols-[260px_repeat(7,minmax(108px,1fr))] border-b border-surface-200 dark:border-surface-800 bg-surface-50 dark:bg-surface-950">

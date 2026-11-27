@@ -449,7 +449,41 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
                 <h3 className="text-lg font-bold text-surface-900 dark:text-white tracking-tight">Cumplimiento Operativo por Áreas</h3>
                 <Link href="/reportes" className="text-primary-600 dark:text-primary-400 text-sm font-medium hover:text-primary-700 dark:hover:text-primary-300">Ver Reporte →</Link>
              </div>
-             <div className="overflow-x-auto">
+             <div className="sm:hidden space-y-2.5">
+               {departmentData.map((d) => {
+                 const accent = ACCENT_STYLES[d.accentColor] || ACCENT_STYLES.slate;
+                 return (
+                   <div
+                     key={d.id}
+                     className="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-50/70 dark:bg-surface-900/50 p-3 space-y-2"
+                   >
+                     <div className="flex items-center justify-between gap-2">
+                       <div className="flex items-center gap-2.5 min-w-0">
+                         <div className={`w-8 h-8 rounded-lg border flex items-center justify-center font-bold text-xs shrink-0 ${accent.badge}`}>
+                           {d.code}
+                         </div>
+                         <span className="font-semibold text-sm text-surface-800 dark:text-surface-200 truncate">{d.name}</span>
+                       </div>
+                       <span className={`badge-${d.percentage >= 90 ? 'presente' : 'tarde'} shrink-0`}>
+                         {d.percentage >= 90 ? 'ÓPTIMO' : 'ALERTA'}
+                       </span>
+                     </div>
+                     <div className="flex items-center gap-3">
+                       <span className="font-mono text-surface-600 dark:text-surface-300 text-xs shrink-0">{d.current} / {d.required}</span>
+                       <div className="flex-1 h-1.5 bg-surface-200 dark:bg-surface-700 rounded-full overflow-hidden">
+                         <div className={`h-full rounded-full ${accent.bar}`} style={{ width: `${d.percentage}%` }}></div>
+                       </div>
+                     </div>
+                   </div>
+                 );
+               })}
+               {departmentData.length === 0 && (
+                 <div className="py-6 text-center text-surface-500 dark:text-surface-400 text-xs font-mono">
+                   Sin departamentos configurados
+                 </div>
+               )}
+             </div>
+             <div className="hidden sm:block overflow-x-auto">
                <table className="w-full text-left border-collapse">
                  <thead>
                    <tr className="border-b border-surface-200 dark:border-surface-700 text-xs text-surface-500 dark:text-surface-400 uppercase tracking-wider font-semibold">

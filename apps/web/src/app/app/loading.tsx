@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 
 export default function EmployeePortalLoading() {
   return (
-    <div className="min-h-screen bg-surface-50 dark:bg-command-bg flex flex-col">
+    <div className="min-h-[100dvh] bg-surface-50 dark:bg-command-bg flex flex-col">
       <div className="border-b border-surface-200 dark:border-white/10 px-4 lg:px-8 py-3 bg-white/90 dark:bg-command-bg/85">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">

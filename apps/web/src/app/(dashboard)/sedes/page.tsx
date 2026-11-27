@@ -342,6 +342,101 @@ export default function LocationsPage() {
           <SkeletonTable rows={5} cols={6} />
         ) : (
           <DataTableContainer
+            mobileContent={
+              filteredLocations.length === 0 ? (
+                <div className="py-10 text-center text-sm text-surface-500 dark:text-surface-400">
+                  {search ? "Prueba cambiando los términos de búsqueda." : "No hay sedes registradas todavía."}
+                </div>
+              ) : (
+                filteredLocations
+                  .slice(
+                    (Math.min(page, Math.max(1, Math.ceil(filteredLocations.length / pageSize))) - 1) * pageSize,
+                    Math.min(page, Math.max(1, Math.ceil(filteredLocations.length / pageSize))) * pageSize
+                  )
+                  .map((loc) => (
+                    <div
+                      key={loc.id}
+                      className="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-50/70 dark:bg-surface-900/50 p-3.5 space-y-3"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-9 h-9 rounded-xl bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400 border border-primary-200/80 dark:border-primary-500/20 flex items-center justify-center shrink-0">
+                            <Building className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-bold text-sm text-surface-900 dark:text-white truncate">
+                              {loc.name}
+                            </p>
+                            <p className="text-[11px] font-mono text-surface-500 dark:text-surface-400">
+                              ID: {loc.id.slice(0, 8)}
+                            </p>
+                          </div>
+                        </div>
+                        <ActionButtonGroup align="right">
+                          <ActionButton
+                            size="sm"
+                            variant="warning"
+                            icon={<Edit2 className="w-3.5 h-3.5" />}
+                            onClick={() => {
+                              setEditingLocation({
+                                id: loc.id,
+                                name: loc.name,
+                                address: loc.address || "",
+                                timezone: loc.timezone,
+                                isActive: loc.isActive,
+                              });
+                              setIsModalOpen(true);
+                            }}
+                            title="Editar sede"
+                          />
+                          <ActionButton
+                            size="sm"
+                            variant={loc.isActive ? "danger" : "success"}
+                            icon={<Power className="w-3.5 h-3.5" />}
+                            onClick={() => handleToggleStatus(loc)}
+                            title={loc.isActive ? "Desactivar sede" : "Activar sede"}
+                          />
+                        </ActionButtonGroup>
+                      </div>
+
+                      <div className="space-y-1.5 text-xs text-surface-600 dark:text-surface-400">
+                        <div className="flex items-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-surface-400 shrink-0" />
+                          <span className="truncate">{loc.address || "Sin dirección registrada"}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 font-mono">
+                          <Globe className="w-3.5 h-3.5 text-surface-400 shrink-0" />
+                          <span>{loc.timezone}</span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-surface-200/70 dark:border-surface-800/70">
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 border border-surface-200 dark:border-surface-700">
+                            <Users className="w-3 h-3 text-indigo-500" />
+                            <span>{loc._count?.users || 0}</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 border border-surface-200 dark:border-surface-700">
+                            <QrCode className="w-3 h-3 text-amber-500" />
+                            <span>{loc._count?.kiosks || 0}</span>
+                          </span>
+                        </div>
+                        {loc.isActive ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-300 border border-primary-200/80 dark:border-primary-500/20">
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary-500 dark:bg-primary-400 animate-pulse"></span>
+                            Activa
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-100 dark:bg-surface-800 text-surface-500 dark:text-surface-400 border border-surface-200 dark:border-surface-700">
+                            <span className="w-1.5 h-1.5 rounded-full bg-surface-400"></span>
+                            Inactiva
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))
+              )
+            }
             footer={
               <DataTablePagination
                 currentPage={Math.min(page, Math.max(1, Math.ceil(filteredLocations.length / pageSize)))}
