@@ -3,6 +3,7 @@ import { logAuditEvent } from "@/lib/audit";
 import { verifyOrgForeignKeys } from "@/lib/authGuards";
 import { parsePaginationParams, buildPaginationMeta } from "@/lib/pagination";
 import { isOvernightSchedule } from "@/lib/scheduleResolver";
+import { getLocalTodayDate, DEFAULT_TIMEZONE } from "@/lib/dateUtils";
 import { prisma, Prisma } from "@asistencias/db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -20,6 +21,8 @@ const DailyRuleSchema = z.object({
   exitHour2: z.number().int().min(0).max(23).optional().nullable(),
   exitMinute2: z.number().int().min(0).max(59).optional().nullable(),
   toleranceMinutes2: z.number().int().min(0).max(120).optional().nullable(),
+  locationId: z.string().uuid().optional().nullable(),
+  departmentId: z.string().uuid().optional().nullable(),
 });
 
 const DailyRulesSchema = z
@@ -42,6 +45,7 @@ const ScheduleSchema = z.object({
   exitMinute2: z.number().int().min(0).max(59).optional().nullable(),
   toleranceMinutes2: z.number().int().min(0).max(120).optional().nullable(),
   dailyRules: DailyRulesSchema,
+  assignToUserId: z.string().uuid().optional().nullable(),
   locationId: z.string().uuid().optional().nullable(),
   isTemplate: z.boolean().default(false),
 }).refine(
@@ -163,31 +167,121 @@ export async function POST(req: Request) {
     }
     const crossesMidnight = isOvernightSchedule(data);
 
-    const schedule = await prisma.schedule.create({
-      data: {
-        organizationId: session.user.organizationId,
-        name: data.name,
-        workdaysMask: data.workdaysMask,
-        entryHour: data.entryHour,
-        entryMinute: data.entryMinute,
-        exitHour: data.exitHour,
-        exitMinute: data.exitMinute,
-        toleranceMinutes: data.toleranceMinutes,
-        isSplit: data.isSplit,
-        crossesMidnight,
-        entryHour2: data.isSplit ? data.entryHour2 : null,
-        entryMinute2: data.isSplit ? data.entryMinute2 : null,
-        exitHour2: data.isSplit ? data.exitHour2 : null,
-        exitMinute2: data.isSplit ? data.exitMinute2 : null,
-        toleranceMinutes2: data.isSplit ? (data.toleranceMinutes2 ?? data.toleranceMinutes) : null,
-        dailyRules:
-          data.dailyRules && Object.keys(data.dailyRules).length > 0
-            ? (data.dailyRules as Prisma.InputJsonValue)
-            : Prisma.JsonNull,
-        locationId: targetLocationId,
-        isTemplate: data.isTemplate,
-        isActive: true,
-      },
+    let targetUser: { id: string; locationId: string | null; departmentId: string | null } | null = null;
+    if (data.assignToUserId) {
+      targetUser = await prisma.user.findFirst({
+        where: {
+          id: data.assignToUserId,
+          organizationId: session.user.organizationId,
+          ...(role === "SUPERVISOR" && supervisorLocationId
+            ? {
+                OR: [
+                  { locationId: supervisorLocationId },
+                  { additionalLocations: { some: { locationId: supervisorLocationId } } },
+                ],
+              }
+            : {}),
+        },
+        select: { id: true, locationId: true, departmentId: true },
+      });
+      if (!targetUser) {
+        return NextResponse.json(
+          { error: "Colaborador no encontrado o fuera de tu alcance" },
+          { status: 404 }
+        );
+      }
+    }
+
+    const schedule = await prisma.$transaction(async (tx) => {
+      const created = await tx.schedule.create({
+        data: {
+          organizationId: session.user.organizationId,
+          name: data.name,
+          workdaysMask: data.workdaysMask,
+          entryHour: data.entryHour,
+          entryMinute: data.entryMinute,
+          exitHour: data.exitHour,
+          exitMinute: data.exitMinute,
+          toleranceMinutes: data.toleranceMinutes,
+          isSplit: data.isSplit,
+          crossesMidnight,
+          entryHour2: data.isSplit ? data.entryHour2 : null,
+          entryMinute2: data.isSplit ? data.entryMinute2 : null,
+          exitHour2: data.isSplit ? data.exitHour2 : null,
+          exitMinute2: data.isSplit ? data.exitMinute2 : null,
+          toleranceMinutes2: data.isSplit ? (data.toleranceMinutes2 ?? data.toleranceMinutes) : null,
+          dailyRules:
+            data.dailyRules && Object.keys(data.dailyRules).length > 0
+              ? (data.dailyRules as Prisma.InputJsonValue)
+              : Prisma.JsonNull,
+          locationId: targetLocationId,
+          isTemplate: data.isTemplate,
+          isActive: true,
+        },
+      });
+
+      if (targetUser) {
+        const effectiveNow = getLocalTodayDate(new Date(), DEFAULT_TIMEZONE);
+        await tx.userSchedule.updateMany({
+          where: {
+            userId: targetUser.id,
+            OR: [{ validUntil: null }, { validUntil: { gt: effectiveNow } }],
+          },
+          data: { validUntil: effectiveNow },
+        });
+        await tx.userSchedule.create({
+          data: {
+            userId: targetUser.id,
+            scheduleId: created.id,
+            validFrom: effectiveNow,
+          },
+        });
+
+        // Sincronizar automáticamente sedes y áreas adicionales declaradas en dailyRules
+        if (data.dailyRules) {
+          const ruleLocIds = Array.from(
+            new Set(
+              Object.values(data.dailyRules)
+                .map((r) => r.locationId)
+                .filter((id): id is string => Boolean(id) && id !== targetUser!.locationId)
+            )
+          );
+          if (ruleLocIds.length > 0) {
+            const validLocs = await tx.location.findMany({
+              where: { id: { in: ruleLocIds }, organizationId: session.user.organizationId },
+              select: { id: true },
+            });
+            if (validLocs.length > 0) {
+              await tx.userLocation.createMany({
+                data: validLocs.map((l) => ({ userId: targetUser!.id, locationId: l.id })),
+                skipDuplicates: true,
+              });
+            }
+          }
+
+          const ruleDeptIds = Array.from(
+            new Set(
+              Object.values(data.dailyRules)
+                .map((r) => r.departmentId)
+                .filter((id): id is string => Boolean(id) && id !== targetUser!.departmentId)
+            )
+          );
+          if (ruleDeptIds.length > 0) {
+            const validDepts = await tx.department.findMany({
+              where: { id: { in: ruleDeptIds }, organizationId: session.user.organizationId },
+              select: { id: true },
+            });
+            if (validDepts.length > 0) {
+              await tx.userDepartment.createMany({
+                data: validDepts.map((d) => ({ userId: targetUser!.id, departmentId: d.id })),
+                skipDuplicates: true,
+              });
+            }
+          }
+        }
+      }
+
+      return created;
     });
 
     await logAuditEvent({

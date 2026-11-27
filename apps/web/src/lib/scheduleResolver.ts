@@ -14,6 +14,8 @@ export interface DailyScheduleRule {
   exitHour2?: number | null;
   exitMinute2?: number | null;
   toleranceMinutes2?: number | null;
+  locationId?: string | null;
+  departmentId?: string | null;
 }
 
 export type DailyScheduleRulesMap = Partial<
@@ -182,9 +184,11 @@ export async function fetchEffectiveScheduleForUserDate(
   ]);
 
   const resolved = resolveEffectiveSchedule({ dateStr, shiftOverride, userSchedules });
+  const dayBit = String(getSystemDayBit(dateStr));
+  const rawDaily = (resolved.schedule?.dailyRules as Record<string, DailyScheduleRule> | null | undefined)?.[dayBit];
   return {
     ...resolved,
-    overrideDepartmentId: shiftOverride?.departmentId ?? null,
+    overrideDepartmentId: shiftOverride?.departmentId ?? rawDaily?.departmentId ?? null,
   };
 }
 

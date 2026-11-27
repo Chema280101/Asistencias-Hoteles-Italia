@@ -23,12 +23,17 @@ import {
   EyeOff,
   Copy,
   KeyRound,
+  UserCog,
 } from "lucide-react";
 import { clsx } from "clsx";
 import { ModalShell } from "@/components/ui/ModalShell";
 import { FormField, getFormInputClass } from "@/components/ui/FormField";
 import { Button } from "@/components/ui/Button";
 import { CustomSelect, CustomSelectOption } from "@/components/ui/CustomSelect";
+import {
+  PersonalScheduleModal,
+  type CreatedPersonalSchedule,
+} from "@/components/schedules/PersonalScheduleModal";
 import {
   validatePasswordStrength,
   generateSecureInitialPassword,
@@ -85,6 +90,7 @@ interface UserFormModalProps {
   locations: LocationOption[];
   schedules: ScheduleOption[];
   departments: DepartmentOption[];
+  onScheduleCreated?: () => void;
 }
 
 const ROLE_OPTIONS: CustomSelectOption[] = [
@@ -102,6 +108,7 @@ export function UserFormModal({
   locations,
   schedules,
   departments,
+  onScheduleCreated,
 }: UserFormModalProps) {
   const isEditing = !!initialData?.id;
   
@@ -127,6 +134,8 @@ export function UserFormModal({
   const [nfcScanSuccess, setNfcScanSuccess] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [copiedPassword, setCopiedPassword] = useState(false);
+  const [isPersonalScheduleOpen, setIsPersonalScheduleOpen] = useState(false);
+  const [localSchedules, setLocalSchedules] = useState<ScheduleOption[]>([]);
   const [error, setError] = useState<string>("");
   const [fieldErrors, setFieldErrors] = useState<{
     firstName?: string;
@@ -152,9 +161,14 @@ export function UserFormModal({
     })),
   ];
 
+  const mergedSchedules = [
+    ...schedules,
+    ...localSchedules.filter((ls) => !schedules.some((s) => s.id === ls.id)),
+  ];
+
   const scheduleOptions: CustomSelectOption[] = [
     { value: "", label: "Sin horario asignado (Flexible)" },
-    ...schedules.map((sch) => {
+    ...mergedSchedules.map((sch) => {
       const shift1 = `${String(sch.entryHour).padStart(2, "0")}:${String(sch.entryMinute).padStart(2, "0")} - ${String(sch.exitHour).padStart(2, "0")}:${String(sch.exitMinute).padStart(2, "0")}`;
       const shift2 =
         sch.isSplit && sch.entryHour2 !== null && sch.exitHour2 !== null
@@ -383,6 +397,7 @@ export function UserFormModal({
   );
 
   return (
+    <>
     <ModalShell
       isOpen={isOpen}
       onClose={onClose}
@@ -629,14 +644,26 @@ export function UserFormModal({
             </div>
           )}
 
-          <FormField label="Turno / Horario Asignado" icon={Clock}>
-            <CustomSelect
-              value={formData.scheduleId || ""}
-              onChange={(val) => setFormData({ ...formData, scheduleId: val })}
-              options={scheduleOptions}
-              hasLeftIcon
-            />
-          </FormField>
+          <div className="space-y-1.5">
+            <FormField label="Turno / Horario Asignado" icon={Clock}>
+              <CustomSelect
+                value={formData.scheduleId || ""}
+                onChange={(val) => setFormData({ ...formData, scheduleId: val })}
+                options={scheduleOptions}
+                hasLeftIcon
+              />
+            </FormField>
+            {isEditing && formData.id && (
+              <button
+                type="button"
+                onClick={() => setIsPersonalScheduleOpen(true)}
+                className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition cursor-pointer px-1 py-0.5"
+              >
+                <UserCog className="w-3.5 h-3.5" />
+                + Crear horario personalizado para este colaborador
+              </button>
+            )}
+          </div>
 
           {/* NFC Field */}
           <div className="md:col-span-2">
@@ -762,5 +789,25 @@ export function UserFormModal({
         </div>
       </form>
     </ModalShell>
+
+    {isEditing && formData.id && (
+      <PersonalScheduleModal
+        isOpen={isPersonalScheduleOpen}
+        onClose={() => setIsPersonalScheduleOpen(false)}
+        fixedUser={{
+          id: formData.id,
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+        }}
+        locations={locations}
+        departments={departments}
+        onCreated={(created: CreatedPersonalSchedule) => {
+          setLocalSchedules((prev) => [...prev, created]);
+          setFormData((prev) => ({ ...prev, scheduleId: created.id }));
+          onScheduleCreated?.();
+        }}
+      />
+    )}
+    </>
   );
 }

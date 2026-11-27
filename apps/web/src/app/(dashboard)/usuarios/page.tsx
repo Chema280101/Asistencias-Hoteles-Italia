@@ -1249,6 +1249,16 @@ function UsersPageContent() {
         locations={locations}
         schedules={schedules}
         departments={departments}
+        onScheduleCreated={() => {
+          fetch("/api/schedules")
+            .then((r) => r.json())
+            .then((d) => {
+              if (Array.isArray(d.schedules)) {
+                setSchedules(d.schedules.filter((s: any) => !s.isTemplate && s.isActive));
+              }
+            })
+            .catch(() => {});
+        }}
       />
 
       {/* Barra de acciones flotante para selección masiva */}

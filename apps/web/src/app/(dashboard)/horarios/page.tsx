@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { CalendarClock, Clock, Plus, Calendar, Users, Sliders, Edit2, Trash2, CheckCircle2, RefreshCw, ClockAlert, Sun, Moon, Sparkles, MapPin, ChevronDown } from "lucide-react";
+import { CalendarClock, Clock, Plus, Calendar, Users, Sliders, Edit2, Trash2, CheckCircle2, RefreshCw, ClockAlert, Sun, Moon, Sparkles, MapPin, ChevronDown, UserCog } from "lucide-react";
 import { ViewModeToggle } from "@/components/ui/ViewModeToggle";
 import {
   ScheduleFormModal,
@@ -9,6 +9,7 @@ import {
 } from "@/components/schedules/ScheduleFormModal";
 import { TemplatesModal } from "@/components/schedules/TemplatesModal";
 import { BulkAssignModal } from "@/components/schedules/BulkAssignModal";
+import { PersonalScheduleModal } from "@/components/schedules/PersonalScheduleModal";
 import { StatCard } from "@/components/ui/StatCard";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { FilterToolbar } from "@/components/ui/FilterToolbar";
@@ -77,6 +78,7 @@ export default function SchedulesPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isTemplatesModalOpen, setIsTemplatesModalOpen] = useState(false);
   const [isBulkAssignModalOpen, setIsBulkAssignModalOpen] = useState(false);
+  const [isPersonalModalOpen, setIsPersonalModalOpen] = useState(false);
   const [editingSchedule, setEditingSchedule] = useState<ScheduleFormData | null>(
     null
   );
@@ -269,6 +271,13 @@ export default function SchedulesPage() {
               Matriz Semanal
             </Button>
             <Button
+              variant="secondary"
+              onClick={() => setIsPersonalModalOpen(true)}
+              icon={<UserCog className="w-4 h-4" />}
+            >
+              Crear horario para colaborador
+            </Button>
+            <Button
               variant="primary"
               onClick={() => {
                 setEditingSchedule(null);
@@ -440,6 +449,11 @@ export default function SchedulesPage() {
                           )}
                           {isNightShift && !sch.isSplit && (
                             <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">Nocturno</span>
+                          )}
+                          {sch.name.toLowerCase().startsWith("personal") && (
+                            <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
+                              Personal
+                            </span>
                           )}
                           {sch.dailyRules && Object.keys(sch.dailyRules).length > 0 && (
                             <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-violet-50 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-500/30">
@@ -1003,6 +1017,16 @@ export default function SchedulesPage() {
         onClose={() => setIsModalOpen(false)}
         onSave={handleSaveSchedule}
         initialData={editingSchedule}
+      />
+
+      {/* Modal Horario Personalizado para Colaborador */}
+      <PersonalScheduleModal
+        isOpen={isPersonalModalOpen}
+        onClose={() => setIsPersonalModalOpen(false)}
+        onCreated={() => {
+          toast.success("Horario personalizado creado y asignado al colaborador");
+          void fetchSchedules();
+        }}
       />
       
       {/* Templates Modal */}
