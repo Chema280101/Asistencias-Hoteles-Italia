@@ -100,15 +100,17 @@ export async function GET(req: Request) {
       }),
     ]);
 
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const collectIds = (type: string) =>
       Array.from(
         new Set(
           logs
-            .filter((l) => l.entityType === type && l.entityId)
+            .filter((l) => l.entityType === type && l.entityId && UUID_RE.test(l.entityId))
             .map((l) => l.entityId as string)
         )
       );
 
+    const orgId = session.user.organizationId;
     const userIds = collectIds("USER");
     const attendanceIds = collectIds("ATTENDANCE");
     const locationIds = collectIds("LOCATION");
@@ -130,13 +132,13 @@ export async function GET(req: Request) {
     ] = await Promise.all([
       userIds.length
         ? prisma.user.findMany({
-            where: { id: { in: userIds } },
+            where: { id: { in: userIds }, organizationId: orgId },
             select: { id: true, firstName: true, lastName: true, documentId: true, email: true },
           })
         : Promise.resolve([]),
       attendanceIds.length
         ? prisma.attendance.findMany({
-            where: { id: { in: attendanceIds } },
+            where: { id: { in: attendanceIds }, user: { organizationId: orgId } },
             select: {
               id: true,
               user: {
@@ -147,37 +149,37 @@ export async function GET(req: Request) {
         : Promise.resolve([]),
       locationIds.length
         ? prisma.location.findMany({
-            where: { id: { in: locationIds } },
+            where: { id: { in: locationIds }, organizationId: orgId },
             select: { id: true, name: true },
           })
         : Promise.resolve([]),
       kioskIds.length
         ? prisma.kiosk.findMany({
-            where: { id: { in: kioskIds } },
+            where: { id: { in: kioskIds }, location: { organizationId: orgId } },
             select: { id: true, name: true },
           })
         : Promise.resolve([]),
       scheduleIds.length
         ? prisma.schedule.findMany({
-            where: { id: { in: scheduleIds } },
+            where: { id: { in: scheduleIds }, organizationId: orgId },
             select: { id: true, name: true },
           })
         : Promise.resolve([]),
       departmentIds.length
         ? prisma.department.findMany({
-            where: { id: { in: departmentIds } },
+            where: { id: { in: departmentIds }, organizationId: orgId },
             select: { id: true, name: true },
           })
         : Promise.resolve([]),
       holidayIds.length
         ? prisma.holiday.findMany({
-            where: { id: { in: holidayIds } },
+            where: { id: { in: holidayIds }, organizationId: orgId },
             select: { id: true, name: true },
           })
         : Promise.resolve([]),
       timeOffIds.length
         ? prisma.timeOffRequest.findMany({
-            where: { id: { in: timeOffIds } },
+            where: { id: { in: timeOffIds }, organizationId: orgId },
             select: {
               id: true,
               type: true,

@@ -99,6 +99,7 @@ export async function fetchEffectiveScheduleForUserDate(
         userId,
         validFrom: { lte: targetDateDb },
         OR: [{ validUntil: null }, { validUntil: { gt: targetDateDb } }],
+        schedule: { isActive: true },
       },
       include: { schedule: true },
       orderBy: { validFrom: "desc" },
@@ -119,10 +120,59 @@ export function computeEntryDelayMinutes(
   shiftDateStr: string,
   entryHour: number,
   entryMinute: number,
+  timeZone: string = DEFAULT_TIMEZONE,
+  dayOffset = 0
+): number {
+  const scheduledEntry = buildZonedDateTime(shiftDateStr, entryHour, entryMinute, timeZone, dayOffset);
+  return Math.round((entryDate.getTime() - scheduledEntry.getTime()) / 60000);
+}
+
+/**
+ * Calcula la diferencia de tardanza (en minutos) para el segundo tramo de un turno partido,
+ * contemplando si el retorno del segundo tramo cae tras la medianoche respecto al Tramo 1.
+ */
+export function computeSecondShiftDelayMinutes(
+  entryDate: Date,
+  shiftDateStr: string,
+  schedule: ScheduleLike,
   timeZone: string = DEFAULT_TIMEZONE
 ): number {
-  const scheduledEntry = buildZonedDateTime(shiftDateStr, entryHour, entryMinute, timeZone, 0);
-  return Math.round((entryDate.getTime() - scheduledEntry.getTime()) / 60000);
+  if (schedule.entryHour2 === null || schedule.entryHour2 === undefined) {
+    return 0;
+  }
+  const entry1Mins = schedule.entryHour * 60 + schedule.entryMinute;
+  const entry2Mins = schedule.entryHour2 * 60 + (schedule.entryMinute2 ?? 0);
+  const dayOffset = entry2Mins <= entry1Mins ? 1 : 0;
+  return computeEntryDelayMinutes(
+    entryDate,
+    shiftDateStr,
+    schedule.entryHour2,
+    schedule.entryMinute2 ?? 0,
+    timeZone,
+    dayOffset
+  );
+}
+
+/**
+ * Calcula el timestamp UTC exacto de la salida programada final de un turno (soporta partidos y nocturnos).
+ */
+export function computeScheduledExitDate(
+  shiftDateStr: string,
+  schedule: ScheduleLike,
+  timeZone: string = DEFAULT_TIMEZONE
+): Date {
+  const targetHour =
+    schedule.isSplit && schedule.exitHour2 !== null && schedule.exitHour2 !== undefined
+      ? schedule.exitHour2
+      : schedule.exitHour;
+  const targetMinute =
+    schedule.isSplit && schedule.exitHour2 !== null && schedule.exitHour2 !== undefined
+      ? (schedule.exitMinute2 ?? 0)
+      : schedule.exitMinute;
+  const entry1Mins = schedule.entryHour * 60 + schedule.entryMinute;
+  const targetExitMins = targetHour * 60 + targetMinute;
+  const dayOffset = Boolean(schedule.crossesMidnight) || targetExitMins <= entry1Mins ? 1 : 0;
+  return buildZonedDateTime(shiftDateStr, targetHour, targetMinute, timeZone, dayOffset);
 }
 
 /**

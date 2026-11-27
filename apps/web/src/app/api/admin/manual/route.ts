@@ -22,10 +22,10 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const isInline = searchParams.get("inline") === "1";
 
-  // Buscar el archivo PDF en public/docs
+  // Buscar el archivo PDF en carpeta privada (fuera de public/ para exigir RBAC)
   const possiblePaths = [
-    path.join(process.cwd(), "public", "docs", "Presenxa_Guia_de_Usuario_Definitiva.pdf"),
-    path.join(process.cwd(), "public", "docs", "manual-admin-presenxa.pdf"),
+    path.join(process.cwd(), "private", "docs", "Presenxa_Guia_de_Usuario_Definitiva.pdf"),
+    path.join(process.cwd(), "private", "docs", "manual-admin-presenxa.pdf"),
   ];
 
   let targetPath: string | null = null;

@@ -3,6 +3,8 @@ import { differenceInMinutes } from "date-fns";
 import { buildZonedDateTime, computeOvertime } from "@/lib/dateUtils";
 import {
   computeEntryDelayMinutes,
+  computeScheduledExitDate,
+  computeSecondShiftDelayMinutes,
   isOvernightSchedule,
   parseShiftTimeWithOvernight,
   resolveEffectiveSchedule,
@@ -128,6 +130,69 @@ describe("Turnos Nocturnos y Dinámicos por Empresa (Hoteles 24/7)", () => {
     expect(entry).not.toBeNull();
     expect(exit).not.toBeNull();
     expect(differenceInMinutes(exit!, entry!)).toBe(480); // 8 horas exactas
+  });
+
+  it("calcula horas extras correctamente cuando un turno nocturno inicia tarde después de medianoche", () => {
+    // Turno Lunes 23:30 -> Martes 07:30. Empleado llega tarde el Martes 00:05 y sale el Martes 08:15 -> +45 min extra
+    const latePostMidnightEntry = buildZonedDateTime("2026-11-17", 0, 5, "America/Lima");
+    const morningExit = buildZonedDateTime("2026-11-17", 8, 15, "America/Lima");
+    const nightSchedule = {
+      entryHour: 23,
+      entryMinute: 30,
+      exitHour: 7,
+      exitMinute: 30,
+      crossesMidnight: true,
+    };
+
+    // Con shiftDateStr explícito ("2026-11-16")
+    const otWithShiftDate = computeOvertime(
+      morningExit,
+      nightSchedule,
+      "America/Lima",
+      15,
+      latePostMidnightEntry,
+      "2026-11-16"
+    );
+    expect(otWithShiftDate).toEqual({ overtimeMinutes: 45, overtimeStatus: "PENDING" });
+
+    // Sin shiftDateStr (fallback inteligente detectando llegada post-medianoche)
+    const otFallback = computeOvertime(
+      morningExit,
+      nightSchedule,
+      "America/Lima",
+      15,
+      latePostMidnightEntry
+    );
+    expect(otFallback).toEqual({ overtimeMinutes: 45, overtimeStatus: "PENDING" });
+  });
+
+  it("calcula tardanza del Tramo 2 en turnos partidos incluso cruzando la medianoche", () => {
+    // Turno partido nocturno: Tramo 1 18:00-22:00, Tramo 2 00:30-04:30 (día siguiente)
+    const splitNightSchedule = {
+      entryHour: 18,
+      entryMinute: 0,
+      exitHour: 22,
+      exitMinute: 0,
+      isSplit: true,
+      crossesMidnight: true,
+      entryHour2: 0,
+      entryMinute2: 30,
+      exitHour2: 4,
+      exitMinute2: 30,
+    };
+    const returnEntry = buildZonedDateTime("2026-11-17", 0, 48, "America/Lima");
+    const delay2 = computeSecondShiftDelayMinutes(
+      returnEntry,
+      "2026-11-16",
+      splitNightSchedule,
+      "America/Lima"
+    );
+    expect(delay2).toBe(18);
+
+    // Salida programada final cae el Martes 04:30
+    const scheduledExit = computeScheduledExitDate("2026-11-16", splitNightSchedule, "America/Lima");
+    const expectedExit = buildZonedDateTime("2026-11-17", 4, 30, "America/Lima");
+    expect(scheduledExit.getTime()).toBe(expectedExit.getTime());
   });
 });
 

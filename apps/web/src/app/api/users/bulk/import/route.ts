@@ -130,10 +130,20 @@ export async function POST(req: Request) {
         targetScheduleId = null; // No bloquear la creación si el horario es opcional, o registrar aviso
       }
 
-      // Supervisor no puede crear Administradores
-      const targetRole = userRole === "SUPERVISOR" && (item.role === UserRole.ADMIN || item.role === UserRole.SUPER_ADMIN)
-        ? UserRole.EMPLEADO 
-        : item.role;
+      // Jerarquía de roles:
+      // - SUPERVISOR solo puede importar EMPLEADO
+      // - ADMIN no puede importar SUPER_ADMIN (se degrada a ADMIN o rechaza)
+      let targetRole = item.role;
+      if (userRole === "SUPERVISOR") {
+        targetRole = UserRole.EMPLEADO;
+      } else if (userRole === "ADMIN" && item.role === UserRole.SUPER_ADMIN) {
+        errors.push({
+          row: rowNum,
+          email: item.email,
+          error: "Un Administrador no puede importar cuentas con rol SUPER_ADMIN",
+        });
+        continue;
+      }
 
       try {
         const qrToken = crypto.randomUUID();

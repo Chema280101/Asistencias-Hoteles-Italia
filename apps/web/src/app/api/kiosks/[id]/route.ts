@@ -15,6 +15,11 @@ function checkAdminOrSupervisor(session: any) {
   return ["ADMIN", "SUPER_ADMIN", "SUPERVISOR"].includes(role);
 }
 
+function checkAdminOnly(session: any) {
+  const role = session?.user?.role;
+  return ["ADMIN", "SUPER_ADMIN"].includes(role);
+}
+
 // GET /api/kiosks/[id]
 export async function GET(
   _req: Request,
@@ -25,8 +30,8 @@ export async function GET(
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
-  if (!checkAdminOrSupervisor(session)) {
-    return NextResponse.json({ error: "Permisos insuficientes" }, { status: 403 });
+  if (!checkAdminOnly(session)) {
+    return NextResponse.json({ error: "Solo Administradores pueden modificar kiosks" }, { status: 403 });
   }
 
   const { id } = await params;
@@ -47,6 +52,11 @@ export async function GET(
       return NextResponse.json({ error: "Kiosk no encontrado" }, { status: 404 });
     }
 
+    if (!checkAdminOnly(session)) {
+      const { apiKey: _k, ...safeKiosk } = kiosk;
+      return NextResponse.json({ kiosk: safeKiosk });
+    }
+
     return NextResponse.json({ kiosk });
   } catch (error: any) {
     console.error("Error al obtener kiosk:", error);
@@ -64,8 +74,8 @@ export async function PUT(
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
-  if (!checkAdminOrSupervisor(session)) {
-    return NextResponse.json({ error: "Permisos insuficientes" }, { status: 403 });
+  if (!checkAdminOnly(session)) {
+    return NextResponse.json({ error: "Solo Administradores pueden modificar kiosks" }, { status: 403 });
   }
 
   const { id } = await params;
@@ -144,8 +154,8 @@ export async function DELETE(
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
-  if (!checkAdminOrSupervisor(session)) {
-    return NextResponse.json({ error: "Permisos insuficientes" }, { status: 403 });
+  if (!checkAdminOnly(session)) {
+    return NextResponse.json({ error: "Solo Administradores pueden modificar kiosks" }, { status: 403 });
   }
 
   const { id } = await params;

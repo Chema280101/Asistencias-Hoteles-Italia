@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { logAuditEvent } from "@/lib/audit";
+import { getLocalTodayDate, DEFAULT_TIMEZONE } from "@/lib/dateUtils";
+import { canAssignRole, canManageTargetRole, verifyOrgForeignKeys } from "@/lib/authGuards";
 
 const optionalUuidOrNull = z
   .string()
@@ -118,30 +120,7 @@ export async function PUT(
     }
 
     const data = parsed.data;
-    
-    // Evitar que un empleado se suba los privilegios a sí mismo
-    if (userRole === "EMPLEADO") {
-      delete data.role;
-      delete data.isActive;
-    }
-
-    // Validación jerárquica de roles al actualizar
-    if (data.role) {
-      const ROLE_HIERARCHY: Record<string, number> = {
-        EMPLEADO: 0,
-        SUPERVISOR: 1,
-        ADMIN: 2,
-        SUPER_ADMIN: 3,
-      };
-      const callerLevel = ROLE_HIERARCHY[userRole] ?? 0;
-      const targetLevel = ROLE_HIERARCHY[data.role] ?? 0;
-      if (targetLevel > callerLevel) {
-        return NextResponse.json(
-          { error: "No tienes permiso para asignar un rol superior al tuyo" },
-          { status: 403 }
-        );
-      }
-    }
+    const supervisorLocationId = (session.user as any).locationId as string | undefined;
 
     // Multi-tenant: Verificar que el usuario pertenezca a la organización
     const existing = await prisma.user.findFirst({
@@ -153,6 +132,52 @@ export async function PUT(
 
     if (!existing) {
       return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
+    }
+
+    if (userRole === "EMPLEADO") {
+      // Auto-edición estricta: un empleado solo puede actualizar datos básicos de contacto/perfil,
+      // nunca rol, estado, sede, departamento, horario, NFC, correo, DNI ni contraseña sin verificación.
+      delete data.role;
+      delete data.isActive;
+      delete data.locationId;
+      delete data.departmentId;
+      delete data.scheduleId;
+      delete data.nfcCardUid;
+      delete data.email;
+      delete data.documentId;
+      delete data.password;
+    } else {
+      if (!canManageTargetRole(userRole, existing.role)) {
+        return NextResponse.json(
+          { error: "No tienes permiso para modificar un usuario con este rol" },
+          { status: 403 }
+        );
+      }
+
+      if (userRole === "SUPERVISOR" && supervisorLocationId && existing.locationId !== supervisorLocationId) {
+        return NextResponse.json(
+          { error: "No tienes permiso para modificar usuarios de otra sede" },
+          { status: 403 }
+        );
+      }
+
+      if (data.role && !canAssignRole(userRole, data.role)) {
+        return NextResponse.json(
+          { error: "No tienes permiso para asignar este rol" },
+          { status: 403 }
+        );
+      }
+
+      const fkCheck = await verifyOrgForeignKeys({
+        organizationId: session.user.organizationId,
+        locationId: data.locationId,
+        departmentId: data.departmentId,
+        scheduleId: data.scheduleId,
+        requiredLocationId: userRole === "SUPERVISOR" ? supervisorLocationId : undefined,
+      });
+      if (!fkCheck.valid) {
+        return NextResponse.json({ error: fkCheck.error }, { status: 403 });
+      }
     }
 
     // Verificar unicidad de correo si cambió
@@ -193,7 +218,12 @@ export async function PUT(
     if (data.role) updateData.role = data.role;
     if (data.locationId !== undefined) updateData.locationId = data.locationId;
     if (data.departmentId !== undefined) updateData.departmentId = data.departmentId;
-    if (data.isActive !== undefined) updateData.isActive = data.isActive;
+    if (data.isActive !== undefined) {
+      updateData.isActive = data.isActive;
+      if (data.isActive === false) {
+        updateData.qrInvalidatedAt = new Date();
+      }
+    }
     if (data.nfcCardUid !== undefined) {
       updateData.nfcCardUid = data.nfcCardUid && data.nfcCardUid.trim() !== "" ? data.nfcCardUid.trim() : null;
     }
@@ -212,9 +242,13 @@ export async function PUT(
       });
 
       if (data.scheduleId !== undefined) {
+        const effectiveNow = getLocalTodayDate(new Date(), DEFAULT_TIMEZONE);
         await tx.userSchedule.updateMany({
-          where: { userId: id, validUntil: null },
-          data: { validUntil: new Date() },
+          where: {
+            userId: id,
+            OR: [{ validUntil: null }, { validUntil: { gt: effectiveNow } }],
+          },
+          data: { validUntil: effectiveNow },
         });
 
         if (data.scheduleId) {
@@ -222,7 +256,7 @@ export async function PUT(
             data: {
               userId: id,
               scheduleId: data.scheduleId,
-              validFrom: new Date(),
+              validFrom: effectiveNow,
             },
           });
         }
@@ -279,8 +313,16 @@ export async function DELETE(
   const { id } = await params;
 
   const userRole = (session.user as any).role;
+  const supervisorLocationId = (session.user as any).locationId as string | undefined;
   if (!["ADMIN", "SUPER_ADMIN", "SUPERVISOR"].includes(userRole)) {
     return NextResponse.json({ error: "No tienes permiso" }, { status: 403 });
+  }
+
+  if (id === session.user.id) {
+    return NextResponse.json(
+      { error: "No puedes desactivar tu propia cuenta" },
+      { status: 400 }
+    );
   }
 
   try {
@@ -293,6 +335,20 @@ export async function DELETE(
 
     if (!existing) {
       return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
+    }
+
+    if (!canManageTargetRole(userRole, existing.role)) {
+      return NextResponse.json(
+        { error: "No tienes permiso para desactivar un usuario con este rol" },
+        { status: 403 }
+      );
+    }
+
+    if (userRole === "SUPERVISOR" && supervisorLocationId && existing.locationId !== supervisorLocationId) {
+      return NextResponse.json(
+        { error: "No tienes permiso para desactivar usuarios de otra sede" },
+        { status: 403 }
+      );
     }
 
     // Soft delete: desactivar usuario y revocar QR

@@ -12,6 +12,18 @@ export async function POST(req: Request) {
   }
 
   try {
+    const existing = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { id: true, isActive: true, qrInvalidatedAt: true },
+    });
+
+    if (!existing || !existing.isActive || existing.qrInvalidatedAt !== null) {
+      return NextResponse.json(
+        { error: "Tu credencial está desactivada o revocada. Contacta a un administrador." },
+        { status: 403 }
+      );
+    }
+
     const newQrToken = randomUUID();
     const updatedUser = await prisma.user.update({
       where: { id: session.user.id },

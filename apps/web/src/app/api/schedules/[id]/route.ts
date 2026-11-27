@@ -1,5 +1,7 @@
 import { auth } from "@/auth";
 import { logAuditEvent } from "@/lib/audit";
+import { verifyOrgForeignKeys } from "@/lib/authGuards";
+import { getLocalTodayDate, DEFAULT_TIMEZONE } from "@/lib/dateUtils";
 import { isOvernightSchedule } from "@/lib/scheduleResolver";
 import { prisma } from "@asistencias/db";
 import { NextResponse } from "next/server";
@@ -31,6 +33,12 @@ export async function GET(
   const session = await auth();
   if (!session?.user?.organizationId) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  }
+
+  const role = (session.user as any).role;
+  const supervisorLocationId = (session.user as any).locationId as string | undefined;
+  if (!["ADMIN", "SUPER_ADMIN", "SUPERVISOR"].includes(role)) {
+    return NextResponse.json({ error: "Permisos insuficientes" }, { status: 403 });
   }
 
   const { id } = await params;
@@ -82,6 +90,12 @@ export async function PUT(
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
+  const role = (session.user as any).role;
+  const supervisorLocationId = (session.user as any).locationId as string | undefined;
+  if (!["ADMIN", "SUPER_ADMIN", "SUPERVISOR"].includes(role)) {
+    return NextResponse.json({ error: "No tienes permiso para editar horarios" }, { status: 403 });
+  }
+
   const { id } = await params;
 
   try {
@@ -106,14 +120,56 @@ export async function PUT(
       return NextResponse.json({ error: "Horario no encontrado" }, { status: 404 });
     }
 
+    if (role === "SUPERVISOR" && supervisorLocationId && existing.locationId !== supervisorLocationId) {
+      return NextResponse.json(
+        { error: "No tienes permiso para editar horarios globales o de otra sede" },
+        { status: 403 }
+      );
+    }
+
+    if (parsed.data.locationId !== undefined) {
+      const fkCheck = await verifyOrgForeignKeys({
+        organizationId: session.user.organizationId,
+        locationId: parsed.data.locationId,
+        requiredLocationId: role === "SUPERVISOR" ? supervisorLocationId : undefined,
+      });
+      if (!fkCheck.valid) {
+        return NextResponse.json({ error: fkCheck.error }, { status: 403 });
+      }
+    }
+
+    const effectiveIsSplit = parsed.data.isSplit ?? existing.isSplit;
+    const effectiveEntryHour2 =
+      parsed.data.entryHour2 !== undefined ? parsed.data.entryHour2 : existing.entryHour2;
+    const effectiveExitHour2 =
+      parsed.data.exitHour2 !== undefined ? parsed.data.exitHour2 : existing.exitHour2;
+
+    if (
+      effectiveIsSplit &&
+      (effectiveEntryHour2 === null ||
+        effectiveEntryHour2 === undefined ||
+        effectiveExitHour2 === null ||
+        effectiveExitHour2 === undefined)
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Para un turno partido debes especificar la hora de entrada y salida del segundo tramo",
+        },
+        { status: 400 }
+      );
+    }
+
     const mergedForOvernight = {
       entryHour: parsed.data.entryHour ?? existing.entryHour,
       entryMinute: parsed.data.entryMinute ?? existing.entryMinute,
       exitHour: parsed.data.exitHour ?? existing.exitHour,
       exitMinute: parsed.data.exitMinute ?? existing.exitMinute,
-      isSplit: parsed.data.isSplit ?? existing.isSplit,
-      exitHour2: parsed.data.exitHour2 !== undefined ? parsed.data.exitHour2 : existing.exitHour2,
-      exitMinute2: parsed.data.exitMinute2 !== undefined ? parsed.data.exitMinute2 : existing.exitMinute2,
+      isSplit: effectiveIsSplit,
+      exitHour2: effectiveIsSplit ? effectiveExitHour2 : null,
+      exitMinute2: effectiveIsSplit
+        ? (parsed.data.exitMinute2 !== undefined ? parsed.data.exitMinute2 : existing.exitMinute2)
+        : null,
     };
     const crossesMidnight = isOvernightSchedule(mergedForOvernight);
 
@@ -121,6 +177,15 @@ export async function PUT(
       where: { id },
       data: {
         ...parsed.data,
+        ...(effectiveIsSplit
+          ? {}
+          : {
+              entryHour2: null,
+              entryMinute2: null,
+              exitHour2: null,
+              exitMinute2: null,
+              toleranceMinutes2: null,
+            }),
         crossesMidnight,
       },
     });
@@ -167,6 +232,12 @@ export async function DELETE(
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
+  const role = (session.user as any).role;
+  const supervisorLocationId = (session.user as any).locationId as string | undefined;
+  if (!["ADMIN", "SUPER_ADMIN", "SUPERVISOR"].includes(role)) {
+    return NextResponse.json({ error: "No tienes permiso para desactivar horarios" }, { status: 403 });
+  }
+
   const { id } = await params;
 
   try {
@@ -181,10 +252,38 @@ export async function DELETE(
       return NextResponse.json({ error: "Horario no encontrado" }, { status: 404 });
     }
 
-    // Soft-delete
-    const schedule = await prisma.schedule.update({
-      where: { id },
-      data: { isActive: false },
+    if (role === "SUPERVISOR" && supervisorLocationId && existing.locationId !== supervisorLocationId) {
+      return NextResponse.json(
+        { error: "No tienes permiso para desactivar horarios globales o de otra sede" },
+        { status: 403 }
+      );
+    }
+
+    const effectiveNow = getLocalTodayDate(new Date(), DEFAULT_TIMEZONE);
+
+    // Soft-delete + cerrar asignaciones vigentes y overrides futuros
+    const schedule = await prisma.$transaction(async (tx) => {
+      const deactivated = await tx.schedule.update({
+        where: { id },
+        data: { isActive: false },
+      });
+
+      await tx.userSchedule.updateMany({
+        where: {
+          scheduleId: id,
+          OR: [{ validUntil: null }, { validUntil: { gt: effectiveNow } }],
+        },
+        data: { validUntil: effectiveNow },
+      });
+
+      await tx.shiftOverride.deleteMany({
+        where: {
+          scheduleId: id,
+          date: { gte: effectiveNow },
+        },
+      });
+
+      return deactivated;
     });
 
     await logAuditEvent({

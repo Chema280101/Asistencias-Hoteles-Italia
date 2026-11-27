@@ -6,6 +6,8 @@ import { z } from "zod";
 import crypto from "node:crypto";
 import { generateSignedQrPayload } from "@/lib/qrCrypto";
 import { logAuditEvent } from "@/lib/audit";
+import { canAssignRole, verifyOrgForeignKeys } from "@/lib/authGuards";
+import { getLocalTodayDate, DEFAULT_TIMEZONE } from "@/lib/dateUtils";
 
 import { PASSWORD_MIN_LENGTH, validatePasswordStrength } from "@/lib/passwordPolicy";
 
@@ -261,21 +263,31 @@ export async function POST(req: Request) {
     }
 
     const data = parsed.data;
+    const supervisorLocationId = (session.user as any).locationId as string | undefined;
 
     // Validación jerárquica de roles
-    const ROLE_HIERARCHY: Record<string, number> = {
-      EMPLEADO: 0,
-      SUPERVISOR: 1,
-      ADMIN: 2,
-      SUPER_ADMIN: 3,
-    };
-    const callerLevel = ROLE_HIERARCHY[userRole] ?? 0;
-    const targetLevel = ROLE_HIERARCHY[data.role] ?? 0;
-    if (targetLevel > callerLevel) {
+    if (!canAssignRole(userRole, data.role)) {
       return NextResponse.json(
-        { error: "No puedes crear un usuario con un rol superior al tuyo" },
+        { error: "No tienes permiso para crear un usuario con este rol" },
         { status: 403 }
       );
+    }
+
+    // Si es SUPERVISOR, forzar sede asignada si no se especificó y validar FKs multi-tenant
+    const targetLocationId =
+      userRole === "SUPERVISOR" && supervisorLocationId && !data.locationId
+        ? supervisorLocationId
+        : data.locationId;
+
+    const fkCheck = await verifyOrgForeignKeys({
+      organizationId: session.user.organizationId,
+      locationId: targetLocationId,
+      departmentId: data.departmentId,
+      scheduleId: data.scheduleId,
+      requiredLocationId: userRole === "SUPERVISOR" ? supervisorLocationId : undefined,
+    });
+    if (!fkCheck.valid) {
+      return NextResponse.json({ error: fkCheck.error }, { status: 403 });
     }
 
     // Verificar si el correo ya existe
@@ -316,7 +328,7 @@ export async function POST(req: Request) {
           documentId: data.documentId || null,
           birthDate: data.birthDate && data.birthDate.trim() !== "" ? new Date(data.birthDate) : null,
           role: data.role,
-          locationId: data.locationId || null,
+          locationId: targetLocationId || null,
           departmentId: data.departmentId || null,
           passwordHash,
           qrToken,
@@ -334,7 +346,7 @@ export async function POST(req: Request) {
           data: {
             userId: user.id,
             scheduleId: data.scheduleId,
-            validFrom: new Date(),
+            validFrom: getLocalTodayDate(new Date(), DEFAULT_TIMEZONE),
           },
         });
       }

@@ -4,11 +4,15 @@ import { parsePaginationParams, buildPaginationMeta } from "@/lib/pagination";
 import { prisma } from "@asistencias/db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isValidIanaTimezone } from "@/lib/validators";
 
 const LocationSchema = z.object({
   name: z.string().min(1, "El nombre de la sede es obligatorio"),
   address: z.string().optional().nullable(),
-  timezone: z.string().default("America/Lima"),
+  timezone: z
+    .string()
+    .refine(isValidIanaTimezone, "Zona horaria IANA inválida")
+    .default("America/Lima"),
 });
 
 // GET /api/locations

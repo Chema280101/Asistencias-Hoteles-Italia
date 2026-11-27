@@ -32,7 +32,7 @@ function resolveInitialAttendanceStatus(
 ): any {
   const isHoliday =
     holidayOrgs.has(user.organizationId) ||
-    Boolean(user.locationId && holidayLocs.has(user.locationId));
+    Boolean(user.locationId && holidayLocs.has(`${user.organizationId}:${user.locationId}`));
   if (isHoliday) return "FERIADO";
   if (dayOffUserIds.has(user.id)) return "DIA_LIBRE";
 
@@ -108,7 +108,11 @@ export async function runDailyStarter(targetDate?: Date): Promise<JobResult> {
       where: { date: startOfToday, isActive: true },
     });
     const holidayOrgs = new Set(holidays.filter(h => !h.locationId).map(h => h.organizationId));
-    const holidayLocs = new Set(holidays.map(h => h.locationId).filter((id): id is string => Boolean(id)));
+    const holidayLocs = new Set(
+      holidays
+        .filter((h): h is typeof h & { locationId: string } => Boolean(h.locationId))
+        .map((h) => `${h.organizationId}:${h.locationId}`)
+    );
 
     // 1. Obtener usuarios activos (empleados y supervisores) con sede asignada y sus horarios vigentes
     const users = await prisma.user.findMany({
@@ -161,7 +165,7 @@ export async function runDailyStarter(targetDate?: Date): Promise<JobResult> {
     const eligibleUsers = users.filter((u) => {
       if (overrideWorkUserIds.has(u.id)) return true;
       const activeSchedule = u.userSchedules[0]?.schedule;
-      if (!activeSchedule) return true; // Si no tiene horario específico, se incluye por defecto
+      if (!activeSchedule) return false; // Si aún no tiene horario asignado, no generar faltas fantasma
       return (activeSchedule.workdaysMask & dayBit) > 0;
     });
 

@@ -45,6 +45,20 @@ export async function POST(req: Request) {
 
     const { userId, type, title, body: notifBody, data, notifySupervisors, organizationId } = parsed.data;
 
+    // Multi-tenant: si viene de sesión de usuario, el destinatario y la organización deben coincidir con su tenant
+    if (session?.user?.organizationId) {
+      const targetUser = await prisma.user.findFirst({
+        where: { id: userId, organizationId: session.user.organizationId },
+        select: { id: true },
+      });
+      if (!targetUser) {
+        return NextResponse.json(
+          { error: "El usuario destinatario no pertenece a tu organización" },
+          { status: 403 }
+        );
+      }
+    }
+
     // 1. Create DB notification record
     const notification = await prisma.notification.create({
       data: {
@@ -70,7 +84,7 @@ export async function POST(req: Request) {
     // 3. If requested (e.g. abandonment or severe alert), also notify supervisors
     let supervisorPushResult = null;
     if (notifySupervisors) {
-      let targetOrgId = organizationId;
+      let targetOrgId = session?.user?.organizationId || organizationId;
       if (!targetOrgId) {
         const user = await prisma.user.findUnique({
           where: { id: userId },

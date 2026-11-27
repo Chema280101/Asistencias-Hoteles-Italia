@@ -1,6 +1,6 @@
 import { prisma, AttendanceStatus } from "@asistencias/db";
 import { getLocalDateString, computeOvertime, DEFAULT_TIMEZONE } from "@/lib/dateUtils";
-import { computeEntryDelayMinutes } from "@/lib/scheduleResolver";
+import { computeEntryDelayMinutes, resolveEffectiveSchedule } from "@/lib/scheduleResolver";
 import { notifySupervisorsInOrg } from "@/lib/notifications";
 
 export interface EodResult {
@@ -113,12 +113,15 @@ export async function runDailyCloser(targetDate?: Date): Promise<EodResult> {
       },
     });
 
-    // 2. Marcar INCOMPLETO: usuarios que entraron pero no marcaron salida
+    // 2. Marcar INCOMPLETO: usuarios que entraron (Tramo 1 o Tramo 2) pero no marcaron su salida correspondiente
     const resIncompletos = await prisma.attendance.updateMany({
       where: {
         date: targetDateDb,
         entryTime: { not: null },
-        exitTime: null,
+        OR: [
+          { exitTime: null },
+          { entryTime2: { not: null }, exitTime2: null },
+        ],
         status: {
           notIn: ["JUSTIFICADO", "PERMISO", "ABANDONO_PUESTO", "FERIADO", "DIA_LIBRE", "VACACIONES", "DESCANSO_MEDICO"],
         },
@@ -188,9 +191,10 @@ export async function runDailyCloser(targetDate?: Date): Promise<EodResult> {
             },
             userSchedules: {
               where: {
+                validFrom: { lte: targetDateDb },
                 OR: [
                   { validUntil: null },
-                  { validUntil: { gt: new Date() } },
+                  { validUntil: { gt: targetDateDb } },
                 ],
               },
               include: {
@@ -204,6 +208,8 @@ export async function runDailyCloser(targetDate?: Date): Promise<EodResult> {
       },
     });
 
+    let splitMissingSecondBlockCount = 0;
+
     const workedResults = await Promise.all(
       completeAttendances.map(async (att) => {
         if (!att.entryTime || !att.exitTime) return 0;
@@ -216,12 +222,27 @@ export async function runDailyCloser(targetDate?: Date): Promise<EodResult> {
           totalWorkedMinutes += Math.max(0, Math.round(diff2Ms / (1000 * 60)));
         }
 
-        const override = att.user.shiftOverrides[0];
-        const schedule = override?.schedule || att.user.userSchedules[0]?.schedule;
-        let lateMinutes = att.lateMinutes ?? 0;
-        let newStatus: AttendanceStatus = att.status === "TARDE" ? "TARDE" : "PRESENTE";
+        const override = att.user.shiftOverrides[0] ?? null;
+        const resolved = resolveEffectiveSchedule({
+          dateStr,
+          shiftOverride: override,
+          userSchedules: att.user.userSchedules,
+        });
+        const schedule = resolved.schedule;
+        const isMissingSplitSecondBlock = Boolean(
+          schedule?.isSplit && (!att.entryTime2 || !att.exitTime2)
+        );
 
-        if (schedule && att.status === "PENDIENTE") {
+        let lateMinutes = att.lateMinutes ?? 0;
+        let newStatus: AttendanceStatus = isMissingSplitSecondBlock
+          ? "INCOMPLETO"
+          : att.status === "TARDE"
+            ? "TARDE"
+            : "PRESENTE";
+
+        if (isMissingSplitSecondBlock) {
+          splitMissingSecondBlockCount++;
+        } else if (schedule && att.status === "PENDIENTE") {
           const diffEntry = computeEntryDelayMinutes(
             att.entryTime,
             dateStr,
@@ -240,8 +261,8 @@ export async function runDailyCloser(targetDate?: Date): Promise<EodResult> {
 
         const finalExitDate = att.exitTime2 || att.exitTime;
         const overtime =
-          att.overtimeStatus === "NONE" && finalExitDate
-            ? computeOvertime(finalExitDate, schedule, DEFAULT_TIMEZONE, 15, att.entryTime)
+          !isMissingSplitSecondBlock && att.overtimeStatus === "NONE" && finalExitDate
+            ? computeOvertime(finalExitDate, schedule, DEFAULT_TIMEZONE, 15, att.entryTime, dateStr)
             : null;
 
         await prisma.attendance.update({
@@ -265,11 +286,14 @@ export async function runDailyCloser(targetDate?: Date): Promise<EodResult> {
       })
     );
 
-    const completadosCount = completeAttendances.filter((att) => att.entryTime && att.exitTime).length;
+    const totalIncompletos = resIncompletos.count + splitMissingSecondBlockCount;
+    const completadosCount =
+      completeAttendances.filter((att) => att.entryTime && att.exitTime).length -
+      splitMissingSecondBlockCount;
     const minutosCalculadosCount = workedResults.reduce((sum, mins) => sum + mins, 0);
 
     console.log(
-      `[EOD] Cierre completado: ${resAusentes.count} ausentes, ${resIncompletos.count} incompletos, ${completadosCount} completados.`
+      `[EOD] Cierre completado: ${resAusentes.count} ausentes, ${totalIncompletos} incompletos, ${completadosCount} completados.`
     );
 
     return {
@@ -277,12 +301,12 @@ export async function runDailyCloser(targetDate?: Date): Promise<EodResult> {
       action: "daily-close",
       date: dateStr,
       ausentes: resAusentes.count,
-      incompletos: resIncompletos.count,
+      incompletos: totalIncompletos,
       completados: completadosCount,
       tardes_presentes: completadosCount,
       minutosCalculados: minutosCalculadosCount,
       minutos_calculados: minutosCalculadosCount,
-      message: `Cierre completado: ${resAusentes.count} ausentes, ${resIncompletos.count} incompletos, ${completadosCount} asistencias calculadas.`,
+      message: `Cierre completado: ${resAusentes.count} ausentes, ${totalIncompletos} incompletos, ${completadosCount} asistencias calculadas.`,
       timestamp: new Date().toISOString(),
     };
   } catch (error: any) {

@@ -61,6 +61,9 @@ export async function GET(req: Request) {
     case "MONTH":
       if (startDateParam && startDateParam.length === 7) {
         const baseDate = parseISO(`${startDateParam}-01`);
+        if (Number.isNaN(baseDate.getTime())) {
+          return NextResponse.json({ error: "Mes inválido (YYYY-MM)" }, { status: 400 });
+        }
         start = startOfMonth(baseDate);
         end = endOfMonth(baseDate);
       } else {
@@ -73,8 +76,13 @@ export async function GET(req: Request) {
     case "CUSTOM":
     default:
       if (startDateParam && endDateParam) {
-        start = startOfDay(parseISO(startDateParam));
-        end = endOfDay(parseISO(endDateParam));
+        const parsedStart = parseISO(startDateParam);
+        const parsedEnd = parseISO(endDateParam);
+        if (Number.isNaN(parsedStart.getTime()) || Number.isNaN(parsedEnd.getTime())) {
+          return NextResponse.json({ error: "Rango de fechas inválido" }, { status: 400 });
+        }
+        start = startOfDay(parsedStart);
+        end = endOfDay(parsedEnd);
         periodLabel = `Personalizado (${format(start, "dd/MM/yyyy")} - ${format(end, "dd/MM/yyyy")})`;
       } else {
         start = startOfMonth(now);
@@ -131,6 +139,9 @@ export async function GET(req: Request) {
           status: true,
           notes: true,
           statusChangedBy: true,
+          isManualEdited: true,
+          originalEntryTime: true,
+          originalExitTime: true,
           user: {
             select: {
               firstName: true,

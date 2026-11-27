@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { logAuditEvent } from "@/lib/audit";
+import { getLocalTodayDate, DEFAULT_TIMEZONE } from "@/lib/dateUtils";
 import { prisma } from "@asistencias/db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -13,6 +14,12 @@ export async function POST(req: Request) {
   const session = await auth();
   if (!session?.user?.organizationId) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  }
+
+  const role = (session.user as any).role;
+  const supervisorLocationId = (session.user as any).locationId as string | undefined;
+  if (!["ADMIN", "SUPER_ADMIN", "SUPERVISOR"].includes(role)) {
+    return NextResponse.json({ error: "No tienes permiso para asignar horarios" }, { status: 403 });
   }
 
   try {
@@ -34,6 +41,9 @@ export async function POST(req: Request) {
         id: scheduleId,
         organizationId: session.user.organizationId,
         isActive: true,
+        ...(role === "SUPERVISOR" && supervisorLocationId
+          ? { OR: [{ locationId: null }, { locationId: supervisorLocationId }] }
+          : {}),
       },
     });
 
@@ -41,12 +51,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Horario no encontrado o inactivo" }, { status: 404 });
     }
 
-    // Verify all users belong to the organization
+    // Verify all users belong to the organization (and supervisor location if applicable)
     const validUsers = await prisma.user.findMany({
       where: {
         id: { in: userIds },
         organizationId: session.user.organizationId,
         isActive: true,
+        ...(role === "SUPERVISOR" && supervisorLocationId ? { locationId: supervisorLocationId } : {}),
       },
       select: { id: true },
     });
@@ -57,25 +68,25 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "No se encontraron colaboradores válidos" }, { status: 400 });
     }
 
-    // Begin transaction to invalidate old schedules and create new ones
+    const effectiveFrom = getLocalTodayDate(new Date(), DEFAULT_TIMEZONE);
+
+    // Begin transaction to invalidate old schedules (including future validUntil) and create new ones
     await prisma.$transaction(async (tx) => {
-      // End current active schedules for these users
       await tx.userSchedule.updateMany({
         where: {
           userId: { in: validUserIds },
-          validUntil: null,
+          OR: [{ validUntil: null }, { validUntil: { gt: effectiveFrom } }],
         },
         data: {
-          validUntil: new Date(),
+          validUntil: effectiveFrom,
         },
       });
 
-      // Create new schedules
       await tx.userSchedule.createMany({
         data: validUserIds.map((userId) => ({
           userId,
           scheduleId,
-          validFrom: new Date(),
+          validFrom: effectiveFrom,
         })),
       });
     });

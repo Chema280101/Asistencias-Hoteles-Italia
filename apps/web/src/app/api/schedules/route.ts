@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { logAuditEvent } from "@/lib/audit";
+import { verifyOrgForeignKeys } from "@/lib/authGuards";
 import { parsePaginationParams, buildPaginationMeta } from "@/lib/pagination";
 import { isOvernightSchedule } from "@/lib/scheduleResolver";
 import { prisma } from "@asistencias/db";
@@ -22,7 +23,18 @@ const ScheduleSchema = z.object({
   toleranceMinutes2: z.number().int().min(0).max(120).optional().nullable(),
   locationId: z.string().uuid().optional().nullable(),
   isTemplate: z.boolean().default(false),
-});
+}).refine(
+  (data) =>
+    !data.isSplit ||
+    (data.entryHour2 !== null &&
+      data.entryHour2 !== undefined &&
+      data.exitHour2 !== null &&
+      data.exitHour2 !== undefined),
+  {
+    message: "Para un turno partido debes especificar la hora de entrada y salida del segundo tramo",
+    path: ["entryHour2"],
+  }
+);
 
 // GET /api/schedules
 export async function GET(req: Request) {
@@ -99,6 +111,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
+  const role = (session.user as any).role;
+  const supervisorLocationId = (session.user as any).locationId as string | undefined;
+  if (!["ADMIN", "SUPER_ADMIN", "SUPERVISOR"].includes(role)) {
+    return NextResponse.json({ error: "No tienes permiso para crear horarios" }, { status: 403 });
+  }
+
   try {
     const body = await req.json();
     const parsed = ScheduleSchema.safeParse(body);
@@ -111,6 +129,16 @@ export async function POST(req: Request) {
     }
 
     const data = parsed.data;
+    const targetLocationId =
+      role === "SUPERVISOR" && supervisorLocationId ? supervisorLocationId : data.locationId;
+    const fkCheck = await verifyOrgForeignKeys({
+      organizationId: session.user.organizationId,
+      locationId: targetLocationId,
+      requiredLocationId: role === "SUPERVISOR" ? supervisorLocationId : undefined,
+    });
+    if (!fkCheck.valid) {
+      return NextResponse.json({ error: fkCheck.error }, { status: 403 });
+    }
     const crossesMidnight = isOvernightSchedule(data);
 
     const schedule = await prisma.schedule.create({
@@ -130,7 +158,7 @@ export async function POST(req: Request) {
         exitHour2: data.isSplit ? data.exitHour2 : null,
         exitMinute2: data.isSplit ? data.exitMinute2 : null,
         toleranceMinutes2: data.isSplit ? (data.toleranceMinutes2 ?? data.toleranceMinutes) : null,
-        locationId: data.locationId,
+        locationId: targetLocationId,
         isTemplate: data.isTemplate,
         isActive: true,
       },

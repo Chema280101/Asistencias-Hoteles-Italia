@@ -10,6 +10,12 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
+  const role = (session.user as any)?.role;
+  const supervisorLocationId = (session.user as any)?.locationId as string | undefined;
+  if (!["ADMIN", "SUPER_ADMIN", "SUPERVISOR"].includes(role)) {
+    return NextResponse.json({ error: "Permisos insuficientes" }, { status: 403 });
+  }
+
   const { searchParams } = new URL(req.url);
   const startDateStr = searchParams.get("startDate");
   const endDateStr = searchParams.get("endDate");
@@ -29,7 +35,9 @@ export async function GET(req: Request) {
       isActive: true,
     };
 
-    if (locationId && locationId !== "ALL") {
+    if (role === "SUPERVISOR" && supervisorLocationId) {
+      whereUser.locationId = supervisorLocationId;
+    } else if (locationId && locationId !== "ALL") {
       whereUser.locationId = locationId === "GLOBAL" ? null : locationId;
     }
 
@@ -142,11 +150,14 @@ export async function POST(req: Request) {
     const { userId, date, scheduleId, isDayOff = false } = parsed.data;
     const targetDate = new Date(`${date}T00:00:00.000Z`);
 
-    // Validar que el usuario pertenezca a la organización
+    const supervisorLocationId = (session.user as any)?.locationId as string | undefined;
+
+    // Validar que el usuario pertenezca a la organización (y sede si es supervisor)
     const user = await prisma.user.findFirst({
       where: {
         id: userId,
         organizationId: session.user.organizationId,
+        ...(role === "SUPERVISOR" && supervisorLocationId ? { locationId: supervisorLocationId } : {}),
       },
       select: { id: true },
     });
@@ -235,11 +246,14 @@ export async function DELETE(req: Request) {
   }
 
   try {
-    // Validar que el usuario pertenezca a la organización
+    const supervisorLocationId = (session.user as any)?.locationId as string | undefined;
+
+    // Validar que el usuario pertenezca a la organización (y sede si es supervisor)
     const user = await prisma.user.findFirst({
       where: {
         id: userId,
         organizationId: session.user.organizationId,
+        ...(role === "SUPERVISOR" && supervisorLocationId ? { locationId: supervisorLocationId } : {}),
       },
       select: { id: true },
     });

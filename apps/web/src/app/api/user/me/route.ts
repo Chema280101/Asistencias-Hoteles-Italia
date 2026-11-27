@@ -41,8 +41,8 @@ export async function GET() {
       },
     });
 
-    if (!user) {
-      return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
+    if (!user || !user.isActive) {
+      return NextResponse.json({ error: "Usuario no encontrado o inactivo" }, { status: 403 });
     }
 
     // Buscar la asistencia de hoy
@@ -59,7 +59,8 @@ export async function GET() {
     });
 
     const activeSchedule = user.userSchedules[0]?.schedule ?? null;
-    const signedQrPayload = generateSignedQrPayload(user.id, user.qrToken);
+    const isQrRevoked = user.qrInvalidatedAt !== null;
+    const signedQrPayload = isQrRevoked ? null : generateSignedQrPayload(user.id, user.qrToken);
 
     return NextResponse.json({
       user: {
@@ -71,7 +72,7 @@ export async function GET() {
         documentId: user.documentId,
         photoUrl: user.photoUrl,
         role: user.role,
-        qrToken: user.qrToken,
+        qrToken: isQrRevoked ? null : user.qrToken,
         signedQrPayload,
         qrGeneratedAt: user.qrGeneratedAt,
         organization: user.organization,

@@ -251,4 +251,66 @@ describe("Security Audit Tests", () => {
       expect(() => crypto.timingSafeEqual(a, b)).toThrow();
     });
   });
+
+  // ─────────────────────────────────────────────────────────────────
+  //  RBAC Hierarchy & Route Guards
+  // ─────────────────────────────────────────────────────────────────
+  describe("RBAC Hierarchy & Route Guards", () => {
+    it("canManageTargetRole y canAssignRole impiden escalada de privilegios", async () => {
+      const { canManageTargetRole, canAssignRole } = await import("@/lib/roleHierarchy");
+
+      expect(canManageTargetRole("SUPERVISOR", "EMPLEADO")).toBe(true);
+      expect(canManageTargetRole("SUPERVISOR", "SUPERVISOR")).toBe(false);
+      expect(canManageTargetRole("SUPERVISOR", "ADMIN")).toBe(false);
+      expect(canManageTargetRole("SUPERVISOR", "SUPER_ADMIN")).toBe(false);
+
+      expect(canManageTargetRole("ADMIN", "EMPLEADO")).toBe(true);
+      expect(canManageTargetRole("ADMIN", "SUPERVISOR")).toBe(true);
+      expect(canManageTargetRole("ADMIN", "ADMIN")).toBe(true);
+      expect(canManageTargetRole("ADMIN", "SUPER_ADMIN")).toBe(false);
+
+      expect(canManageTargetRole("SUPER_ADMIN", "SUPER_ADMIN")).toBe(true);
+      expect(canManageTargetRole("EMPLEADO", "EMPLEADO")).toBe(false);
+
+      expect(canAssignRole("ADMIN", "SUPER_ADMIN")).toBe(false);
+      expect(canAssignRole("SUPERVISOR", "ADMIN")).toBe(false);
+    });
+
+    it("schedules/*, reports/payroll y kiosks/* verifican roles antes de mutar o exponer datos", async () => {
+      const fs = await import("fs");
+      const routesToCheck = [
+        "src/app/api/schedules/route.ts",
+        "src/app/api/schedules/[id]/route.ts",
+        "src/app/api/schedules/assign-bulk/route.ts",
+        "src/app/api/schedules/matrix/route.ts",
+        "src/app/api/reports/payroll/route.ts",
+        "src/app/api/kiosks/route.ts",
+        "src/app/api/kiosks/[id]/route.ts",
+      ];
+
+      for (const routePath of routesToCheck) {
+        const content = fs.readFileSync(routePath, "utf-8");
+        expect(content).toContain("403");
+        expect(content).toContain("ADMIN");
+      }
+    });
+
+    it("validators.ts bloquea SSRF en push, URLs peligrosas en logo y timezones inválidos", async () => {
+      const { isSafePushEndpoint, isSafeLogoUrl, isValidIanaTimezone } = await import("@/lib/validators");
+
+      expect(isSafePushEndpoint("https://fcm.googleapis.com/fcm/send/abc")).toBe(true);
+      expect(isSafePushEndpoint("http://fcm.googleapis.com/fcm/send/abc")).toBe(false);
+      expect(isSafePushEndpoint("https://localhost:3000/hook")).toBe(false);
+      expect(isSafePushEndpoint("https://169.254.169.254/latest/meta-data/")).toBe(false);
+      expect(isSafePushEndpoint("https://10.0.0.5/internal")).toBe(false);
+
+      expect(isSafeLogoUrl("/brand/logo.png")).toBe(true);
+      expect(isSafeLogoUrl("https://cdn.example.com/logo.webp")).toBe(true);
+      expect(isSafeLogoUrl("javascript:alert(1)")).toBe(false);
+      expect(isSafeLogoUrl("data:image/svg+xml;base64,PHN2Zz4=")).toBe(false);
+
+      expect(isValidIanaTimezone("America/Lima")).toBe(true);
+      expect(isValidIanaTimezone("Invalid/Timezone")).toBe(false);
+    });
+  });
 });

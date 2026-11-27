@@ -7,7 +7,7 @@ import { scheduleSedeNotification } from "@/lib/qstash";
 
 const OverrideSchema = z.object({
   scheduleId: z.string().uuid("El horario es obligatorio"),
-  date: z.string().min(1, "La fecha es obligatoria"),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "La fecha debe tener formato YYYY-MM-DD"),
   locationId: z.string().uuid().optional().nullable(),
 });
 
@@ -40,13 +40,20 @@ export async function POST(
     }
 
     const { scheduleId, date: dateString } = parsed.data;
-    const overrideDate = new Date(dateString);
+    const overrideDate = new Date(`${dateString}T00:00:00.000Z`);
+    if (Number.isNaN(overrideDate.getTime())) {
+      return NextResponse.json({ error: "Fecha inválida" }, { status: 400 });
+    }
+
+    const supervisorLocationId = (session.user as any)?.locationId as string | undefined;
 
     // Multi-tenant: Verificar usuario
     const user = await prisma.user.findFirst({
       where: {
         id: userId,
         organizationId: session.user.organizationId,
+        isActive: true,
+        ...(role === "SUPERVISOR" && supervisorLocationId ? { locationId: supervisorLocationId } : {}),
       },
     });
 
@@ -69,7 +76,7 @@ export async function POST(
       return NextResponse.json({ error: "Horario no encontrado" }, { status: 404 });
     }
 
-    // Crear o actualizar la excepción
+    // Crear o actualizar la excepción (limpiar isDayOff: false por si antes era día libre)
     const override = await prisma.shiftOverride.upsert({
       where: {
         userId_date: {
@@ -81,9 +88,11 @@ export async function POST(
         userId,
         scheduleId,
         date: overrideDate,
+        isDayOff: false,
       },
       update: {
         scheduleId,
+        isDayOff: false,
       },
       include: {
         schedule: {
@@ -126,10 +135,8 @@ export async function POST(
       req,
     });
 
-    // Programar la notificación con QStash
-    // Asumiendo que overrideDate viene como fecha "YYYY-MM-DD"
-    const [year, month, day] = dateString.split("-").map(Number);
-    const shiftDate = new Date(year, month - 1, day); 
+    // Programar la notificación con QStash (mediodía UTC evita retroceso de día en UTC-5)
+    const shiftDate = new Date(`${dateString}T12:00:00.000Z`); 
 
     try {
       await scheduleSedeNotification(

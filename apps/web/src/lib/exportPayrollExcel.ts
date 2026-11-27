@@ -22,6 +22,7 @@ export interface PayrollRow {
   medicalLeaveDays: number;
   permitDays: number;
   unexcusedAbsences: number;
+  incompleteDays?: number;
   lateCount: number;
   totalLateMinutes: number;
   totalWorkedHours: number;
@@ -57,7 +58,7 @@ export async function exportPayrollToExcel(
     organizationName: companyName,
     ruc,
     metaInfo: `Emisión: ${dateFormatted}  |  Colaboradores: ${rows.length}`,
-    colSpan: 15,
+    colSpan: 16,
   });
 
   const columns: TableColumnConfig[] = [
@@ -72,6 +73,7 @@ export async function exportPayrollToExcel(
     { header: "Desc. Médico", key: "medicalLeaveDays", width: 13, align: "center" },
     { header: "Permisos", key: "permitDays", width: 11, align: "center" },
     { header: "Faltas Injust.", key: "unexcusedAbsences", width: 13, align: "center" },
+    { header: "Incompletos", key: "incompleteDays", width: 12, align: "center" },
     { header: "Tardanzas (#)", key: "lateCount", width: 13, align: "center" },
     { header: "Min. Tardanza", key: "totalLateMinutes", width: 14, align: "center" },
     { header: "Horas Trabajadas", key: "totalWorkedHours", width: 16, align: "right" },
@@ -93,6 +95,7 @@ export async function exportPayrollToExcel(
     medicalLeaveDays: 0,
     permitDays: 0,
     unexcusedAbsences: 0,
+    incompleteDays: 0,
     lateCount: 0,
     totalLateMinutes: 0,
     totalWorkedHours: 0,
@@ -112,6 +115,7 @@ export async function exportPayrollToExcel(
     totals.medicalLeaveDays += r.medicalLeaveDays;
     totals.permitDays += r.permitDays;
     totals.unexcusedAbsences += r.unexcusedAbsences;
+    totals.incompleteDays += r.incompleteDays || 0;
     totals.lateCount += r.lateCount;
     totals.totalLateMinutes += r.totalLateMinutes;
     totals.totalWorkedHours += r.totalWorkedHours;
@@ -129,6 +133,7 @@ export async function exportPayrollToExcel(
       r.medicalLeaveDays,
       r.permitDays,
       r.unexcusedAbsences,
+      r.incompleteDays || 0,
       r.lateCount,
       r.totalLateMinutes,
       Number(r.totalWorkedHours.toFixed(2)),
@@ -162,7 +167,7 @@ export async function exportPayrollToExcel(
       };
       if (colDef.isCodeOrDoc) {
         cell.numFmt = "@";
-      } else if (colIdx >= 13) {
+      } else if (colIdx >= 14) {
         cell.numFmt = "0.00";
       }
     });
@@ -183,6 +188,7 @@ export async function exportPayrollToExcel(
     totals.medicalLeaveDays,
     totals.permitDays,
     totals.unexcusedAbsences,
+    totals.incompleteDays,
     totals.lateCount,
     totals.totalLateMinutes,
     Number(totals.totalWorkedHours.toFixed(2)),
@@ -212,7 +218,7 @@ export async function exportPayrollToExcel(
       top: { style: "thin", color: { argb: EXCEL_PALETTE.SLATE_DARK_BORDER } },
       bottom: { style: "double", color: { argb: EXCEL_PALETTE.SLATE_DARK_BORDER } },
     };
-    if (colIdx >= 13) {
+    if (colIdx >= 14) {
       cell.numFmt = "0.00";
     }
   });

@@ -3,11 +3,15 @@ import { logAuditEvent } from "@/lib/audit";
 import { prisma } from "@asistencias/db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isValidIanaTimezone } from "@/lib/validators";
 
 const UpdateLocationSchema = z.object({
   name: z.string().min(1, "El nombre de la sede es obligatorio").optional(),
   address: z.string().optional().nullable(),
-  timezone: z.string().optional(),
+  timezone: z
+    .string()
+    .refine(isValidIanaTimezone, "Zona horaria IANA inválida")
+    .optional(),
   isActive: z.boolean().optional(),
 });
 
@@ -159,10 +163,17 @@ export async function DELETE(
       return NextResponse.json({ error: "Sede no encontrada" }, { status: 404 });
     }
 
-    // Soft delete: set isActive = false
-    const location = await prisma.location.update({
-      where: { id },
-      data: { isActive: false },
+    // Soft delete: desactivar sede y sus kiosks asociados
+    const location = await prisma.$transaction(async (tx) => {
+      const deactivated = await tx.location.update({
+        where: { id },
+        data: { isActive: false },
+      });
+      await tx.kiosk.updateMany({
+        where: { locationId: id, isActive: true },
+        data: { isActive: false },
+      });
+      return deactivated;
     });
 
     await logAuditEvent({

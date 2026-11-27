@@ -81,6 +81,16 @@ export async function POST(
     const now = new Date();
     const adminName = session.user.name || session.user.email || "ADMIN";
 
+    const isPendingDni =
+      Boolean(existing.notes?.includes("[PENDIENTE_VALIDACION_DNI]")) ||
+      Boolean(existing.requiresManagerApproval);
+    if (!isPendingDni) {
+      return NextResponse.json(
+        { error: "Esta asistencia no tiene una validación por DNI pendiente" },
+        { status: 409 }
+      );
+    }
+
     let updatedAttendance;
 
     if (action === "APPROVE") {
@@ -97,6 +107,7 @@ export async function POST(
         where: { id },
         data: {
           notes: finalNotes,
+          requiresManagerApproval: false,
           statusChangedBy: `APROBADO_DNI_${adminName}`,
           statusChangedAt: now,
         },
@@ -156,8 +167,16 @@ export async function POST(
         data: {
           entryTime: null,
           exitTime: null,
+          entryTime2: null,
+          exitTime2: null,
           workedMinutes: null,
           lateMinutes: null,
+          lateMinutes2: null,
+          overtimeMinutes: 0,
+          overtimeStatus: "NONE",
+          usedTolerance: false,
+          exceededTolerance: false,
+          requiresManagerApproval: false,
           status: AttendanceStatus.PENDIENTE,
           notes: rejectNote,
           statusChangedBy: `RECHAZADO_DNI_${adminName}`,

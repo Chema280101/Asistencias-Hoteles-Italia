@@ -4,21 +4,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { differenceInMinutes } from "date-fns";
 import { logAuditEvent } from "@/lib/audit";
-
-function parseTimeString(timeVal: string | null | undefined, baseDate: Date): Date | null {
-  if (!timeVal) return null;
-  if (timeVal.includes("T") || timeVal.includes("-")) {
-    const d = new Date(timeVal);
-    return Number.isNaN(d.getTime()) ? null : d;
-  }
-  const [hStr, mStr] = timeVal.split(":");
-  const h = Number.parseInt(hStr, 10);
-  const m = Number.parseInt(mStr, 10);
-  if (Number.isNaN(h) || Number.isNaN(m)) return null;
-  const d = new Date(baseDate);
-  d.setHours(h, m, 0, 0);
-  return d;
-}
+import { DEFAULT_TIMEZONE } from "@/lib/dateUtils";
+import { parseShiftTimeWithOvernight } from "@/lib/scheduleResolver";
 
 const JustifySchema = z.object({
   reason: z.string().min(1, "El motivo de la justificación es obligatorio"),
@@ -59,16 +46,24 @@ export async function POST(
       );
     }
 
+    const supervisorLocationId = (session.user as any)?.locationId as string | undefined;
     const { reason, status, categoryLabel, exitTime, attachmentUrl } = parsed.data;
 
     const existing = await prisma.attendance.findFirst({
       where: {
         id,
         user: { organizationId: session.user.organizationId },
+        ...(role === "SUPERVISOR" && supervisorLocationId ? { locationId: supervisorLocationId } : {}),
       },
       include: {
         user: {
           select: { id: true, firstName: true, lastName: true, email: true },
+        },
+        location: {
+          select: {
+            timezone: true,
+            organization: { select: { settings: true } },
+          },
         },
       },
     });
@@ -103,11 +98,36 @@ export async function POST(
 
     // Si se envía regularización de hora de salida (útil para INCOMPLETO / sin salida)
     if (exitTime) {
-      const parsedExit = parseTimeString(exitTime, existing.date);
+      const orgSettings =
+        existing.location?.organization?.settings &&
+        typeof existing.location.organization.settings === "object"
+          ? (existing.location.organization.settings as Record<string, unknown>)
+          : {};
+      const timezone =
+        existing.location?.timezone ||
+        (typeof orgSettings.timezone === "string" ? orgSettings.timezone : null) ||
+        DEFAULT_TIMEZONE;
+      const parsedExit = parseShiftTimeWithOvernight(
+        exitTime,
+        existing.date,
+        existing.entryTime,
+        timezone
+      );
       if (parsedExit) {
+        if (!existing.originalExitTime && existing.exitTime) {
+          updateData.originalExitTime = existing.exitTime;
+        }
+        updateData.isManualEdited = true;
         updateData.exitTime = parsedExit;
+        let calcMinutes = 0;
         if (existing.entryTime) {
-          updateData.workedMinutes = Math.max(0, differenceInMinutes(parsedExit, existing.entryTime));
+          calcMinutes += Math.max(0, differenceInMinutes(parsedExit, existing.entryTime));
+        }
+        if (existing.entryTime2 && existing.exitTime2) {
+          calcMinutes += Math.max(0, differenceInMinutes(existing.exitTime2, existing.entryTime2));
+        }
+        if (existing.entryTime) {
+          updateData.workedMinutes = calcMinutes;
         }
       }
     }

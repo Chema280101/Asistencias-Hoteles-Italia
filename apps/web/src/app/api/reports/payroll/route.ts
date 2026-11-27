@@ -9,6 +9,12 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "No autorizado" }, { status: 401 });
     }
 
+    const role = (session.user as any).role;
+    const supervisorLocationId = (session.user as any).locationId as string | undefined;
+    if (!["ADMIN", "SUPER_ADMIN", "SUPERVISOR"].includes(role)) {
+      return NextResponse.json({ error: "Acceso denegado: permisos insuficientes" }, { status: 403 });
+    }
+
     const { searchParams } = new URL(req.url);
     const startDate = searchParams.get("startDate");
     const endDate = searchParams.get("endDate");
@@ -17,21 +23,28 @@ export async function GET(req: Request) {
     const roleFilter = searchParams.get("role");
     const userId = searchParams.get("userId");
 
-    if (!startDate || !endDate) {
+    if (!startDate || !endDate || !/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
       return NextResponse.json(
-        { error: "Se requieren startDate y endDate" },
+        { error: "Se requieren startDate y endDate válidos (YYYY-MM-DD)" },
         { status: 400 }
       );
     }
 
     const startDb = new Date(`${startDate}T00:00:00.000Z`);
     const endDb = new Date(`${endDate}T23:59:59.999Z`);
+    if (Number.isNaN(startDb.getTime()) || Number.isNaN(endDb.getTime())) {
+      return NextResponse.json({ error: "Rango de fechas inválido" }, { status: 400 });
+    }
 
     const userWhere: any = {
       organizationId: session.user.organizationId,
       isActive: true,
     };
-    if (locationId && locationId !== "ALL") userWhere.locationId = locationId;
+    if (role === "SUPERVISOR" && supervisorLocationId) {
+      userWhere.locationId = supervisorLocationId;
+    } else if (locationId && locationId !== "ALL") {
+      userWhere.locationId = locationId;
+    }
     if (departmentId && departmentId !== "ALL") userWhere.departmentId = departmentId;
     if (roleFilter && roleFilter !== "ALL") userWhere.role = roleFilter;
     if (userId && userId !== "ALL") userWhere.id = userId;
@@ -77,6 +90,7 @@ export async function GET(req: Request) {
       let medicalLeaveDays = 0;
       let permitDays = 0;
       let unexcusedAbsences = 0;
+      let incompleteDays = 0;
       let lateCount = 0;
       let totalLateMinutes = 0;
       let totalWorkedMinutes = 0;
@@ -96,7 +110,11 @@ export async function GET(req: Request) {
           case AttendanceStatus.TARDE:
             effectiveDays += 1;
             lateCount += 1;
-            totalLateMinutes += (att.lateMinutes || 0) + (att.lateMinutes2 || 0);
+            // `lateMinutes` ya almacena el total acumulado (Tramo 1 + Tramo 2)
+            totalLateMinutes += att.lateMinutes || 0;
+            break;
+          case AttendanceStatus.INCOMPLETO:
+            incompleteDays += 1;
             break;
           case AttendanceStatus.FERIADO:
             holidayDays += 1;
@@ -133,6 +151,7 @@ export async function GET(req: Request) {
         medicalLeaveDays,
         permitDays,
         unexcusedAbsences,
+        incompleteDays,
         lateCount,
         totalLateMinutes,
         totalWorkedHours: Math.round((totalWorkedMinutes / 60) * 100) / 100,

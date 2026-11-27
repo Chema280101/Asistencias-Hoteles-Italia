@@ -1,5 +1,6 @@
 import { prisma } from "@asistencias/db";
 import { getLocalDateString, getLocalTimeParts, DEFAULT_TIMEZONE } from "@/lib/dateUtils";
+import { computeScheduledExitDate, resolveEffectiveSchedule } from "@/lib/scheduleResolver";
 import { sendPushToSupervisors } from "@/lib/webPush";
 import { notifySupervisorsInOrg, notifyUserWithPush } from "@/lib/notifications";
 
@@ -69,22 +70,32 @@ async function checkOfflineKiosks(now: Date): Promise<number> {
 }
 
 async function checkPendingExitReminders(
-  targetDateDb: Date,
-  dateStr: string,
-  currentMinutes: number
+  now: Date,
+  targetDateDb: Date
 ): Promise<number> {
+  const yesterdayDateDb = new Date(targetDateDb.getTime() - 24 * 60 * 60 * 1000);
   const openAttendances = await prisma.attendance.findMany({
     where: {
-      date: targetDateDb,
+      date: { in: [yesterdayDateDb, targetDateDb] },
       entryTime: { not: null },
-      exitTime: null,
+      OR: [
+        { exitTime: null },
+        { entryTime2: { not: null }, exitTime2: null },
+      ],
       status: { in: ["PRESENTE", "TARDE"] },
     },
     include: {
       user: {
         include: {
+          shiftOverrides: {
+            where: { date: { in: [yesterdayDateDb, targetDateDb] } },
+            include: { schedule: true },
+          },
           userSchedules: {
-            where: { OR: [{ validUntil: null }, { validUntil: { gt: new Date() } }] },
+            where: {
+              validFrom: { lte: targetDateDb },
+              OR: [{ validUntil: null }, { validUntil: { gt: yesterdayDateDb } }],
+            },
             include: { schedule: true },
             orderBy: { validFrom: "desc" },
             take: 1,
@@ -96,25 +107,27 @@ async function checkPendingExitReminders(
 
   let remindersSent = 0;
   for (const att of openAttendances) {
-    const schedule = att.user.userSchedules[0]?.schedule;
+    const attDateStr = att.date.toISOString().slice(0, 10);
+    const matchingOverride =
+      att.user.shiftOverrides.find((o) => o.date.toISOString().slice(0, 10) === attDateStr) ?? null;
+    const resolved = resolveEffectiveSchedule({
+      dateStr: attDateStr,
+      shiftOverride: matchingOverride,
+      userSchedules: att.user.userSchedules,
+    });
+    const schedule = resolved.schedule;
     if (!schedule) continue;
-    const isOvernight =
-      schedule.exitHour < schedule.entryHour ||
-      (schedule.exitHour === schedule.entryHour && schedule.exitMinute < schedule.entryMinute);
-    if (isOvernight) continue;
 
-    const scheduledExitMinutes =
-      schedule.isSplit && schedule.exitHour2 !== null
-        ? schedule.exitHour2 * 60 + (schedule.exitMinute2 || 0)
-        : schedule.exitHour * 60 + schedule.exitMinute;
-
-    if (currentMinutes < scheduledExitMinutes + 15) continue;
+    const scheduledExitDate = computeScheduledExitDate(attDateStr, schedule, DEFAULT_TIMEZONE);
+    // Esperar al menos 15 min después de la salida programada (y máximo 12 horas para no reenviar en turnos antiguos)
+    const minutesPastExit = (now.getTime() - scheduledExitDate.getTime()) / 60000;
+    if (minutesPastExit < 15 || minutesPastExit > 720) continue;
 
     const alreadyReminded = await prisma.notification.findFirst({
       where: {
         userId: att.userId,
         type: "RECORDATORIO_SALIDA",
-        createdAt: { gte: targetDateDb },
+        data: { path: ["attendanceId"], equals: att.id },
       },
       select: { id: true },
     });
@@ -127,7 +140,7 @@ async function checkPendingExitReminders(
       title: "Recordatorio de salida",
       body: "Tu turno ya finalizó y aún no registras tu marcación de salida en el kiosk.",
       url: "/app",
-      tag: `exit-reminder-${dateStr}-${att.userId}`,
+      tag: `exit-reminder-${attDateStr}-${att.userId}`,
       data: { category: "EXIT_REMINDER", attendanceId: att.id },
     });
     remindersSent++;
@@ -166,9 +179,10 @@ export async function runLateMonitor(targetDate?: Date): Promise<LateMonitorResu
             },
             userSchedules: {
               where: {
+                validFrom: { lte: targetDateDb },
                 OR: [
                   { validUntil: null },
-                  { validUntil: { gt: new Date() } },
+                  { validUntil: { gt: targetDateDb } },
                 ],
               },
               include: {
@@ -187,10 +201,14 @@ export async function runLateMonitor(targetDate?: Date): Promise<LateMonitorResu
     const lateByOrg = new Map<string, string[]>();
 
     for (const att of pendingAttendances) {
-      const override = att.user.shiftOverrides[0];
-      if (override?.isDayOff) continue;
-      const schedule = override?.schedule || att.user.userSchedules[0]?.schedule;
-      if (!schedule) continue;
+      const override = att.user.shiftOverrides[0] ?? null;
+      const resolved = resolveEffectiveSchedule({
+        dateStr,
+        shiftOverride: override,
+        userSchedules: att.user.userSchedules,
+      });
+      if (resolved.isDayOff || !resolved.schedule) continue;
+      const schedule = resolved.schedule;
 
       const scheduleEntryMinutes = schedule.entryHour * 60 + schedule.entryMinute;
       const limitMinutes = scheduleEntryMinutes + schedule.toleranceMinutes;
@@ -249,7 +267,7 @@ export async function runLateMonitor(targetDate?: Date): Promise<LateMonitorResu
 
     const [offlineKiosksAlerted, exitRemindersSent] = await Promise.all([
       checkOfflineKiosks(now),
-      checkPendingExitReminders(targetDateDb, dateStr, currentTotalMinutes),
+      checkPendingExitReminders(now, targetDateDb),
     ]);
 
     console.log(

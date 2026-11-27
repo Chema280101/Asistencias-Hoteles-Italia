@@ -9,16 +9,17 @@ export async function PATCH(
 ) {
   try {
     const session = await auth();
-    if (!session?.user) {
+    if (!session?.user?.organizationId) {
       return NextResponse.json({ error: "No autorizado" }, { status: 401 });
     }
 
     const role = (session.user as any).role;
+    const supervisorLocationId = (session.user as any).locationId as string | undefined;
     if (!["ADMIN", "SUPER_ADMIN", "SUPERVISOR"].includes(role)) {
       return NextResponse.json({ error: "Permisos insuficientes para revisar solicitudes" }, { status: 403 });
     }
 
-    const organizationId = (session.user as any).organizationId;
+    const organizationId = session.user.organizationId;
     const { id } = await params;
     const body = await req.json();
     const { action, rejectionReason } = body; // action: "APPROVE" | "REJECT"
@@ -28,7 +29,13 @@ export async function PATCH(
     }
 
     const existing = await prisma.timeOffRequest.findFirst({
-      where: { id, organizationId },
+      where: {
+        id,
+        organizationId,
+        ...(role === "SUPERVISOR" && supervisorLocationId
+          ? { user: { locationId: supervisorLocationId } }
+          : {}),
+      },
       include: { user: true },
     });
 
@@ -36,42 +43,64 @@ export async function PATCH(
       return NextResponse.json({ error: "Solicitud no encontrada" }, { status: 404 });
     }
 
+    if (existing.userId === session.user.id) {
+      return NextResponse.json(
+        { error: "No puedes aprobar o rechazar tu propia solicitud" },
+        { status: 403 }
+      );
+    }
+
+    if (existing.status !== "PENDING") {
+      return NextResponse.json(
+        { error: `La solicitud ya fue procesada (${existing.status})` },
+        { status: 409 }
+      );
+    }
+
     const newStatus = action === "APPROVE" ? "APPROVED" : "REJECTED";
+    const safeReason =
+      typeof rejectionReason === "string" && rejectionReason.trim()
+        ? rejectionReason.trim()
+        : "No especificado";
 
-    const updated = await prisma.timeOffRequest.update({
-      where: { id },
-      data: {
-        status: newStatus,
-        reviewedBy: session.user.id,
-        reviewedAt: new Date(),
-        rejectionReason: action === "REJECT" ? rejectionReason?.trim() || "No especificado" : null,
-      },
-    });
-
-    // Si se aprueba, sincronizar inmediatamente los registros de asistencia existentes en el rango de fechas
-    if (action === "APPROVE") {
-      let statusToSet: any = "PERMISO";
-      if (existing.type === "VACACIONES") statusToSet = "VACACIONES";
-      else if (existing.type === "DESCANSO_MEDICO") statusToSet = "DESCANSO_MEDICO";
-
-      await prisma.attendance.updateMany({
-        where: {
-          userId: existing.userId,
-          date: {
-            gte: existing.startDate,
-            lte: existing.endDate,
-          },
-          status: { in: ["PENDIENTE", "AUSENTE"] },
-          entryTime: null,
-        },
+    const updated = await prisma.$transaction(async (tx) => {
+      const reqUpdated = await tx.timeOffRequest.update({
+        where: { id },
         data: {
-          status: statusToSet,
-          statusChangedBy: session.user.id,
-          statusChangedAt: new Date(),
-          notes: `Ausencia aprobada: ${existing.type.replace(/_/g, " ")}`,
+          status: newStatus,
+          reviewedBy: session.user.id,
+          reviewedAt: new Date(),
+          rejectionReason: action === "REJECT" ? safeReason : null,
         },
       });
-    }
+
+      // Si se aprueba, sincronizar inmediatamente los registros de asistencia existentes en el rango de fechas
+      if (action === "APPROVE") {
+        let statusToSet: any = "PERMISO";
+        if (existing.type === "VACACIONES") statusToSet = "VACACIONES";
+        else if (existing.type === "DESCANSO_MEDICO") statusToSet = "DESCANSO_MEDICO";
+
+        await tx.attendance.updateMany({
+          where: {
+            userId: existing.userId,
+            date: {
+              gte: existing.startDate,
+              lte: existing.endDate,
+            },
+            status: { in: ["PENDIENTE", "AUSENTE"] },
+            entryTime: null,
+          },
+          data: {
+            status: statusToSet,
+            statusChangedBy: session.user.id,
+            statusChangedAt: new Date(),
+            notes: `Ausencia aprobada: ${existing.type.replace(/_/g, " ")}`,
+          },
+        });
+      }
+
+      return reqUpdated;
+    });
 
     // Registrar en auditoría de forma segura
     try {
@@ -132,7 +161,7 @@ export async function DELETE(
 ) {
   try {
     const session = await auth();
-    if (!session?.user) {
+    if (!session?.user?.organizationId) {
       return NextResponse.json({ error: "No autorizado" }, { status: 401 });
     }
 
@@ -141,7 +170,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Permisos insuficientes" }, { status: 403 });
     }
 
-    const organizationId = (session.user as any).organizationId;
+    const organizationId = session.user.organizationId;
     const { id } = await params;
 
     const existing = await prisma.timeOffRequest.findFirst({
@@ -152,8 +181,27 @@ export async function DELETE(
       return NextResponse.json({ error: "Solicitud no encontrada" }, { status: 404 });
     }
 
-    await prisma.timeOffRequest.delete({
-      where: { id },
+    await prisma.$transaction(async (tx) => {
+      if (existing.status === "APPROVED") {
+        await tx.attendance.updateMany({
+          where: {
+            userId: existing.userId,
+            date: { gte: existing.startDate, lte: existing.endDate },
+            entryTime: null,
+            status: { in: ["VACACIONES", "DESCANSO_MEDICO", "PERMISO"] },
+          },
+          data: {
+            status: "PENDIENTE",
+            statusChangedBy: session.user.id,
+            statusChangedAt: new Date(),
+            notes: "Ausencia eliminada — estado revertido a PENDIENTE",
+          },
+        });
+      }
+
+      await tx.timeOffRequest.delete({
+        where: { id },
+      });
     });
 
     return NextResponse.json({ success: true, message: "Solicitud eliminada con éxito" });

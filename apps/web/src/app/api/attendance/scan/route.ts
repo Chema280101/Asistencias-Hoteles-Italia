@@ -15,6 +15,7 @@ import {
 } from "@/lib/dateUtils";
 import {
   computeEntryDelayMinutes,
+  computeSecondShiftDelayMinutes,
   fetchEffectiveScheduleForUserDate,
   isOvernightSchedule,
 } from "@/lib/scheduleResolver";
@@ -164,6 +165,7 @@ interface ShiftExecutionContext {
   };
   schedule?: {
     isSplit?: boolean;
+    crossesMidnight?: boolean;
     entryHour: number;
     entryMinute: number;
     exitHour: number;
@@ -333,7 +335,16 @@ async function handleSplitShiftExit1(
   attendance: AttendanceRecord,
   ctx: ShiftExecutionContext
 ): Promise<ShiftExecutionResult> {
-  const shift1Worked = Math.max(0, differenceInMinutes(ctx.now, new Date(attendance.entryTime ?? ctx.now)));
+  const entry1Date = new Date(attendance.entryTime ?? ctx.now);
+  const shift1Worked = Math.max(0, differenceInMinutes(ctx.now, entry1Date));
+  if (shift1Worked < 2 && ctx.mode !== "EXIT") {
+    const message = `Tu entrada Tramo 1 ya fue registrada a las ${formatLocalTime(
+      entry1Date,
+      "HH:mm",
+      ctx.timezone
+    )}. ¡Buen inicio de jornada!`;
+    return { attendance, scanType: "ALREADY_REGISTERED", status: attendance.status, message };
+  }
   const workedStr = formatWorkedDuration(shift1Worked);
   const dniSuffix = ctx.isDniScan ? " (Pendiente de confirmación)" : "";
   const message = `¡Buen provecho, ${ctx.user.firstName}! Salida a receso registrada (Tramo 1: ${workedStr}).${dniSuffix}`;
@@ -354,19 +365,25 @@ async function handleSplitShiftExit1(
 }
 
 async function evaluateSecondShiftTolerance(ctx: ShiftExecutionContext) {
-  if (ctx.schedule?.entryHour2 === null || ctx.schedule?.entryHour2 === undefined) {
-    return { diffLate2: 0, usedTol2: false, excTol2: false };
+  if (!ctx.schedule || ctx.schedule.entryHour2 === null || ctx.schedule.entryHour2 === undefined) {
+    return { diffLate2: 0, usedTol2: false, excTol2: false, isLastTol2: false };
   }
   const scheduledMinutes2 = ctx.schedule.entryHour2 * 60 + (ctx.schedule.entryMinute2 || 0);
   const tolerance2 = resolveToleranceMinutes(
     ctx.schedule.toleranceMinutes2 ?? ctx.schedule.toleranceMinutes,
     ctx.kiosk.location.organization?.settings
   );
+  const delayMinutes2 = computeSecondShiftDelayMinutes(
+    ctx.now,
+    ctx.shiftDateStr,
+    ctx.schedule,
+    ctx.timezone
+  );
   const checkResult = await checkToleranceWeeklyLimit(
     ctx.user.id,
     ctx.kiosk.location.organization?.settings,
     ctx.today,
-    ctx.actualTotalMinutes,
+    scheduledMinutes2 + delayMinutes2,
     scheduledMinutes2,
     tolerance2
   );
@@ -374,6 +391,7 @@ async function evaluateSecondShiftTolerance(ctx: ShiftExecutionContext) {
     diffLate2: checkResult.diffLate,
     usedTol2: checkResult.usedTolerance,
     excTol2: checkResult.exceededTolerance,
+    isLastTol2: checkResult.isLastTolerance,
   };
 }
 
@@ -392,7 +410,7 @@ async function handleSplitShiftEntry2(
     return { attendance, scanType: "ALREADY_REGISTERED", status: attendance.status, message };
   }
 
-  const { diffLate2, usedTol2, excTol2 } = await evaluateSecondShiftTolerance(ctx);
+  const { diffLate2, usedTol2, excTol2, isLastTol2 } = await evaluateSecondShiftTolerance(ctx);
 
   const nextStatus = diffLate2 > 0 ? AttendanceStatus.TARDE : attendance.status;
   const totalLate = (attendance.lateMinutes || 0) + diffLate2;
@@ -403,11 +421,13 @@ async function handleSplitShiftEntry2(
 
   if (excTol2) {
     message += " (Límite de tolerancias semanales excedido)";
-    await sendPushToSupervisors(ctx.kiosk.location.organizationId, {
-      title: "Límite de Tolerancia",
-      body: `${ctx.user.firstName} ${ctx.user.lastName} ha excedido las tolerancias semanales permitidas.`,
-    });
   }
+  await notifyToleranceAlert({
+    organizationId: ctx.kiosk.location.organizationId,
+    user: ctx.user,
+    exceededTolerance: excTol2,
+    isLastTolerance: isLastTol2,
+  });
   if (ctx.isDniScan) {
     message += " (Pendiente de confirmación)";
   }
@@ -439,15 +459,24 @@ async function handleSplitShiftExit2(
     0,
     differenceInMinutes(new Date(attendance.exitTime ?? ctx.now), new Date(attendance.entryTime ?? ctx.now))
   );
-  const shift2Worked = Math.max(0, differenceInMinutes(ctx.now, new Date(attendance.entryTime2 ?? ctx.now)));
+  const entry2Date = new Date(attendance.entryTime2 ?? ctx.now);
+  const shift2Worked = Math.max(0, differenceInMinutes(ctx.now, entry2Date));
   const workedMinutes = shift1Worked + shift2Worked;
 
   if (!attendance.exitTime2) {
+    if (shift2Worked < 2 && ctx.mode !== "EXIT") {
+      const message = `Tu entrada Tramo 2 ya fue registrada a las ${formatLocalTime(
+        entry2Date,
+        "HH:mm",
+        ctx.timezone
+      )}. ¡Buen retorno!`;
+      return { attendance, scanType: "ALREADY_REGISTERED", status: attendance.status, message };
+    }
     const workedStr = formatWorkedDuration(workedMinutes);
     const dniSuffix = ctx.isDniScan ? " (Pendiente de confirmación)" : "";
     const message = `¡Hasta luego, ${ctx.user.firstName}! Jornada completada con éxito. Total trabajado: ${workedStr}.${dniSuffix}`;
     const dniNote = `[PENDIENTE_VALIDACION_DNI] Salida final por DNI a las ${formatLocalTime(ctx.now, "HH:mm:ss", ctx.timezone)}.`;
-    const overtime = computeOvertime(ctx.now, ctx.schedule, ctx.timezone, 15, attendance.entryTime);
+    const overtime = computeOvertime(ctx.now, ctx.schedule, ctx.timezone, 15, attendance.entryTime, ctx.shiftDateStr);
 
     const updated = await prisma.attendance.update({
       where: { id: attendance.id },
@@ -474,11 +503,20 @@ async function handleSplitShiftExit2(
     return { attendance, scanType: "ALREADY_REGISTERED", status: attendance.status, message };
   }
 
+  const overtime = computeOvertime(ctx.now, ctx.schedule, ctx.timezone, 15, attendance.entryTime, ctx.shiftDateStr);
+  const canUpdateOvertime = attendance.overtimeStatus === "NONE" || attendance.overtimeStatus === "PENDING";
+
   const updated = await prisma.attendance.update({
     where: { id: attendance.id },
     data: {
       exitTime2: ctx.now,
       workedMinutes,
+      ...(canUpdateOvertime
+        ? {
+            overtimeMinutes: overtime.overtimeMinutes,
+            overtimeStatus: overtime.overtimeStatus,
+          }
+        : {}),
       statusChangedBy: ctx.changedBy,
       statusChangedAt: ctx.now,
     },
@@ -616,19 +654,34 @@ async function processContinuousShift(
   const entryDate = new Date(attendance.entryTime);
   const workedMinutes = Math.max(0, differenceInMinutes(ctx.now, entryDate));
 
+  if (!attendance.exitTime && workedMinutes < 2 && !isExplicitExit) {
+    const message = `Tu entrada ya fue registrada a las ${formatLocalTime(
+      entryDate,
+      "HH:mm",
+      ctx.timezone
+    )}. ¡Buen inicio de jornada!`;
+    return { attendance, scanType: "ALREADY_REGISTERED", status: attendance.status, message };
+  }
+
+  const overtime = computeOvertime(ctx.now, ctx.schedule, ctx.timezone, 15, entryDate, ctx.shiftDateStr);
+  const canUpdateOvertime = attendance.overtimeStatus === "NONE" || attendance.overtimeStatus === "PENDING";
+
   if (!attendance.exitTime || isExplicitExit) {
     const finalStatus =
       attendance.status === AttendanceStatus.TARDE ? AttendanceStatus.TARDE : AttendanceStatus.PRESENTE;
     const dniNote = `[PENDIENTE_VALIDACION_DNI] Salida manual por DNI a las ${formatLocalTime(ctx.now, "HH:mm:ss", ctx.timezone)}.`;
-    const overtime = computeOvertime(ctx.now, ctx.schedule, ctx.timezone, 15, entryDate);
 
     const updated = await prisma.attendance.update({
       where: { id: attendance.id },
       data: {
         exitTime: ctx.now,
         workedMinutes,
-        overtimeMinutes: overtime.overtimeMinutes,
-        overtimeStatus: overtime.overtimeStatus,
+        ...(canUpdateOvertime
+          ? {
+              overtimeMinutes: overtime.overtimeMinutes,
+              overtimeStatus: overtime.overtimeStatus,
+            }
+          : {}),
         status: finalStatus,
         notes: appendDniNote(attendance.notes, dniNote, ctx.isDniScan),
         statusChangedBy: ctx.changedBy,
@@ -659,6 +712,12 @@ async function processContinuousShift(
     data: {
       exitTime: ctx.now,
       workedMinutes,
+      ...(canUpdateOvertime
+        ? {
+            overtimeMinutes: overtime.overtimeMinutes,
+            overtimeStatus: overtime.overtimeStatus,
+          }
+        : {}),
       statusChangedBy: ctx.changedBy,
       statusChangedAt: ctx.now,
     },
@@ -1016,7 +1075,7 @@ export async function POST(req: Request) {
         targetShiftDate,
         targetShiftDateStr
       );
-      schedule = resolvedPrev.schedule || user.userSchedules?.[0]?.schedule;
+      schedule = resolvedPrev.isDayOff ? null : (resolvedPrev.schedule || user.userSchedules?.[0]?.schedule);
     } else {
       // 2. Verificar si es una entrada tardía post-medianoche de un turno nocturno de ayer (ej. turno Lunes 23:45, llega Martes 00:10)
       let matchedLateOvernight = false;
@@ -1060,7 +1119,7 @@ export async function POST(req: Request) {
             { status: 400 }
           );
         }
-        schedule = resolvedToday.schedule || user.userSchedules?.[0]?.schedule;
+        schedule = resolvedToday.isDayOff ? null : resolvedToday.schedule;
       }
     }
 

@@ -14,6 +14,47 @@ const LoginSchema = z.object({
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
+  callbacks: {
+    ...authConfig.callbacks,
+    async jwt({ token, user }) {
+      const nowMs = Date.now();
+      if (user) {
+        token.id = user.id;
+        token.role = (user as any).role;
+        token.organizationId = (user as any).organizationId;
+        token.organizationName = (user as any).organizationName;
+        token.locationId = (user as any).locationId;
+        token.checkedAt = nowMs;
+        return token;
+      }
+
+      // Revalidar cada 5 minutos en BD para reflejar bajas (isActive=false) o cambios de rol/sede sin esperar 8h
+      const lastChecked = typeof token.checkedAt === "number" ? token.checkedAt : 0;
+      if (token.id && nowMs - lastChecked > 5 * 60 * 1000) {
+        try {
+          const dbUser = await prisma.user.findUnique({
+            where: { id: token.id as string },
+            select: {
+              isActive: true,
+              role: true,
+              locationId: true,
+              organization: { select: { name: true } },
+            },
+          });
+          if (!dbUser || !dbUser.isActive) {
+            return null;
+          }
+          token.role = dbUser.role;
+          token.locationId = dbUser.locationId ?? undefined;
+          token.organizationName = dbUser.organization.name;
+          token.checkedAt = nowMs;
+        } catch {
+          // Si hay error transitorio de BD, mantener el token vigente hasta el siguiente intento
+        }
+      }
+      return token;
+    },
+  },
   providers: [
     Credentials({
       name: "Credenciales",
@@ -21,24 +62,14 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Contraseña", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         const parsed = LoginSchema.safeParse(credentials);
         if (!parsed.success) return null;
 
         const { email, password } = parsed.data;
         const normalizedEmail = email.toLowerCase().trim();
-
-        // Protección contra ataques de fuerza bruta (5 intentos en ventana de 5 minutos por email)
-        const rateResult = await checkRateLimit({
-          key: `login_attempt:${normalizedEmail}`,
-          limit: 5,
-          windowSeconds: 300,
-        });
-
-        if (!rateResult.success) {
-          console.warn(`[Auth RateLimit] Bloqueado intento excesivo para: ${normalizedEmail}`);
-          throw new Error("RATE_LIMIT_EXCEEDED");
-        }
+        const forwardedFor = req?.headers?.get?.("x-forwarded-for");
+        const clientIp = forwardedFor ? forwardedFor.split(",")[0].trim() : "unknown";
 
         const user = await prisma.user.findFirst({
           where: {
@@ -51,10 +82,31 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           include: { organization: true, location: true },
         });
 
-        if (!user || !user.passwordHash) return null;
+        if (!user || !user.passwordHash) {
+          const rateResult = await checkRateLimit({
+            key: `login_fail:${normalizedEmail}:${clientIp}`,
+            limit: 5,
+            windowSeconds: 300,
+          });
+          if (!rateResult.success) {
+            throw new Error("RATE_LIMIT_EXCEEDED");
+          }
+          return null;
+        }
 
         const isValid = await bcrypt.compare(password, user.passwordHash);
-        if (!isValid) return null;
+        if (!isValid) {
+          const rateResult = await checkRateLimit({
+            key: `login_fail:${normalizedEmail}:${clientIp}`,
+            limit: 5,
+            windowSeconds: 300,
+          });
+          if (!rateResult.success) {
+            console.warn(`[Auth RateLimit] Bloqueado intento excesivo para: ${normalizedEmail} (${clientIp})`);
+            throw new Error("RATE_LIMIT_EXCEEDED");
+          }
+          return null;
+        }
 
         // Actualizar lastLoginAt
         await prisma.user.update({

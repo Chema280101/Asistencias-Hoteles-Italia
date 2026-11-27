@@ -3,6 +3,7 @@ import { prisma, AuditAction } from "@asistencias/db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { logAuditEvent } from "@/lib/audit";
+import { canManageTargetRole } from "@/lib/authGuards";
 
 const BulkDeactivateSchema = z.object({
   userIds: z.array(z.string().uuid()).min(1, "Debe seleccionar al menos un usuario"),
@@ -59,23 +60,26 @@ export async function POST(req: Request) {
         email: true,
         firstName: true,
         lastName: true,
+        role: true,
       },
     });
 
-    if (targetUsers.length === 0) {
+    const manageableUsers = targetUsers.filter((u) => canManageTargetRole(userRole, u.role));
+
+    if (manageableUsers.length === 0) {
       return NextResponse.json(
-        { error: "No se encontraron colaboradores activos para dar de baja" },
+        { error: "No se encontraron colaboradores activos y gestionables para dar de baja" },
         { status: 404 }
       );
     }
 
-    const validUserIds = targetUsers.map((u) => u.id);
+    const validUserIds = manageableUsers.map((u) => u.id);
 
-    // Desactivar usuarios (Soft delete: isActive: false)
+    // Desactivar usuarios y revocar QR (Soft delete: isActive: false + qrInvalidatedAt)
     await prisma.$transaction(async (tx) => {
       await tx.user.updateMany({
         where: { id: { in: validUserIds } },
-        data: { isActive: false },
+        data: { isActive: false, qrInvalidatedAt: new Date() },
       });
     });
 

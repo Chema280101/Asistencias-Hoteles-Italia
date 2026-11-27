@@ -4,6 +4,7 @@ import { prisma, AuditAction } from "@asistencias/db";
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 import { logAuditEvent } from "@/lib/audit";
+import { canManageTargetRole } from "@/lib/authGuards";
 
 function generateTempPassword(): string {
   const digits = crypto.randomInt(1000, 9999);
@@ -41,11 +42,18 @@ export async function POST(
 
     const targetUser = await prisma.user.findFirst({
       where: { id, organizationId: session.user.organizationId },
-      select: { id: true, firstName: true, lastName: true, email: true },
+      select: { id: true, firstName: true, lastName: true, email: true, role: true },
     });
 
     if (!targetUser) {
       return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
+    }
+
+    if (!canManageTargetRole(role, targetUser.role)) {
+      return NextResponse.json(
+        { error: "No tienes permiso para restablecer la contraseña de este usuario" },
+        { status: 403 }
+      );
     }
 
     const plainPassword =

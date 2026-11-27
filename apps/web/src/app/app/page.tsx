@@ -153,19 +153,6 @@ async function subscribeToWebPush(userId?: string): Promise<{ ok: boolean; error
     return { ok: false, error: "No se pudo guardar la suscripción push." };
   }
 
-  if (userId) {
-    fetch("/api/notifications/send", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        userId,
-        type: "BIENVENIDA",
-        title: "Notificaciones Push Activas",
-        body: "Recibirás avisos y recordatorios de asistencia en tiempo real.",
-      }),
-    }).catch(() => {});
-  }
-
   return { ok: true };
 }
 

@@ -146,7 +146,8 @@ export function computeOvertime(
   schedule: OvertimeScheduleInfo | null | undefined,
   timeZone: string = DEFAULT_TIMEZONE,
   minThresholdMinutes = 15,
-  entryDate?: Date | null
+  entryDate?: Date | null,
+  shiftDateStr?: string | null
 ): { overtimeMinutes: number; overtimeStatus: "NONE" | "PENDING" } {
   if (!schedule) {
     return { overtimeMinutes: 0, overtimeStatus: "NONE" };
@@ -163,20 +164,39 @@ export function computeOvertime(
 
   const scheduledExitMins = targetHour * 60 + targetMinute;
 
-  if (entryDate) {
-    const entryDateStr = getLocalDateString(entryDate, timeZone);
+  if (shiftDateStr || entryDate) {
     const hasEntryHours =
       typeof schedule.entryHour === "number" && typeof schedule.entryMinute === "number";
+    const entryLocalParts = entryDate ? getLocalTimeParts(entryDate, timeZone) : null;
+    const actualEntryMins = entryLocalParts
+      ? entryLocalParts.hour * 60 + entryLocalParts.minute
+      : 0;
     const entryMins = hasEntryHours
       ? schedule.entryHour! * 60 + schedule.entryMinute!
-      : getLocalTimeParts(entryDate, timeZone).hour * 60 + getLocalTimeParts(entryDate, timeZone).minute;
+      : actualEntryMins;
     const isOvernight = Boolean(schedule.crossesMidnight) || scheduledExitMins <= entryMins;
+
+    let baseDateStr: string;
+    let dayOffset: number;
+
+    if (shiftDateStr) {
+      baseDateStr = shiftDateStr;
+      dayOffset = isOvernight ? 1 : 0;
+    } else {
+      baseDateStr = getLocalDateString(entryDate!, timeZone);
+      // Si el turno es nocturno (ej. 23:30 -> 07:30) pero el empleado entró tarde después de medianoche (00:05),
+      // entryDate ya pertenece al día +1, por lo que la salida esperada ocurre ese mismo día (dayOffset = 0).
+      const arrivedPostMidnight =
+        isOvernight && hasEntryHours && actualEntryMins - entryMins < -720;
+      dayOffset = isOvernight && !arrivedPostMidnight ? 1 : 0;
+    }
+
     const scheduledExitDate = buildZonedDateTime(
-      entryDateStr,
+      baseDateStr,
       targetHour,
       targetMinute,
       timeZone,
-      isOvernight ? 1 : 0
+      dayOffset
     );
     const diff = Math.round((exitDate.getTime() - scheduledExitDate.getTime()) / 60000);
     if (diff >= minThresholdMinutes) {

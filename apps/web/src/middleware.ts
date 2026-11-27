@@ -84,6 +84,12 @@ export default auth((req) => {
     return NextResponse.redirect(new URL("/app", baseUrl));
   }
 
+  // Rutas exclusivas de ADMIN / SUPER_ADMIN (bloquear SUPERVISOR en navegación directa)
+  const ADMIN_ONLY_UI_ROUTES = ["/auditoria", "/configuracion"];
+  if (role === "SUPERVISOR" && ADMIN_ONLY_UI_ROUTES.some((r) => path.startsWith(r))) {
+    return NextResponse.redirect(new URL("/", baseUrl));
+  }
+
   return NextResponse.next();
 });
 

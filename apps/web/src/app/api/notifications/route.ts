@@ -73,17 +73,8 @@ export async function PATCH() {
   const orgId = session.user.organizationId;
 
   try {
-    let whereClause: any = { userId: session.user.id, readAt: null };
-
-    if ((role === "ADMIN" || role === "SUPER_ADMIN" || role === "SUPERVISOR") && orgId) {
-      whereClause = {
-        user: { organizationId: orgId },
-        readAt: null,
-      };
-    }
-
     const updated = await prisma.notification.updateMany({
-      where: whereClause,
+      where: { userId: session.user.id, readAt: null },
       data: { readAt: new Date() },
     });
 

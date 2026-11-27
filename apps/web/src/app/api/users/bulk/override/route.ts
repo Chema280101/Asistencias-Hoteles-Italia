@@ -8,7 +8,7 @@ import { scheduleSedeNotification } from "@/lib/qstash";
 const BulkOverrideSchema = z.object({
   userIds: z.array(z.string().uuid("ID de usuario inválido")).min(1, "Selecciona al menos un usuario"),
   scheduleId: z.string().uuid("El horario es obligatorio"),
-  date: z.string().min(1, "La fecha es obligatoria"),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "La fecha debe tener formato YYYY-MM-DD"),
   locationId: z.string().uuid().optional().nullable(),
 });
 
@@ -36,13 +36,19 @@ export async function POST(req: Request) {
     }
 
     const { userIds, scheduleId, date: dateString, locationId: explicitLocationId } = parsed.data;
-    const overrideDate = new Date(dateString);
+    const overrideDate = new Date(`${dateString}T00:00:00.000Z`);
+    if (Number.isNaN(overrideDate.getTime())) {
+      return NextResponse.json({ error: "Fecha inválida" }, { status: 400 });
+    }
+
+    const supervisorLocationId = (session.user as any)?.locationId as string | undefined;
 
     // Verificar el horario seleccionado y traer la sede
     const schedule = await prisma.schedule.findFirst({
       where: {
         id: scheduleId,
         organizationId: session.user.organizationId,
+        isActive: true,
       },
       include: {
         location: true,
@@ -53,11 +59,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Horario no encontrado" }, { status: 404 });
     }
 
-    // Verificar que los usuarios pertenezcan a la organización
+    // Verificar que los usuarios pertenezcan a la organización (y sede si es supervisor)
     const users = await prisma.user.findMany({
       where: {
         id: { in: userIds },
         organizationId: session.user.organizationId,
+        isActive: true,
+        ...(role === "SUPERVISOR" && supervisorLocationId ? { locationId: supervisorLocationId } : {}),
       },
     });
 
@@ -80,10 +88,9 @@ export async function POST(req: Request) {
 
     const sedeName = targetLocation?.name || schedule.location?.name || "tu sede asignada";
 
-    // Upsert exceptions in a transaction
+    // Upsert exceptions in a transaction (sin logAuditEvent dentro para evitar logs huérfanos en rollback)
     await prisma.$transaction(async (tx) => {
-      await users.reduce<Promise<void>>(async (prevPromise, user) => {
-        await prevPromise;
+      for (const user of users) {
         await tx.shiftOverride.upsert({
           where: {
             userId_date: {
@@ -95,13 +102,20 @@ export async function POST(req: Request) {
             userId: user.id,
             scheduleId,
             date: overrideDate,
+            isDayOff: false,
           },
           update: {
             scheduleId,
+            isDayOff: false,
           },
         });
+      }
+    });
 
-        await logAuditEvent({
+    // Registrar auditoría fuera de la transacción tras commit exitoso
+    await Promise.allSettled(
+      users.map((user) =>
+        logAuditEvent({
           organizationId: session.user.organizationId || user.organizationId,
           userId: session.user.id,
           action: AuditAction.USER_UPDATED,
@@ -117,13 +131,12 @@ export async function POST(req: Request) {
             isBulk: true,
           },
           req,
-        });
-      }, Promise.resolve());
-    });
+        })
+      )
+    );
 
     // Programar notificaciones (fuera de la transacción para evitar delays en DB)
-    const [year, month, day] = dateString.split("-").map(Number);
-    const shiftDate = new Date(year, month - 1, day);
+    const shiftDate = new Date(`${dateString}T12:00:00.000Z`);
 
     await Promise.allSettled(
       users.map((user) =>

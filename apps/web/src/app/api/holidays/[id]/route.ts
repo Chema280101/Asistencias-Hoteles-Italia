@@ -19,6 +19,9 @@ export async function DELETE(
     }
 
     const organizationId = (session.user as any).organizationId;
+    if (!organizationId) {
+      return NextResponse.json({ error: "Organización no encontrada" }, { status: 400 });
+    }
     const { id } = await params;
 
     const existing = await prisma.holiday.findFirst({

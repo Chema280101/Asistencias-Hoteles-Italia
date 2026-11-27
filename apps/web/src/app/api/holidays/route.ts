@@ -65,11 +65,25 @@ export async function POST(req: Request) {
     }
 
     const organizationId = (session.user as any).organizationId;
+    if (!organizationId) {
+      return NextResponse.json({ error: "Organización no encontrada" }, { status: 400 });
+    }
+
     const body = await req.json();
     const { name, date, locationId } = body;
 
-    if (!name || !date) {
+    if (!name || typeof name !== "string" || !name.trim() || !date || typeof date !== "string") {
       return NextResponse.json({ error: "El nombre y la fecha son obligatorios" }, { status: 400 });
+    }
+
+    if (locationId) {
+      const loc = await prisma.location.findFirst({
+        where: { id: locationId, organizationId },
+        select: { id: true },
+      });
+      if (!loc) {
+        return NextResponse.json({ error: "La sede especificada no pertenece a esta organización" }, { status: 403 });
+      }
     }
 
     // Usar mediodía UTC para evitar desplazamientos por zona horaria

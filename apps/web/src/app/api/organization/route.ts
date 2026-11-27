@@ -3,11 +3,16 @@ import { logAuditEvent } from "@/lib/audit";
 import { prisma } from "@asistencias/db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isSafeLogoUrl, isValidIanaTimezone } from "@/lib/validators";
 
 const UpdateOrganizationSchema = z.object({
   name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
   type: z.enum(["EMPRESA"]).default("EMPRESA"),
-  logoUrl: z.string().nullable().optional(),
+  logoUrl: z
+    .string()
+    .refine(isSafeLogoUrl, "URL o imagen de logo inválida")
+    .nullable()
+    .optional(),
   settings: z
     .object({
       ruc: z.string().optional().nullable(),
@@ -19,10 +24,14 @@ const UpdateOrganizationSchema = z.object({
       footerText: z.string().optional().nullable(),
       grace_period_minutes: z.number().min(0).max(120).optional().nullable(),
       tolerance_minutes: z.number().min(0).max(120).optional().nullable(),
-      timezone: z.string().optional().nullable(),
+      maxWeeklyTolerances: z.number().int().min(0).max(10).optional().nullable(),
+      timezone: z
+        .string()
+        .refine(isValidIanaTimezone, "Zona horaria IANA inválida")
+        .optional()
+        .nullable(),
       offline_buffer: z.boolean().optional().nullable(),
     })
-    .passthrough()
     .optional(),
 });
 

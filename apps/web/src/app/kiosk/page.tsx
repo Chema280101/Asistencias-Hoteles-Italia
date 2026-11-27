@@ -259,6 +259,7 @@ export default function KioskAppPage() {
   }, [mounted]);
 
   // ── USB / HID Keyboard RFID Reader Global Listener ──────────
+  const handleQrScannedRef = useRef<(token: string, isManualDni?: boolean) => void>(() => {});
   useEffect(() => {
     let buffer = "";
     let lastKeyTime = Date.now();
@@ -282,7 +283,7 @@ export default function KioskAppPage() {
         const token = buffer.trim();
         if (token.length >= 3) {
           console.log("[Presenxa Kiosk] Lector USB detectó entrada:", token);
-          handleQrScanned(token);
+          handleQrScannedRef.current(token);
           buffer = "";
         }
       } else if (e.key.length === 1) {
@@ -292,7 +293,7 @@ export default function KioskAppPage() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isProcessing, apiKey]);
+  }, []);
 
   // Synthesize sound effects using Web Audio API
   const playSound = (type: KioskSoundType) => {
@@ -339,14 +340,22 @@ export default function KioskAppPage() {
     };
   }, []);
 
-  // Offline Sync Loop
+  // Offline Sync Loop (inmediato al reconectar + polling cada 10s, descartando errores permanentes)
+  const offlineQueueRef = useRef<any[]>(offlineQueue);
+  useEffect(() => {
+    offlineQueueRef.current = offlineQueue;
+  }, [offlineQueue]);
+
   useEffect(() => {
     let isSyncing = false;
-    const syncInterval = setInterval(async () => {
-      if (!isOnline || offlineQueue.length === 0 || isSyncing || !apiKeyRef.current) return;
+    const NON_RETRYABLE_ERRORS = ["Usuario no encontrado", "Firma inválida", "día libre"];
+
+    const runSync = async () => {
+      const currentQueue = offlineQueueRef.current;
+      if (!isOnline || currentQueue.length === 0 || isSyncing || !apiKeyRef.current) return;
       isSyncing = true;
       try {
-        const batch = offlineQueue.slice(0, 50);
+        const batch = currentQueue.slice(0, 50);
         const res = await fetch("/api/attendance/sync", {
           method: "POST",
           headers: {
@@ -356,10 +365,27 @@ export default function KioskAppPage() {
           body: JSON.stringify({ records: batch }),
         });
         const data = await res.json();
-        if (res.ok && data.success) {
+        if (res.ok && data.success && Array.isArray(data.results)) {
+          const resultsById = new Map<string, any>(data.results.map((r: any) => [r.id, r]));
           setOfflineQueue((prev) => {
-            const successfulIds = data.results.filter((r: any) => r.success).map((r: any) => r.id);
-            const newQueue = prev.filter((q: any) => !successfulIds.includes(q.id));
+            const newQueue: any[] = [];
+            for (const item of prev) {
+              const r = resultsById.get(item.id);
+              if (!r) {
+                newQueue.push(item);
+                continue;
+              }
+              if (r.success) continue;
+              const isPermanent =
+                typeof r.error === "string" &&
+                NON_RETRYABLE_ERRORS.some((msg) => r.error.includes(msg));
+              const retries = (item.retries ?? 0) + 1;
+              if (!isPermanent && retries < 5) {
+                newQueue.push({ ...item, retries });
+              } else {
+                console.warn("[Presenxa Kiosk] Registro offline descartado tras error:", item.id, r.error);
+              }
+            }
             localStorage.setItem("asistcontrol_offline_queue", JSON.stringify(newQueue));
             return newQueue;
           });
@@ -369,9 +395,14 @@ export default function KioskAppPage() {
       } finally {
         isSyncing = false;
       }
-    }, 10000); // Check every 10s
+    };
+
+    if (isOnline) {
+      runSync();
+    }
+    const syncInterval = setInterval(runSync, 10000);
     return () => clearInterval(syncInterval);
-  }, [isOnline, offlineQueue]);
+  }, [isOnline]);
 
   // Check saved API key on mount
   useEffect(() => {
@@ -675,20 +706,37 @@ export default function KioskAppPage() {
         if (!offlineBufferEnabled) {
           playSound("ERROR");
           setScanError("Sin conexión con el servidor y el búfer offline está desactivado.");
+          setTimeout(() => {
+            setScanError(null);
+            setIsProcessing(false);
+            try {
+              if (scannerRef.current && typeof scannerRef.current.resume === "function") {
+                scannerRef.current.resume();
+              }
+            } catch { /* Ignorado intencionalmente */ }
+          }, 3500);
           return;
         }
-        // OFFLINE FALLBACK
-        const record = {
-          id: Date.now().toString() + Math.random().toString(36).substring(2),
-          qrToken: token.trim(),
-          scannedAt: new Date().toISOString(),
-          mode: "AUTO",
-        };
-        setOfflineQueue((prev) => {
-          const newQueue = [...prev, record];
-          localStorage.setItem("asistcontrol_offline_queue", JSON.stringify(newQueue));
-          return newQueue;
-        });
+        const trimmedToken = token.trim();
+        const nowMs = Date.now();
+        const recentDup = offlineQueueRef.current.find(
+          (q: any) =>
+            q.qrToken === trimmedToken &&
+            nowMs - new Date(q.scannedAt).getTime() < 10000
+        );
+        if (!recentDup) {
+          const record = {
+            id: nowMs.toString() + Math.random().toString(36).substring(2),
+            qrToken: trimmedToken,
+            scannedAt: new Date(nowMs).toISOString(),
+            mode: "AUTO",
+          };
+          setOfflineQueue((prev) => {
+            const newQueue = [...prev, record];
+            localStorage.setItem("asistcontrol_offline_queue", JSON.stringify(newQueue));
+            return newQueue;
+          });
+        }
 
         playSound("SUCCESS");
         setLastScanResult({
@@ -719,6 +767,8 @@ export default function KioskAppPage() {
       }
     }
   };
+
+  handleQrScannedRef.current = handleQrScanned;
 
   const handleManualSubmit = (e: React.FormEvent) => {
     e.preventDefault();

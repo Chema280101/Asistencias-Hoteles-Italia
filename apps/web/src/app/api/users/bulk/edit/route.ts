@@ -3,6 +3,8 @@ import { prisma, UserRole, AuditAction } from "@asistencias/db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { logAuditEvent } from "@/lib/audit";
+import { canAssignRole, canManageTargetRole, verifyOrgForeignKeys } from "@/lib/authGuards";
+import { getLocalTodayDate, DEFAULT_TIMEZONE } from "@/lib/dateUtils";
 
 const BulkEditSchema = z.object({
   userIds: z.array(z.string().uuid()).min(1, "Debe seleccionar al menos un usuario"),
@@ -68,7 +70,26 @@ export async function PATCH(req: Request) {
       );
     }
 
-    const validUserIds = targetUsers.map((u) => u.id);
+    const validUsers = targetUsers.filter((u) => canManageTargetRole(userRole, u.role));
+    if (validUsers.length === 0) {
+      return NextResponse.json(
+        { error: "No tienes permiso para modificar los usuarios seleccionados" },
+        { status: 403 }
+      );
+    }
+
+    const validUserIds = validUsers.map((u) => u.id);
+
+    // Validar claves foráneas contra la organización (y sede del supervisor)
+    const fkCheck = await verifyOrgForeignKeys({
+      organizationId: session.user.organizationId,
+      locationId: data.locationId,
+      scheduleId: data.scheduleId,
+      requiredLocationId: userRole === "SUPERVISOR" ? supervisorLocationId : undefined,
+    });
+    if (!fkCheck.valid) {
+      return NextResponse.json({ error: fkCheck.error }, { status: 403 });
+    }
 
     // Preparar objeto de actualización de User
     const userUpdateData: { locationId?: string | null; role?: UserRole } = {};
@@ -76,10 +97,9 @@ export async function PATCH(req: Request) {
       userUpdateData.locationId = data.locationId;
     }
     if (data.role !== undefined) {
-      // Supervisor no puede promover usuarios a ADMIN ni SUPER_ADMIN
-      if (userRole === "SUPERVISOR" && (data.role === UserRole.ADMIN || data.role === UserRole.SUPER_ADMIN)) {
+      if (!canAssignRole(userRole, data.role)) {
         return NextResponse.json(
-          { error: "Un supervisor no puede asignar roles administrativos" },
+          { error: "No tienes permiso para asignar este rol" },
           { status: 403 }
         );
       }
@@ -97,15 +117,15 @@ export async function PATCH(req: Request) {
 
       // 2. Si se especificó un nuevo horario
       if (data.scheduleId !== undefined) {
-        const now = new Date();
+        const effectiveFrom = getLocalTodayDate(new Date(), DEFAULT_TIMEZONE);
         // Cerrar horarios activos previos
         await tx.userSchedule.updateMany({
           where: {
             userId: { in: validUserIds },
-            OR: [{ validUntil: null }, { validUntil: { gt: now } }],
+            OR: [{ validUntil: null }, { validUntil: { gt: effectiveFrom } }],
           },
           data: {
-            validUntil: now,
+            validUntil: effectiveFrom,
           },
         });
 
@@ -114,7 +134,7 @@ export async function PATCH(req: Request) {
           const newSchedules = validUserIds.map((userId) => ({
             userId,
             scheduleId: data.scheduleId as string,
-            validFrom: now,
+            validFrom: effectiveFrom,
           }));
           await tx.userSchedule.createMany({
             data: newSchedules,

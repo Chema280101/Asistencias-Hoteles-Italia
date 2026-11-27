@@ -74,14 +74,19 @@ export async function GET(req: Request) {
       hasPagination ? prisma.kiosk.count({ where }) : Promise.resolve(0),
     ]);
 
+    const isAdmin = ["ADMIN", "SUPER_ADMIN"].includes(userRole);
+    const sanitizedKiosks = isAdmin
+      ? kiosks
+      : kiosks.map(({ apiKey: _k, ...rest }) => rest);
+
     if (hasPagination) {
       return NextResponse.json({
-        kiosks,
+        kiosks: sanitizedKiosks,
         pagination: buildPaginationMeta(page, pageSize, total),
       });
     }
 
-    return NextResponse.json({ kiosks });
+    return NextResponse.json({ kiosks: sanitizedKiosks });
   } catch (error: any) {
     console.error("Error al obtener kiosks:", error);
     return NextResponse.json(
@@ -99,9 +104,9 @@ export async function POST(req: Request) {
   }
 
   const userRole = (session.user as any).role;
-  if (!["ADMIN", "SUPER_ADMIN", "SUPERVISOR"].includes(userRole)) {
+  if (!["ADMIN", "SUPER_ADMIN"].includes(userRole)) {
     return NextResponse.json(
-      { error: "No tienes permiso para registrar dispositivos kiosk" },
+      { error: "Solo Administradores pueden registrar dispositivos kiosk" },
       { status: 403 }
     );
   }

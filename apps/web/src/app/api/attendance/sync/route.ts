@@ -5,8 +5,19 @@ import { differenceInMinutes } from "date-fns";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { isSignedQrPayload, verifySignedQrPayload } from "@/lib/qrCrypto";
 import { logAuditEvent } from "@/lib/audit";
-import { DEFAULT_TIMEZONE, getLocalTodayDate, getLocalTimeParts, formatLocalTime } from "@/lib/dateUtils";
-import { fetchEffectiveScheduleForUserDate } from "@/lib/scheduleResolver";
+import {
+  DEFAULT_TIMEZONE,
+  getLocalTodayDate,
+  formatLocalTime,
+  computeOvertime,
+} from "@/lib/dateUtils";
+import {
+  computeEntryDelayMinutes,
+  computeSecondShiftDelayMinutes,
+  fetchEffectiveScheduleForUserDate,
+  isOvernightSchedule,
+} from "@/lib/scheduleResolver";
+import { checkToleranceWeeklyLimit } from "@/lib/toleranceChecker";
 
 const SyncRecordSchema = z.object({
   id: z.string(),
@@ -85,16 +96,10 @@ function isOfflineDniScan(
   return !isNfcScan;
 }
 
-function calculateLateDiff(
-  actualTotalMinutes: number,
-  entryHour?: number | null,
-  entryMinute?: number | null,
-  toleranceMinutes?: number | null
-): number {
-  if (entryHour === null || entryHour === undefined) return 0;
-  const scheduledMinutes = entryHour * 60 + (entryMinute || 0);
-  const diff = actualTotalMinutes - (scheduledMinutes + (toleranceMinutes || 0));
-  return diff > 0 ? actualTotalMinutes - scheduledMinutes : 0;
+function resolveOrgTolerance(settings: unknown): number {
+  if (!settings || typeof settings !== "object") return 0;
+  const tol = (settings as Record<string, unknown>).tolerance_minutes;
+  return typeof tol === "number" && Number.isFinite(tol) ? Math.max(0, tol) : 0;
 }
 
 function appendNote(existingNotes: string | null | undefined, newNote: string): string {
@@ -106,29 +111,63 @@ interface OfflineShiftContext {
   kioskId: string;
   kioskName: string;
   locationId: string;
+  organizationSettings: unknown;
   today: Date;
+  shiftDateStr: string;
+  timezone: string;
   now: Date;
-  actualTotalMinutes: number;
   initialNotes: string;
   mode: "AUTO" | "ENTRY" | "EXIT";
   schedule?: {
+    isSplit?: boolean;
+    crossesMidnight?: boolean;
     entryHour: number;
     entryMinute: number;
+    exitHour: number;
+    exitMinute: number;
     toleranceMinutes: number | null;
     entryHour2: number | null;
     entryMinute2: number | null;
+    exitHour2: number | null;
+    exitMinute2: number | null;
     toleranceMinutes2: number | null;
   } | null;
 }
 
 async function upsertInitialOfflineEntry(ctx: OfflineShiftContext) {
-  const diffLate = calculateLateDiff(
-    ctx.actualTotalMinutes,
-    ctx.schedule?.entryHour,
-    ctx.schedule?.entryMinute,
-    ctx.schedule?.toleranceMinutes
-  );
-  const status = diffLate > 0 ? AttendanceStatus.TARDE : AttendanceStatus.PRESENTE;
+  let isLate = false;
+  let diffLate = 0;
+  let usedTolerance = false;
+  let exceededTolerance = false;
+
+  if (ctx.schedule) {
+    const scheduledMinutes = ctx.schedule.entryHour * 60 + ctx.schedule.entryMinute;
+    const tolerance =
+      typeof ctx.schedule.toleranceMinutes === "number"
+        ? ctx.schedule.toleranceMinutes
+        : resolveOrgTolerance(ctx.organizationSettings);
+    const delayMinutes = computeEntryDelayMinutes(
+      ctx.now,
+      ctx.shiftDateStr,
+      ctx.schedule.entryHour,
+      ctx.schedule.entryMinute,
+      ctx.timezone
+    );
+    const checkResult = await checkToleranceWeeklyLimit(
+      ctx.userId,
+      ctx.organizationSettings,
+      ctx.today,
+      scheduledMinutes + delayMinutes,
+      scheduledMinutes,
+      tolerance
+    );
+    isLate = checkResult.isLate;
+    diffLate = isLate ? checkResult.diffLate : 0;
+    usedTolerance = checkResult.usedTolerance;
+    exceededTolerance = checkResult.exceededTolerance;
+  }
+
+  const status = isLate ? AttendanceStatus.TARDE : AttendanceStatus.PRESENTE;
   const lateMinutes = diffLate > 0 ? diffLate : null;
   const changedBy = `KIOSK_OFFLINE_${ctx.kioskName}`;
 
@@ -138,6 +177,8 @@ async function upsertInitialOfflineEntry(ctx: OfflineShiftContext) {
       entryTime: ctx.now,
       status,
       lateMinutes,
+      usedTolerance,
+      exceededTolerance,
       locationId: ctx.locationId,
       kioskId: ctx.kioskId,
       notes: ctx.initialNotes,
@@ -153,6 +194,8 @@ async function upsertInitialOfflineEntry(ctx: OfflineShiftContext) {
       entryTime: ctx.now,
       status,
       lateMinutes,
+      usedTolerance,
+      exceededTolerance,
       notes: ctx.initialNotes,
       statusChangedBy: changedBy,
       statusChangedAt: new Date(),
@@ -175,6 +218,9 @@ async function processSplitOfflineShift(
 
   if (!attendance.exitTime) {
     const workedMinutes = Math.max(0, differenceInMinutes(ctx.now, new Date(attendance.entryTime)));
+    if (workedMinutes < 2 && ctx.mode !== "EXIT") {
+      return { attendance, scanType: "ALREADY_REGISTERED" };
+    }
     const updated = await prisma.attendance.update({
       where: { id: attendance.id },
       data: {
@@ -190,13 +236,42 @@ async function processSplitOfflineShift(
   }
 
   if (!attendance.entryTime2) {
-    const tolerance2 = ctx.schedule?.toleranceMinutes2 ?? ctx.schedule?.toleranceMinutes ?? 0;
-    const diffLate2 = calculateLateDiff(
-      ctx.actualTotalMinutes,
-      ctx.schedule?.entryHour2,
-      ctx.schedule?.entryMinute2,
-      tolerance2
-    );
+    const diffSinceExit1 = differenceInMinutes(ctx.now, new Date(attendance.exitTime));
+    if (diffSinceExit1 < 2 && ctx.mode !== "ENTRY") {
+      return { attendance, scanType: "ALREADY_REGISTERED" };
+    }
+
+    let diffLate2 = 0;
+    let usedTol2 = false;
+    let excTol2 = false;
+
+    if (ctx.schedule && ctx.schedule.entryHour2 !== null && ctx.schedule.entryHour2 !== undefined) {
+      const scheduledMinutes2 = ctx.schedule.entryHour2 * 60 + (ctx.schedule.entryMinute2 ?? 0);
+      const tolerance2 =
+        typeof ctx.schedule.toleranceMinutes2 === "number"
+          ? ctx.schedule.toleranceMinutes2
+          : typeof ctx.schedule.toleranceMinutes === "number"
+            ? ctx.schedule.toleranceMinutes
+            : resolveOrgTolerance(ctx.organizationSettings);
+      const delayMinutes2 = computeSecondShiftDelayMinutes(
+        ctx.now,
+        ctx.shiftDateStr,
+        ctx.schedule,
+        ctx.timezone
+      );
+      const checkResult = await checkToleranceWeeklyLimit(
+        ctx.userId,
+        ctx.organizationSettings,
+        ctx.today,
+        scheduledMinutes2 + delayMinutes2,
+        scheduledMinutes2,
+        tolerance2
+      );
+      diffLate2 = checkResult.isLate ? checkResult.diffLate : 0;
+      usedTol2 = checkResult.usedTolerance;
+      excTol2 = checkResult.exceededTolerance;
+    }
+
     const status = diffLate2 > 0 ? AttendanceStatus.TARDE : attendance.status;
     const totalLate = (attendance.lateMinutes || 0) + diffLate2;
 
@@ -207,6 +282,8 @@ async function processSplitOfflineShift(
         status,
         lateMinutes: totalLate > 0 ? totalLate : null,
         lateMinutes2: diffLate2 > 0 ? diffLate2 : null,
+        usedTolerance: attendance.usedTolerance || usedTol2,
+        exceededTolerance: attendance.exceededTolerance || excTol2,
         notes: appendNote(attendance.notes, ctx.initialNotes),
         statusChangedBy: changedBy,
         statusChangedAt: new Date(),
@@ -219,11 +296,24 @@ async function processSplitOfflineShift(
   if (!attendance.exitTime2) {
     const shift1 = Math.max(0, differenceInMinutes(new Date(attendance.exitTime), new Date(attendance.entryTime)));
     const shift2 = Math.max(0, differenceInMinutes(ctx.now, new Date(attendance.entryTime2)));
+    if (shift2 < 2 && ctx.mode !== "EXIT") {
+      return { attendance, scanType: "ALREADY_REGISTERED" };
+    }
+    const overtime = computeOvertime(
+      ctx.now,
+      ctx.schedule,
+      ctx.timezone,
+      15,
+      attendance.entryTime,
+      ctx.shiftDateStr
+    );
     const updated = await prisma.attendance.update({
       where: { id: attendance.id },
       data: {
         exitTime2: ctx.now,
         workedMinutes: shift1 + shift2,
+        overtimeMinutes: overtime.overtimeMinutes,
+        overtimeStatus: overtime.overtimeStatus,
         notes: appendNote(attendance.notes, ctx.initialNotes),
         statusChangedBy: changedBy,
         statusChangedAt: new Date(),
@@ -246,11 +336,30 @@ async function processContinuousOfflineShift(
 
   if (!attendance.exitTime || ctx.mode === "EXIT") {
     const workedMinutes = Math.max(0, differenceInMinutes(ctx.now, new Date(attendance.entryTime)));
+    if (!attendance.exitTime && workedMinutes < 2 && ctx.mode !== "EXIT") {
+      return { attendance, scanType: "ALREADY_REGISTERED" };
+    }
+    const overtime = computeOvertime(
+      ctx.now,
+      ctx.schedule,
+      ctx.timezone,
+      15,
+      attendance.entryTime,
+      ctx.shiftDateStr
+    );
+    const canUpdateOvertime =
+      attendance.overtimeStatus === "NONE" || attendance.overtimeStatus === "PENDING";
     const updated = await prisma.attendance.update({
       where: { id: attendance.id },
       data: {
         exitTime: ctx.now,
         workedMinutes,
+        ...(canUpdateOvertime
+          ? {
+              overtimeMinutes: overtime.overtimeMinutes,
+              overtimeStatus: overtime.overtimeStatus,
+            }
+          : {}),
         notes: appendNote(attendance.notes, ctx.initialNotes),
         statusChangedBy: `KIOSK_OFFLINE_${ctx.kioskName}`,
         statusChangedAt: new Date(),
@@ -269,7 +378,11 @@ async function processSingleSyncRecord(
     id: string;
     name: string;
     locationId: string;
-    location: { organizationId: string; timezone: string | null };
+    location: {
+      organizationId: string;
+      timezone: string | null;
+      organization?: { settings: unknown } | null;
+    };
   },
   req: Request
 ): Promise<SyncResultItem> {
@@ -322,6 +435,8 @@ async function processSingleSyncRecord(
     where: { userId_date: { userId: user.id, date: today } },
   });
 
+  let matchedPrev = false;
+
   if (record.mode !== "ENTRY" && !existingAttendance?.entryTime) {
     const sixteenHoursAgo = new Date(now.getTime() - 16 * 60 * 60 * 1000);
     const openPrev = await prisma.attendance.findFirst({
@@ -336,13 +451,58 @@ async function processSingleSyncRecord(
       existingAttendance = openPrev;
       today = openPrev.date;
       todayStr = openPrev.date.toISOString().slice(0, 10);
+      matchedPrev = true;
     }
   }
 
-  const resolvedSchedule = await fetchEffectiveScheduleForUserDate(user.id, today, todayStr);
-  const schedule = resolvedSchedule.schedule || user.userSchedules?.[0]?.schedule;
+  let schedule: OfflineShiftContext["schedule"] = null;
 
-  const { hour: localHour, minute: localMinute } = getLocalTimeParts(now, timezone);
+  if (matchedPrev) {
+    const resolvedPrev = await fetchEffectiveScheduleForUserDate(user.id, today, todayStr);
+    schedule = resolvedPrev.isDayOff ? null : (resolvedPrev.schedule || user.userSchedules?.[0]?.schedule);
+  } else {
+    let matchedLateOvernight = false;
+    if (record.mode !== "EXIT" && !existingAttendance?.entryTime) {
+      const yesterdayDate = new Date(today.getTime() - 24 * 60 * 60 * 1000);
+      const yesterdayStr = yesterdayDate.toISOString().slice(0, 10);
+      const resolvedYesterday = await fetchEffectiveScheduleForUserDate(user.id, yesterdayDate, yesterdayStr);
+      const ySched = resolvedYesterday.schedule;
+      if (ySched && !resolvedYesterday.isDayOff && isOvernightSchedule(ySched)) {
+        const delayFromYesterday = computeEntryDelayMinutes(
+          now,
+          yesterdayStr,
+          ySched.entryHour,
+          ySched.entryMinute,
+          timezone
+        );
+        if (delayFromYesterday >= 0 && delayFromYesterday <= 240) {
+          const yesterdayAtt = await prisma.attendance.findUnique({
+            where: { userId_date: { userId: user.id, date: yesterdayDate } },
+          });
+          if (!yesterdayAtt?.entryTime && (!yesterdayAtt || yesterdayAtt.status === "PENDIENTE")) {
+            matchedLateOvernight = true;
+            today = yesterdayDate;
+            todayStr = yesterdayStr;
+            existingAttendance = yesterdayAtt;
+            schedule = ySched;
+          }
+        }
+      }
+    }
+
+    if (!matchedLateOvernight) {
+      const resolvedSchedule = await fetchEffectiveScheduleForUserDate(user.id, today, todayStr);
+      if (resolvedSchedule.isDayOff && resolvedSchedule.isOverride) {
+        return {
+          id: record.id,
+          success: false,
+          error: "Hoy es tu día libre programado. No requieres registrar asistencia.",
+        };
+      }
+      schedule = resolvedSchedule.isDayOff ? null : resolvedSchedule.schedule;
+    }
+  }
+
   const formattedTime = formatLocalTime(now, "HH:mm:ss", timezone);
   const initialNotes = isDniScan
     ? `[OFFLINE_SYNC] Marcación manual por DNI en ${kiosk.name} a las ${formattedTime}.`
@@ -353,9 +513,11 @@ async function processSingleSyncRecord(
     kioskId: kiosk.id,
     kioskName: kiosk.name,
     locationId: kiosk.locationId,
+    organizationSettings: kiosk.location.organization?.settings,
     today,
+    shiftDateStr: todayStr,
+    timezone,
     now,
-    actualTotalMinutes: localHour * 60 + localMinute,
     initialNotes,
     mode: record.mode,
     schedule,
