@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { logAuditEvent } from "@/lib/audit";
 import { notifySupervisorsInOrg } from "@/lib/notifications";
+import { offloadDataUrlIfConfigured } from "@/lib/storage";
 import { getLocalDateString } from "@/lib/dateUtils";
 import { prisma, TimeOffType, RequestStatus } from "@asistencias/db";
 import { z } from "zod";
@@ -234,6 +235,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "La fecha de inicio no puede ser posterior a la fecha de fin" }, { status: 400 });
     }
 
+    const resolvedDocumentUrl = await offloadDataUrlIfConfigured(
+      documentUrl,
+      organizationId,
+      "attachments"
+    );
+
     const request = await prisma.timeOffRequest.create({
       data: {
         userId: targetUserId,
@@ -242,7 +249,7 @@ export async function POST(req: Request) {
         startDate: parsedStartDate,
         endDate: parsedEndDate,
         reason: reason?.trim() || null,
-        documentUrl: documentUrl || null,
+        documentUrl: resolvedDocumentUrl || null,
         status: RequestStatus.PENDING,
       },
       include: {

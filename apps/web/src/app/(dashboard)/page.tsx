@@ -301,10 +301,10 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
       };
     });
 
-    // Kioskos Online (vistos en los últimos 2 mins, alineado con /api/kiosks/diagnostic)
-    const twoMinsAgo = new Date(Date.now() - 2 * 60 * 1000);
+    // Kioskos Online (vistos en los últimos 5 mins, alineado con heartbeat de 3 min y /api/kiosks/diagnostic)
+    const fiveMinsAgo = new Date(Date.now() - 5 * 60 * 1000);
     totalKiosksCount = kiosks.length;
-    onlineKiosksCount = kiosks.filter(k => k.lastSeenAt && k.lastSeenAt >= twoMinsAgo).length;
+    onlineKiosksCount = kiosks.filter(k => k.lastSeenAt && k.lastSeenAt >= fiveMinsAgo).length;
 
     const [, localMonthStr, localDayStr] = getLocalDateString().split("-");
     const currentMonth = Number(localMonthStr) - 1;

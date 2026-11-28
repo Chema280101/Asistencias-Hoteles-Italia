@@ -2,6 +2,7 @@ import { prisma, AttendanceStatus } from "@asistencias/db";
 import { getLocalDateString, computeOvertime, DEFAULT_TIMEZONE } from "@/lib/dateUtils";
 import { computeEntryDelayMinutes, resolveEffectiveSchedule } from "@/lib/scheduleResolver";
 import { notifySupervisorsInOrg } from "@/lib/notifications";
+import { pruneOldOperationalData, RetentionPruneResult } from "@/lib/jobs/retentionPruner";
 
 export interface EodResult {
   success: boolean;
@@ -13,6 +14,7 @@ export interface EodResult {
   tardes_presentes?: number;
   minutosCalculados: number;
   minutos_calculados?: number;
+  pruned?: RetentionPruneResult;
   message?: string;
   error?: string;
   timestamp: string;
@@ -295,6 +297,18 @@ export async function runDailyCloser(targetDate?: Date): Promise<EodResult> {
       splitMissingSecondBlockCount;
     const minutosCalculadosCount = workedResults.reduce((sum, mins) => sum + mins, 0);
 
+    let pruned: RetentionPruneResult | undefined;
+    try {
+      pruned = await pruneOldOperationalData();
+      if (pruned.notificationsDeleted > 0 || pruned.scanAuditLogsDeleted > 0) {
+        console.log(
+          `[EOD] Retención ejecutada: ${pruned.notificationsDeleted} notificaciones y ${pruned.scanAuditLogsDeleted} logs de escaneo antiguos depurados.`
+        );
+      }
+    } catch (pruneErr) {
+      console.warn("[EOD] Error no fatal durante poda de retención:", pruneErr);
+    }
+
     console.log(
       `[EOD] Cierre completado: ${resAusentes.count} ausentes, ${totalIncompletos} incompletos, ${completadosCount} completados.`
     );
@@ -309,6 +323,7 @@ export async function runDailyCloser(targetDate?: Date): Promise<EodResult> {
       tardes_presentes: completadosCount,
       minutosCalculados: minutosCalculadosCount,
       minutos_calculados: minutosCalculadosCount,
+      pruned,
       message: `Cierre completado: ${resAusentes.count} ausentes, ${totalIncompletos} incompletos, ${completadosCount} asistencias calculadas.`,
       timestamp: new Date().toISOString(),
     };

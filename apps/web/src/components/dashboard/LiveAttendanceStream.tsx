@@ -39,13 +39,15 @@ export function LiveAttendanceStream({
     setSyncCount(totalMarcaciones);
   }, [initialEvents, totalMarcaciones]);
 
-  // Sincronización continua en segundo plano cada 10 segundos
+  // Sincronización optimizada cada 45 segundos (solo pestaña activa y paginada)
   useEffect(() => {
     let isMounted = true;
-    const interval = setInterval(async () => {
+
+    const fetchLatestStream = async () => {
+      if (typeof document !== "undefined" && document.hidden) return;
       try {
         setIsUpdating(true);
-        const res = await fetch("/api/attendance");
+        const res = await fetch("/api/attendance?page=1&pageSize=10");
         if (!res.ok) return;
         const resJson = await res.json();
         const list = Array.isArray(resJson) ? resJson : Array.isArray(resJson?.attendances) ? resJson.attendances : null;
@@ -71,18 +73,33 @@ export function LiveAttendanceStream({
             });
             setEvents(mapped);
           }
-          setSyncCount(list.length);
+          const totalToday =
+            typeof resJson?.summary?.total === "number" ? resJson.summary.total : list.length;
+          setSyncCount(totalToday);
         }
       } catch {
         // Polling silencioso tolerante a fallos
       } finally {
         if (isMounted) setIsUpdating(false);
       }
-    }, 10000);
+    };
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        void fetchLatestStream();
+      }
+    };
+
+    const interval = setInterval(() => {
+      void fetchLatestStream();
+    }, 45000);
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       isMounted = false;
       clearInterval(interval);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, []);
 

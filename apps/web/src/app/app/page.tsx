@@ -228,7 +228,7 @@ export default function EmployeeAppPage() {
     isLoading: isLoadingProfile,
     mutate: mutateMe,
   } = useSWR<MeResponse>("/api/user/me", jsonFetcher, {
-    refreshInterval: 5000,
+    refreshInterval: 60000,
     refreshWhenHidden: false,
     revalidateOnFocus: true,
   });

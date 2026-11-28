@@ -4,6 +4,7 @@ import { prisma } from "@asistencias/db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isSafeLogoUrl, isValidIanaTimezone } from "@/lib/validators";
+import { offloadDataUrlIfConfigured } from "@/lib/storage";
 
 const UpdateOrganizationSchema = z.object({
   name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
@@ -117,6 +118,10 @@ export async function PATCH(req: Request) {
     }
 
     const { name, type, logoUrl, settings } = parsed.data;
+    const resolvedLogoUrl =
+      logoUrl !== undefined
+        ? await offloadDataUrlIfConfigured(logoUrl, session.user.organizationId, "logos")
+        : undefined;
 
     // Obtener configuración previa para merge
     const currentOrg = await prisma.organization.findUnique({
@@ -140,7 +145,7 @@ export async function PATCH(req: Request) {
         data: {
           name,
           type,
-          logoUrl: logoUrl !== undefined ? logoUrl : undefined,
+          logoUrl: resolvedLogoUrl !== undefined ? resolvedLogoUrl : undefined,
           settings: updatedSettings,
         },
         include: {

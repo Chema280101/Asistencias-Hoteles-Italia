@@ -108,7 +108,7 @@ export default function KiosksPage() {
   const isKioskOnline = (lastSeen?: string | null) => {
     if (!lastSeen) return false;
     const diffMs = nowTick - new Date(lastSeen).getTime();
-    return diffMs <= 2 * 60 * 1000; // Online if seen in the last 2 minutes (aligned with diagnostic)
+    return diffMs <= 5 * 60 * 1000; // Online si reportó en los últimos 5 min (heartbeat cada 3 min)
   };
 
   const activeFastPairKiosk = useMemo(() => {

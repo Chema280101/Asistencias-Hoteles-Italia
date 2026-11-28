@@ -83,9 +83,11 @@ export const prisma = {
     findFirst: vi.fn(),
     create: vi.fn(),
     createMany: vi.fn(),
+    deleteMany: vi.fn(),
   },
   auditLog: {
     create: vi.fn(),
+    deleteMany: vi.fn(),
   },
   userSchedule: {
     create: vi.fn(),

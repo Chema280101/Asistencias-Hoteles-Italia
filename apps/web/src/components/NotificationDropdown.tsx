@@ -74,7 +74,18 @@ export function NotificationDropdown() {
 
   useEffect(() => {
     fetchNotifications();
-    const interval = setInterval(fetchNotifications, 20000);
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      void fetchNotifications();
+    }, 60000);
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        void fetchNotifications();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     if (
       typeof window !== "undefined" &&
@@ -88,7 +99,10 @@ export function NotificationDropdown() {
         .catch(() => setPushSubscribed(false));
     }
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, []);
 
   const handleEnablePush = async () => {

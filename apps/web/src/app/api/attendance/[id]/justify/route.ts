@@ -6,6 +6,7 @@ import { differenceInMinutes } from "date-fns";
 import { logAuditEvent } from "@/lib/audit";
 import { DEFAULT_TIMEZONE } from "@/lib/dateUtils";
 import { parseShiftTimeWithOvernight } from "@/lib/scheduleResolver";
+import { offloadDataUrlIfConfigured } from "@/lib/storage";
 
 const JustifySchema = z.object({
   reason: z.string().min(1, "El motivo de la justificación es obligatorio"),
@@ -88,12 +89,23 @@ export async function POST(
       basePreviousNotes ? `\n(Notas previas: ${basePreviousNotes})` : ""
     }`;
 
+    const resolvedAttachmentUrl =
+      attachmentUrl !== undefined
+        ? await offloadDataUrlIfConfigured(
+            attachmentUrl,
+            session.user.organizationId,
+            "justifications"
+          )
+        : undefined;
+
     const updateData: any = {
       status,
       notes: updatedNotes,
       statusChangedAt: new Date(),
       statusChangedBy: session.user.name || session.user.email || "ADMIN",
-      ...(attachmentUrl !== undefined ? { attachmentUrl: attachmentUrl || null } : {}),
+      ...(resolvedAttachmentUrl !== undefined
+        ? { attachmentUrl: resolvedAttachmentUrl || null }
+        : {}),
     };
 
     // Si se envía regularización de hora de salida (útil para INCOMPLETO / sin salida)

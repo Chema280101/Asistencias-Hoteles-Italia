@@ -454,12 +454,12 @@ export default function KioskAppPage() {
     }
   };
 
-  // Heartbeat interval every 30 seconds
+  // Heartbeat interval every 3 minutes (aligned with 5 min online threshold & 10 min offline alert)
   useEffect(() => {
     if (!apiKey) return;
     const interval = setInterval(() => {
       validateApiKey(apiKey);
-    }, 30000);
+    }, 180000);
     return () => clearInterval(interval);
   }, [apiKey]);
 

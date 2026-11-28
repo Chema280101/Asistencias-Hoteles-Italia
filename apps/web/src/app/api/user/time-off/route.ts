@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { logAuditEvent } from "@/lib/audit";
 import { parsePaginationParams, buildPaginationMeta } from "@/lib/pagination";
+import { offloadDataUrlIfConfigured } from "@/lib/storage";
 import { prisma } from "@asistencias/db";
 
 export async function GET(req: Request) {
@@ -57,6 +58,9 @@ export async function POST(req: Request) {
 
     const userId = session.user.id;
     const orgId = (session.user as any).organizationId;
+    const resolvedDocumentUrl = orgId
+      ? await offloadDataUrlIfConfigured(documentUrl, orgId, "attachments")
+      : documentUrl;
 
     const request = await prisma.timeOffRequest.create({
       data: {
@@ -66,7 +70,7 @@ export async function POST(req: Request) {
         startDate: new Date(startDate),
         endDate: new Date(endDate),
         reason: reason || null,
-        documentUrl: documentUrl || null,
+        documentUrl: resolvedDocumentUrl || null,
         status: "PENDING",
       }
     });

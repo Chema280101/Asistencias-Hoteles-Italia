@@ -62,12 +62,12 @@ export async function GET() {
     });
 
     const now = Date.now();
-    const twoMinutesMs = 2 * 60 * 1000;
+    const fiveMinutesMs = 5 * 60 * 1000;
 
     const totalKiosks = kiosks.length;
     const activeKiosks = kiosks.filter((k) => k.isActive).length;
     const onlineKiosks = kiosks.filter(
-      (k) => k.isActive && k.lastSeenAt && now - new Date(k.lastSeenAt).getTime() <= twoMinutesMs
+      (k) => k.isActive && k.lastSeenAt && now - new Date(k.lastSeenAt).getTime() <= fiveMinutesMs
     ).length;
     const offlineKiosks = totalKiosks - onlineKiosks;
 
