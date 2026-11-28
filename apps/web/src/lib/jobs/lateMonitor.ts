@@ -56,6 +56,7 @@ async function checkOfflineKiosks(now: Date): Promise<number> {
 
     await notifySupervisorsInOrg({
       organizationId: kiosk.location.organizationId,
+      locationId: kiosk.location.id,
       type: "FALTA_REGISTRADA",
       title: `Kiosk desconectado: ${kiosk.name}`,
       body: `El tótem de ${kiosk.location.name} lleva más de 10 minutos sin enviar heartbeat.`,
@@ -230,16 +231,16 @@ export async function runLateMonitor(targetDate?: Date): Promise<LateMonitorResu
 
         if (!existingNotification) {
           const minutesLate = currentTotalMinutes - scheduleEntryMinutes;
-          await prisma.notification.create({
+          await notifyUserWithPush({
+            userId: att.userId,
+            type: "LLEGADA_TARDE",
+            title: "Alerta de Tardanza",
+            body: `Tu horario de ingreso era a las ${String(schedule.entryHour).padStart(2, "0")}:${String(schedule.entryMinute).padStart(2, "0")}. Llevas ${minutesLate} min de retraso.`,
+            url: "/app",
+            tag: `late-user-${dateStr}-${att.userId}`,
             data: {
-              userId: att.userId,
-              type: "LLEGADA_TARDE",
-              title: "Alerta de Tardanza",
-              body: `Tu horario de ingreso era a las ${String(schedule.entryHour).padStart(2, "0")}:${String(schedule.entryMinute).padStart(2, "0")}. Llevas ${minutesLate} min de retraso.`,
-              data: {
-                attendanceId: att.id,
-                minutesLate,
-              },
+              attendanceId: att.id,
+              minutesLate,
             },
           });
           alertsCreated++;

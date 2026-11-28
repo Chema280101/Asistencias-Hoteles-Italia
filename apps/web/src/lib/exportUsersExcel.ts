@@ -52,6 +52,8 @@ export function formatUserRole(role: string): string {
       return "Supervisor";
     case "EMPLEADO":
       return "Empleado";
+    case "PRACTICANTE":
+      return "Practicante";
     default:
       return role;
   }

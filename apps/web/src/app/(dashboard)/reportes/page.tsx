@@ -595,6 +595,7 @@ export default function ReportsPage() {
             options: [
               { value: "ALL", label: "Todos los Roles" },
               { value: "EMPLEADO", label: "Solo Empleados" },
+              { value: "PRACTICANTE", label: "Solo Practicantes" },
               { value: "SUPERVISOR", label: "Supervisores" },
             ],
             className: "w-full sm:w-auto sm:min-w-[140px]",

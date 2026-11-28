@@ -47,6 +47,8 @@ export const EXCEL_PALETTE = {
   ROLE_SUPERVISOR_FG: "FF3730A3",
   ROLE_EMPLEADO_BG: "FFF1F5F9",
   ROLE_EMPLEADO_FG: "FF334155",
+  ROLE_PRACTICANTE_BG: "FFFEF3C7",
+  ROLE_PRACTICANTE_FG: "FFB45309",
 } as const;
 
 export interface KpiCardConfig {
@@ -280,6 +282,9 @@ export function getRoleBadgeStyle(role: string): { bgHex: string; fgHex: string 
     case "SUPERVISOR":
     case "Supervisor":
       return { bgHex: EXCEL_PALETTE.ROLE_SUPERVISOR_BG, fgHex: EXCEL_PALETTE.ROLE_SUPERVISOR_FG };
+    case "PRACTICANTE":
+    case "Practicante":
+      return { bgHex: EXCEL_PALETTE.ROLE_PRACTICANTE_BG, fgHex: EXCEL_PALETTE.ROLE_PRACTICANTE_FG };
     case "EMPLEADO":
     case "Empleado":
     default:

@@ -1,7 +1,13 @@
 import { auth } from "@/auth";
 import { NextResponse } from "next/server";
 import { prisma, UserRole } from "@asistencias/db";
-export { ROLE_HIERARCHY, canManageTargetRole, canAssignRole } from "@/lib/roleHierarchy";
+export {
+  ROLE_HIERARCHY,
+  WORKER_ROLES,
+  isWorkerRole,
+  canManageTargetRole,
+  canAssignRole,
+} from "@/lib/roleHierarchy";
 
 /**
  * Valida que las claves foráneas opcionales (`locationId`, `departmentId`, `scheduleId`)

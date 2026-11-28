@@ -207,6 +207,7 @@ enum UserRole {
   ADMIN
   SUPERVISOR
   EMPLEADO
+  PRACTICANTE
 }
 
 enum PunchMethod {

@@ -46,8 +46,8 @@ export async function GET(req: Request) {
       organizationId,
     };
 
-    // Si es EMPLEADO, solo ve sus propias solicitudes
-    if (userRole === "EMPLEADO") {
+    // Si es EMPLEADO o PRACTICANTE, solo ve sus propias solicitudes
+    if (userRole === "EMPLEADO" || userRole === "PRACTICANTE") {
       baseWhere.userId = session.user.id;
     } else if (userRole === "SUPERVISOR" && supervisorLocationId) {
       baseWhere.user = {
@@ -216,7 +216,7 @@ export async function POST(req: Request) {
         id: targetUserId,
         organizationId,
       },
-      select: { id: true },
+      select: { id: true, locationId: true },
     });
 
     if (!targetUser) {
@@ -278,6 +278,7 @@ export async function POST(req: Request) {
     const typeLabel = request.type.replace(/_/g, " ").toLowerCase();
     await notifySupervisorsInOrg({
       organizationId,
+      locationId: targetUser.locationId,
       type: "CAMBIO_SEDE_HORARIO",
       title: `Nueva solicitud de ${typeLabel}`,
       body: `${requesterName} envió una solicitud (${startDate} al ${endDate}) pendiente de revisión.`,

@@ -223,10 +223,10 @@ export function BulkImportModal({
         cell.dataValidation = {
           type: "list",
           allowBlank: true,
-          formulae: ['"EMPLEADO,SUPERVISOR,ADMIN,SUPER_ADMIN"'],
+          formulae: ['"EMPLEADO,PRACTICANTE,SUPERVISOR,ADMIN,SUPER_ADMIN"'],
           showErrorMessage: true,
           errorTitle: "Rol no admitido",
-          error: "Seleccione un rol de la lista desplegable: EMPLEADO, SUPERVISOR, ADMIN o SUPER_ADMIN.",
+          error: "Seleccione un rol de la lista desplegable: EMPLEADO, PRACTICANTE, SUPERVISOR, ADMIN o SUPER_ADMIN.",
         };
       }
 
@@ -247,7 +247,7 @@ export function BulkImportModal({
         ["Correo Electrónico", "Obligatorio (Verde)", "Correo único por colaborador (formato usuario@dominio.com)."],
         ["Documento / DNI", "Opcional (Slate)", "DNI o documento de identidad (8 a 12 caracteres numéricos)."],
         ["Teléfono", "Opcional (Slate)", "Número móvil de contacto (se recomienda incluir código de país, ej: +51)."],
-        ["Rol", "Opcional (Slate)", "Valores admitidos: EMPLEADO, SUPERVISOR, ADMIN (por defecto EMPLEADO)."],
+        ["Rol", "Opcional (Slate)", "Valores admitidos: EMPLEADO, PRACTICANTE, SUPERVISOR, ADMIN (por defecto EMPLEADO)."],
         ["Contraseña", "Opcional (Recomendado)", "Clave inicial (mín. 8 car., 1 número y 1 símbolo, ej: PrxJP-2026). Si se deja vacía, el sistema asignará la clave por defecto o generará una clave segura única automáticamente."],
       ];
 
@@ -351,7 +351,8 @@ export function BulkImportModal({
       let parsedRole: UserRole = UserRole.EMPLEADO;
       if (roleIdx >= 0 && row[roleIdx]) {
         const rawRole = String(row[roleIdx]).trim().toUpperCase();
-        if (rawRole.includes("SUPERVISOR")) parsedRole = UserRole.SUPERVISOR;
+        if (rawRole.includes("PRACTICANTE") || rawRole.includes("ESTUDIANTE")) parsedRole = UserRole.PRACTICANTE;
+        else if (rawRole.includes("SUPERVISOR")) parsedRole = UserRole.SUPERVISOR;
         else if (rawRole.includes("SUPER_ADMIN")) parsedRole = UserRole.SUPER_ADMIN;
         else if (rawRole.includes("ADMIN")) parsedRole = UserRole.ADMIN;
       }

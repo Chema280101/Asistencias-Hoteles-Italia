@@ -60,7 +60,7 @@ export default auth((req) => {
     // Si ya está logueado y va a login, redirigir según su rol
     if (isLoggedIn && path === "/login") {
       const role = (session?.user as any)?.role;
-      if (role === "EMPLEADO") {
+      if (role === "EMPLEADO" || role === "PRACTICANTE") {
         return NextResponse.redirect(new URL("/app", baseUrl));
       }
       return NextResponse.redirect(new URL("/", baseUrl));
@@ -78,9 +78,9 @@ export default auth((req) => {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Si un EMPLEADO intenta entrar al dashboard administrativo, redirigir a "/app"
+  // Si un EMPLEADO o PRACTICANTE intenta entrar al dashboard administrativo, redirigir a "/app"
   const role = (session?.user as any)?.role;
-  const isEmployee = role === "EMPLEADO";
+  const isEmployee = role === "EMPLEADO" || role === "PRACTICANTE";
   if (isEmployee && !path.startsWith("/app") && !path.startsWith("/api/")) {
     return NextResponse.redirect(new URL("/app", baseUrl));
   }

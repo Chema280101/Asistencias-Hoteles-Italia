@@ -108,6 +108,7 @@ function appendNote(existingNotes: string | null | undefined, newNote: string): 
 
 interface OfflineShiftContext {
   userId: string;
+  userRole?: string;
   kioskId: string;
   kioskName: string;
   locationId: string;
@@ -299,14 +300,17 @@ async function processSplitOfflineShift(
     if (shift2 < 2 && ctx.mode !== "EXIT") {
       return { attendance, scanType: "ALREADY_REGISTERED" };
     }
-    const overtime = computeOvertime(
-      ctx.now,
-      ctx.schedule,
-      ctx.timezone,
-      15,
-      attendance.entryTime,
-      ctx.shiftDateStr
-    );
+    const overtime =
+      ctx.userRole === "PRACTICANTE"
+        ? { overtimeMinutes: 0, overtimeStatus: "NONE" as const }
+        : computeOvertime(
+            ctx.now,
+            ctx.schedule,
+            ctx.timezone,
+            15,
+            attendance.entryTime,
+            ctx.shiftDateStr
+          );
     const updated = await prisma.attendance.update({
       where: { id: attendance.id },
       data: {
@@ -339,14 +343,17 @@ async function processContinuousOfflineShift(
     if (!attendance.exitTime && workedMinutes < 2 && ctx.mode !== "EXIT") {
       return { attendance, scanType: "ALREADY_REGISTERED" };
     }
-    const overtime = computeOvertime(
-      ctx.now,
-      ctx.schedule,
-      ctx.timezone,
-      15,
-      attendance.entryTime,
-      ctx.shiftDateStr
-    );
+    const overtime =
+      ctx.userRole === "PRACTICANTE"
+        ? { overtimeMinutes: 0, overtimeStatus: "NONE" as const }
+        : computeOvertime(
+            ctx.now,
+            ctx.schedule,
+            ctx.timezone,
+            15,
+            attendance.entryTime,
+            ctx.shiftDateStr
+          );
     const canUpdateOvertime =
       attendance.overtimeStatus === "NONE" || attendance.overtimeStatus === "PENDING";
     const updated = await prisma.attendance.update({
@@ -510,6 +517,7 @@ async function processSingleSyncRecord(
 
   const shiftCtx: OfflineShiftContext = {
     userId: user.id,
+    userRole: user.role,
     kioskId: kiosk.id,
     kioskName: kiosk.name,
     locationId: kiosk.locationId,

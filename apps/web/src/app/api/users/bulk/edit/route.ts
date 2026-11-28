@@ -28,7 +28,7 @@ export async function PATCH(req: Request) {
   const userRole = (session.user as any).role;
   const supervisorLocationId = (session.user as any).locationId;
 
-  if (userRole === "EMPLEADO") {
+  if (userRole === "EMPLEADO" || userRole === "PRACTICANTE") {
     return NextResponse.json(
       { error: "No tienes permiso para realizar modificaciones masivas" },
       { status: 403 }
@@ -92,7 +92,7 @@ export async function PATCH(req: Request) {
     }
 
     // Preparar objeto de actualización de User
-    const userUpdateData: { locationId?: string | null; role?: UserRole } = {};
+    const userUpdateData: { locationId?: string | null; role?: UserRole; vacationDaysPerYear?: number } = {};
     if (data.locationId !== undefined) {
       userUpdateData.locationId = data.locationId;
     }
@@ -104,6 +104,9 @@ export async function PATCH(req: Request) {
         );
       }
       userUpdateData.role = data.role;
+      if (data.role === UserRole.PRACTICANTE) {
+        userUpdateData.vacationDaysPerYear = 0;
+      }
     }
 
     await prisma.$transaction(async (tx) => {

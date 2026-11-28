@@ -23,6 +23,7 @@ export const UserRole = {
   ADMIN: "ADMIN",
   SUPERVISOR: "SUPERVISOR",
   EMPLEADO: "EMPLEADO",
+  PRACTICANTE: "PRACTICANTE",
 } as const;
 
 export const AuditAction = {

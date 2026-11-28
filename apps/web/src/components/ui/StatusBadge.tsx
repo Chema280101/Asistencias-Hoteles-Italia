@@ -21,7 +21,7 @@ export type AttendanceStatusKey =
   | "FERIADO"
   | "PERMISO";
 
-export type RoleKey = "ADMIN" | "SUPERVISOR" | "EMPLEADO";
+export type RoleKey = "ADMIN" | "SUPERVISOR" | "EMPLEADO" | "PRACTICANTE";
 
 interface StatusBadgeProps {
   status: AttendanceStatusKey | string;
@@ -307,6 +307,18 @@ export function RoleBadge({ role, size = "md", className }: RoleBadgeProps) {
           )}
         >
           Supervisor
+        </span>
+      );
+    case "PRACTICANTE":
+      return (
+        <span
+          className={clsx(
+            "inline-flex items-center rounded-md bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 uppercase font-mono font-bold",
+            sizeClasses,
+            className
+          )}
+        >
+          Practicante
         </span>
       );
     case "EMPLEADO":

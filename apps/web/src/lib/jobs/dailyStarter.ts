@@ -114,11 +114,11 @@ export async function runDailyStarter(targetDate?: Date): Promise<JobResult> {
         .map((h) => `${h.organizationId}:${h.locationId}`)
     );
 
-    // 1. Obtener usuarios activos (empleados y supervisores) con sede asignada y sus horarios vigentes
+    // 1. Obtener usuarios activos (empleados, practicantes y supervisores) con sede asignada y sus horarios vigentes
     const users = await prisma.user.findMany({
       where: {
         isActive: true,
-        role: { in: ["EMPLEADO", "SUPERVISOR"] },
+        role: { in: ["EMPLEADO", "PRACTICANTE", "SUPERVISOR"] },
         locationId: { not: null },
       },
       select: {

@@ -79,7 +79,7 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
   const activeStaffWhere: any = {
     ...scopedUserWhere,
     isActive: true,
-    role: { in: ["EMPLEADO", "SUPERVISOR"] },
+    role: { in: ["EMPLEADO", "PRACTICANTE", "SUPERVISOR"] },
   };
 
   // ── Conteos de estado del día de hoy ──
@@ -165,7 +165,7 @@ export default async function DashboardPage(props: { searchParams?: Promise<{ ra
               users: {
                 where: {
                   isActive: true,
-                  role: { in: ["EMPLEADO", "SUPERVISOR"] },
+                  role: { in: ["EMPLEADO", "PRACTICANTE", "SUPERVISOR"] },
                   ...(isSupervisorScoped ? { locationId: supervisorLocationId } : {}),
                 },
               },

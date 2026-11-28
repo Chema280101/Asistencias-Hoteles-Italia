@@ -28,31 +28,40 @@ export async function checkToleranceWeeklyLimit(
   } else if (actualTotalMinutes > scheduledMinutes) {
     usedTolerance = true;
 
-    // Check weekly limit
-    const maxWeeklyTolerances = organizationSettings?.maxWeeklyTolerances ?? 2; // Default 2
+    // Si la organización configuró explícitamente maxWeeklyTolerances = null, no hay tope semanal
+    const hasExplicitUnlimited =
+      organizationSettings &&
+      typeof organizationSettings === "object" &&
+      "maxWeeklyTolerances" in organizationSettings &&
+      organizationSettings.maxWeeklyTolerances === null;
 
-    // Cálculo estricto de inicio de semana en UTC para concordar con columnas @db.Date
-    const startOfWeek = new Date(today.getTime());
-    const utcDay = startOfWeek.getUTCDay(); // 0 = Domingo, 1 = Lunes, ..., 6 = Sábado
-    // Calcular días a restar para llegar al lunes de esta semana
-    const daysToSubtract = utcDay === 0 ? 6 : utcDay - 1;
-    startOfWeek.setUTCDate(startOfWeek.getUTCDate() - daysToSubtract);
-    startOfWeek.setUTCHours(0, 0, 0, 0);
+    if (!hasExplicitUnlimited) {
+      // Límite semanal configurado (por defecto 2 si no se ha definido)
+      const maxWeeklyTolerances = organizationSettings?.maxWeeklyTolerances ?? 2;
 
-    const weeklyAttendances = await prisma.attendance.count({
-      where: {
-        userId,
-        date: { gte: startOfWeek, lte: today },
-        usedTolerance: true,
-      },
-    });
+      // Cálculo estricto de inicio de semana en UTC para concordar con columnas @db.Date
+      const startOfWeek = new Date(today.getTime());
+      const utcDay = startOfWeek.getUTCDay(); // 0 = Domingo, 1 = Lunes, ..., 6 = Sábado
+      // Calcular días a restar para llegar al lunes de esta semana
+      const daysToSubtract = utcDay === 0 ? 6 : utcDay - 1;
+      startOfWeek.setUTCDate(startOfWeek.getUTCDate() - daysToSubtract);
+      startOfWeek.setUTCHours(0, 0, 0, 0);
 
-    if (weeklyAttendances >= maxWeeklyTolerances) {
-      isLate = true;
-      exceededTolerance = true;
-      diffLate = actualTotalMinutes - scheduledMinutes;
-    } else if (weeklyAttendances + 1 >= maxWeeklyTolerances) {
-      isLastTolerance = true;
+      const weeklyAttendances = await prisma.attendance.count({
+        where: {
+          userId,
+          date: { gte: startOfWeek, lte: today },
+          usedTolerance: true,
+        },
+      });
+
+      if (weeklyAttendances >= maxWeeklyTolerances) {
+        isLate = true;
+        exceededTolerance = true;
+        diffLate = actualTotalMinutes - scheduledMinutes;
+      } else if (weeklyAttendances + 1 >= maxWeeklyTolerances) {
+        isLastTolerance = true;
+      }
     }
   }
 

@@ -47,7 +47,7 @@ export function UsersPdfModal({
   const activeUsers = users.filter((u) => u.isActive).length;
   const inactiveUsers = totalUsers - activeUsers;
   const adminCount = users.filter((u) => u.role === "ADMIN" || u.role === "SUPER_ADMIN" || u.role === "SUPERVISOR").length;
-  const employeeCount = users.filter((u) => u.role === "EMPLEADO").length;
+  const employeeCount = users.filter((u) => u.role === "EMPLEADO" || u.role === "PRACTICANTE").length;
 
   const handlePrint = () => {
     window.print();

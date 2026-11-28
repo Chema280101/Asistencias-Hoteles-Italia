@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   const userRole = (session.user as any).role;
   const supervisorLocationId = (session.user as any).locationId;
 
-  if (userRole === "EMPLEADO") {
+  if (userRole === "EMPLEADO" || userRole === "PRACTICANTE") {
     return NextResponse.json(
       { error: "No tienes permiso para dar de baja colaboradores" },
       { status: 403 }

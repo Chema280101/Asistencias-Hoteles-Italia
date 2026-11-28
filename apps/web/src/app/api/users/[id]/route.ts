@@ -50,7 +50,7 @@ export async function GET(
   const { id } = await params;
 
   const userRole = (session.user as any).role;
-  if (userRole === "EMPLEADO" && id !== session.user.id) {
+  if ((userRole === "EMPLEADO" || userRole === "PRACTICANTE") && id !== session.user.id) {
     return NextResponse.json({ error: "No tienes permiso" }, { status: 403 });
   }
 
@@ -106,7 +106,7 @@ export async function PUT(
   const userRole = (session.user as any).role;
   const isSelf = id === session.user.id;
   
-  if (userRole === "EMPLEADO" && !isSelf) {
+  if ((userRole === "EMPLEADO" || userRole === "PRACTICANTE") && !isSelf) {
     return NextResponse.json({ error: "No tienes permiso" }, { status: 403 });
   }
 
@@ -139,8 +139,8 @@ export async function PUT(
       return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
     }
 
-    if (userRole === "EMPLEADO") {
-      // Auto-edición estricta: un empleado solo puede actualizar datos básicos de contacto/perfil,
+    if (userRole === "EMPLEADO" || userRole === "PRACTICANTE") {
+      // Auto-edición estricta: un colaborador/practicante solo puede actualizar datos básicos de contacto/perfil,
       // nunca rol, estado, sede, departamento, horario, NFC, correo, DNI ni contraseña sin verificación.
       delete data.role;
       delete data.isActive;
@@ -226,7 +226,18 @@ export async function PUT(
     if (data.birthDate !== undefined) {
       updateData.birthDate = data.birthDate && data.birthDate.trim() !== "" ? new Date(data.birthDate) : null;
     }
-    if (data.role) updateData.role = data.role;
+    if (data.role) {
+      updateData.role = data.role;
+      if (data.role === UserRole.PRACTICANTE && existing.role !== UserRole.PRACTICANTE) {
+        updateData.vacationDaysPerYear = 0;
+      } else if (
+        data.role !== UserRole.PRACTICANTE &&
+        existing.role === UserRole.PRACTICANTE &&
+        existing.vacationDaysPerYear === 0
+      ) {
+        updateData.vacationDaysPerYear = 30;
+      }
+    }
     if (data.locationId !== undefined) updateData.locationId = data.locationId;
     if (data.departmentId !== undefined) updateData.departmentId = data.departmentId;
     if (data.isActive !== undefined) {

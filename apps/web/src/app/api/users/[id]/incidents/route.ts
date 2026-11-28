@@ -54,7 +54,7 @@ export async function GET(
   const { id } = await params;
   const userRole = (session.user as any).role;
 
-  if (userRole === "EMPLEADO" && id !== session.user.id) {
+  if ((userRole === "EMPLEADO" || userRole === "PRACTICANTE") && id !== session.user.id) {
     return NextResponse.json({ error: "No tienes permiso" }, { status: 403 });
   }
 

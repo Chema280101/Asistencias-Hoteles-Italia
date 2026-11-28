@@ -153,7 +153,7 @@ function findOpenOvernightShift(userId: string, now: Date) {
 }
 
 interface ShiftExecutionContext {
-  user: { id: string; firstName: string; lastName: string; documentId: string | null };
+  user: { id: string; firstName: string; lastName: string; documentId: string | null; role?: string };
   kiosk: {
     id: string;
     name: string;
@@ -221,6 +221,7 @@ function resolveToleranceMinutes(scheduleTolerance: number | null | undefined, o
 
 async function notifyToleranceAlert(params: {
   organizationId: string;
+  locationId: string;
   user: { id: string; firstName: string; lastName: string };
   exceededTolerance: boolean;
   isLastTolerance: boolean;
@@ -228,6 +229,7 @@ async function notifyToleranceAlert(params: {
   if (params.exceededTolerance) {
     await notifySupervisorsInOrg({
       organizationId: params.organizationId,
+      locationId: params.locationId,
       type: "LLEGADA_TARDE",
       title: "Límite de Tolerancia",
       body: `${params.user.firstName} ${params.user.lastName} ha excedido las tolerancias semanales permitidas.`,
@@ -290,6 +292,7 @@ async function handleSplitShiftEntry1(ctx: ShiftExecutionContext): Promise<Shift
   }
   await notifyToleranceAlert({
     organizationId: ctx.kiosk.location.organizationId,
+    locationId: ctx.kiosk.locationId,
     user: ctx.user,
     exceededTolerance: excTol,
     isLastTolerance: isLastTol,
@@ -427,6 +430,7 @@ async function handleSplitShiftEntry2(
   }
   await notifyToleranceAlert({
     organizationId: ctx.kiosk.location.organizationId,
+    locationId: ctx.kiosk.locationId,
     user: ctx.user,
     exceededTolerance: excTol2,
     isLastTolerance: isLastTol2,
@@ -482,7 +486,10 @@ async function handleSplitShiftExit2(
     const dniSuffix = ctx.isDniScan ? " (Pendiente de confirmación)" : "";
     const message = `¡Hasta luego, ${ctx.user.firstName}! Jornada completada con éxito. Total trabajado: ${workedStr}.${dniSuffix}`;
     const dniNote = `[PENDIENTE_VALIDACION_DNI] Salida final por DNI a las ${formatLocalTime(ctx.now, "HH:mm:ss", ctx.timezone)}.`;
-    const overtime = computeOvertime(ctx.now, ctx.schedule, ctx.timezone, 15, attendance.entryTime, ctx.shiftDateStr);
+    const overtime =
+      ctx.user.role === "PRACTICANTE"
+        ? { overtimeMinutes: 0, overtimeStatus: "NONE" as const }
+        : computeOvertime(ctx.now, ctx.schedule, ctx.timezone, 15, attendance.entryTime, ctx.shiftDateStr);
 
     const updated = await prisma.attendance.update({
       where: { id: attendance.id },
@@ -512,7 +519,10 @@ async function handleSplitShiftExit2(
     return { attendance, scanType: "ALREADY_REGISTERED", status: attendance.status, message };
   }
 
-  const overtime = computeOvertime(ctx.now, ctx.schedule, ctx.timezone, 15, attendance.entryTime, ctx.shiftDateStr);
+  const overtime =
+    ctx.user.role === "PRACTICANTE"
+      ? { overtimeMinutes: 0, overtimeStatus: "NONE" as const }
+      : computeOvertime(ctx.now, ctx.schedule, ctx.timezone, 15, attendance.entryTime, ctx.shiftDateStr);
   const canUpdateOvertime = attendance.overtimeStatus === "NONE" || attendance.overtimeStatus === "PENDING";
 
   const updated = await prisma.attendance.update({
@@ -612,6 +622,7 @@ async function handleContinuousEntry(ctx: ShiftExecutionContext): Promise<ShiftE
   }
   await notifyToleranceAlert({
     organizationId: ctx.kiosk.location.organizationId,
+    locationId: ctx.kiosk.locationId,
     user: ctx.user,
     exceededTolerance: isLate && excTol,
     isLastTolerance: isLastTol,
@@ -674,7 +685,10 @@ async function processContinuousShift(
     return { attendance, scanType: "ALREADY_REGISTERED", status: attendance.status, message };
   }
 
-  const overtime = computeOvertime(ctx.now, ctx.schedule, ctx.timezone, 15, entryDate, ctx.shiftDateStr);
+  const overtime =
+    ctx.user.role === "PRACTICANTE"
+      ? { overtimeMinutes: 0, overtimeStatus: "NONE" as const }
+      : computeOvertime(ctx.now, ctx.schedule, ctx.timezone, 15, entryDate, ctx.shiftDateStr);
   const canUpdateOvertime = attendance.overtimeStatus === "NONE" || attendance.overtimeStatus === "PENDING";
 
   if (!attendance.exitTime || isExplicitExit) {
@@ -756,8 +770,17 @@ async function notifySupervisorsForDniScan(params: {
       where: {
         organizationId: params.organizationId,
         isActive: true,
-        role: { in: ["ADMIN", "SUPERVISOR", "SUPER_ADMIN"] },
-        OR: [{ locationId: null }, { locationId: params.locationId }],
+        OR: [
+          { role: { in: ["ADMIN", "SUPER_ADMIN"] } },
+          {
+            role: "SUPERVISOR",
+            OR: [
+              { locationId: null },
+              { locationId: params.locationId },
+              { additionalLocations: { some: { locationId: params.locationId } } },
+            ],
+          },
+        ],
       },
       select: { id: true },
     });
@@ -795,13 +818,17 @@ async function notifySupervisorsForDniScan(params: {
       })),
     });
 
-    await sendPushToSupervisors(params.organizationId, {
-      title: notifTitle,
-      body: notifBody,
-      url: "/asistencias",
-      tag: `dni-verify-${params.attendanceId}`,
-      data: notificationData,
-    });
+    await sendPushToSupervisors(
+      params.organizationId,
+      {
+        title: notifTitle,
+        body: notifBody,
+        url: "/asistencias",
+        tag: `dni-verify-${params.attendanceId}`,
+        data: notificationData,
+      },
+      params.locationId
+    );
   } catch (notifErr) {
     console.error("Error al despachar notificación de verificación DNI:", notifErr);
   }

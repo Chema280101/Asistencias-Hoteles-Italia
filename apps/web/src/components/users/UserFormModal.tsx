@@ -95,6 +95,7 @@ interface UserFormModalProps {
 
 const ROLE_OPTIONS: CustomSelectOption[] = [
   { value: UserRole.EMPLEADO, label: "Empleado / Trabajador" },
+  { value: UserRole.PRACTICANTE, label: "Practicante" },
   { value: UserRole.SUPERVISOR, label: "Supervisor" },
   { value: UserRole.ADMIN, label: "Administrador" },
   { value: UserRole.SUPER_ADMIN, label: "Super Admin" },

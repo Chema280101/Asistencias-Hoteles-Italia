@@ -260,17 +260,21 @@ describe("Security Audit Tests", () => {
       const { canManageTargetRole, canAssignRole } = await import("@/lib/roleHierarchy");
 
       expect(canManageTargetRole("SUPERVISOR", "EMPLEADO")).toBe(true);
+      expect(canManageTargetRole("SUPERVISOR", "PRACTICANTE")).toBe(true);
       expect(canManageTargetRole("SUPERVISOR", "SUPERVISOR")).toBe(false);
       expect(canManageTargetRole("SUPERVISOR", "ADMIN")).toBe(false);
       expect(canManageTargetRole("SUPERVISOR", "SUPER_ADMIN")).toBe(false);
 
       expect(canManageTargetRole("ADMIN", "EMPLEADO")).toBe(true);
+      expect(canManageTargetRole("ADMIN", "PRACTICANTE")).toBe(true);
       expect(canManageTargetRole("ADMIN", "SUPERVISOR")).toBe(true);
       expect(canManageTargetRole("ADMIN", "ADMIN")).toBe(true);
       expect(canManageTargetRole("ADMIN", "SUPER_ADMIN")).toBe(false);
 
       expect(canManageTargetRole("SUPER_ADMIN", "SUPER_ADMIN")).toBe(true);
       expect(canManageTargetRole("EMPLEADO", "EMPLEADO")).toBe(false);
+      expect(canManageTargetRole("PRACTICANTE", "EMPLEADO")).toBe(false);
+      expect(canManageTargetRole("PRACTICANTE", "PRACTICANTE")).toBe(false);
 
       expect(canAssignRole("ADMIN", "SUPER_ADMIN")).toBe(false);
       expect(canAssignRole("SUPERVISOR", "ADMIN")).toBe(false);

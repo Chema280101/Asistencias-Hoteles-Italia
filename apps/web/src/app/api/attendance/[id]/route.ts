@@ -67,7 +67,7 @@ export async function PATCH(
   const supervisorLocationId = (session.user as any).locationId;
   const { id } = await params;
 
-  if (role === "EMPLEADO") {
+  if (role === "EMPLEADO" || role === "PRACTICANTE") {
     return NextResponse.json(
       { error: "No tienes permiso para modificar registros de asistencia" },
       { status: 403 }

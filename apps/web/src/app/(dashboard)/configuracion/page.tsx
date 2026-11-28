@@ -42,6 +42,7 @@ interface OrganizationData {
     footerText?: string | null;
     grace_period_minutes?: number | null;
     tolerance_minutes?: number | null;
+    maxWeeklyTolerances?: number | null;
     timezone?: string | null;
     offline_buffer?: boolean | null;
   };
@@ -179,6 +180,8 @@ export default function ConfiguracionPage() {
   const [address, setAddress] = useState("");
   const [footerText, setFooterText] = useState("");
   const [toleranceMinutes, setToleranceMinutes] = useState<number>(10);
+  const [maxWeeklyTolerances, setMaxWeeklyTolerances] = useState<number>(2);
+  const [unlimitedWeeklyTolerances, setUnlimitedWeeklyTolerances] = useState<boolean>(false);
   const [gracePeriodMinutes, setGracePeriodMinutes] = useState<number>(10);
   const [timezone, setTimezone] = useState("America/Lima");
   const [offlineBuffer, setOfflineBuffer] = useState<boolean>(true);
@@ -195,6 +198,11 @@ export default function ConfiguracionPage() {
 
   const hasUnsavedChanges = useMemo(() => {
     if (!org) return false;
+    const savedMaxWeekly =
+      org.settings && "maxWeeklyTolerances" in org.settings
+        ? org.settings.maxWeeklyTolerances
+        : 2;
+    const currentMaxWeekly = unlimitedWeeklyTolerances ? null : maxWeeklyTolerances;
     return (
       name !== (org.name || "") ||
       type !== (org.type || "EMPRESA") ||
@@ -206,11 +214,12 @@ export default function ConfiguracionPage() {
       address !== (org.settings?.address || "") ||
       footerText !== (org.settings?.footerText || "") ||
       toleranceMinutes !== (org.settings?.tolerance_minutes ?? 10) ||
+      currentMaxWeekly !== savedMaxWeekly ||
       gracePeriodMinutes !== (org.settings?.grace_period_minutes ?? 10) ||
       timezone !== (org.settings?.timezone || "America/Lima") ||
       offlineBuffer !== (org.settings?.offline_buffer ?? true)
     );
-  }, [org, name, type, logoUrl, ruc, legalName, phone, email, address, footerText, toleranceMinutes, gracePeriodMinutes, timezone, offlineBuffer]);
+  }, [org, name, type, logoUrl, ruc, legalName, phone, email, address, footerText, toleranceMinutes, maxWeeklyTolerances, unlimitedWeeklyTolerances, gracePeriodMinutes, timezone, offlineBuffer]);
 
   const fetchOrganization = async () => {
     try {
@@ -231,6 +240,13 @@ export default function ConfiguracionPage() {
         setAddress(o.settings?.address || "");
         setFooterText(o.settings?.footerText || "");
         setToleranceMinutes(o.settings?.tolerance_minutes ?? 10);
+        if (o.settings && "maxWeeklyTolerances" in o.settings && o.settings.maxWeeklyTolerances === null) {
+          setUnlimitedWeeklyTolerances(true);
+          setMaxWeeklyTolerances(2);
+        } else {
+          setUnlimitedWeeklyTolerances(false);
+          setMaxWeeklyTolerances(o.settings?.maxWeeklyTolerances ?? 2);
+        }
         setGracePeriodMinutes(o.settings?.grace_period_minutes ?? 10);
         setTimezone(o.settings?.timezone || "America/Lima");
         setOfflineBuffer(o.settings?.offline_buffer ?? true);
@@ -357,6 +373,9 @@ export default function ConfiguracionPage() {
             address: address.trim() || null,
             footerText: footerText.trim() || null,
             tolerance_minutes: Math.max(0, Math.min(120, Number(toleranceMinutes) || 0)),
+            maxWeeklyTolerances: unlimitedWeeklyTolerances
+              ? null
+              : Math.max(0, Math.min(10, Math.round(Number(maxWeeklyTolerances) || 0))),
             grace_period_minutes: Math.max(0, Math.min(120, Number(gracePeriodMinutes) || 0)),
             timezone,
             offline_buffer: offlineBuffer,
@@ -697,7 +716,7 @@ export default function ConfiguracionPage() {
                 Reglas de negocio para validación de ingresos y sincronización de terminales físicos.
               </p>
               
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs mb-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs mb-4">
                 {/* Tolerancia de Entrada */}
                 <div className="p-3.5 rounded-xl bg-surface-50 dark:bg-surface-950/60 border border-surface-200 dark:border-surface-800">
                   <label htmlFor="org-tolerance" className="block text-surface-800 dark:text-surface-200 font-medium mb-1">Tolerancia de Entrada (min)</label>
@@ -717,6 +736,50 @@ export default function ConfiguracionPage() {
                     <span className="text-[11px] text-surface-500 dark:text-surface-400">minutos</span>
                   </div>
                   <p className="text-[11px] text-surface-500 dark:text-surface-400 mt-1.5 leading-snug">Margen de cortesía antes de clasificar como Tardanza (0–120 min).</p>
+                </div>
+
+                {/* Límite Semanal de Tolerancias */}
+                <div className="p-3.5 rounded-xl bg-surface-50 dark:bg-surface-950/60 border border-surface-200 dark:border-surface-800">
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <label htmlFor="org-max-weekly-tolerances" className="block text-surface-800 dark:text-surface-200 font-medium">
+                      Tolerancias por Semana
+                    </label>
+                    <label className="inline-flex items-center gap-1.5 text-[11px] text-surface-600 dark:text-surface-300 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={unlimitedWeeklyTolerances}
+                        onChange={(e) => setUnlimitedWeeklyTolerances(e.target.checked)}
+                        className="rounded border-surface-300 dark:border-surface-700 text-primary-600 focus:ring-primary-500"
+                      />
+                      <span>Sin límite</span>
+                    </label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="org-max-weekly-tolerances"
+                      type="number"
+                      min={0}
+                      max={10}
+                      disabled={unlimitedWeeklyTolerances}
+                      value={unlimitedWeeklyTolerances ? "" : maxWeeklyTolerances}
+                      placeholder="∞"
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        setMaxWeeklyTolerances(Math.max(0, Math.min(10, Number.isNaN(val) ? 0 : Math.round(val))));
+                      }}
+                      className="w-24 rounded-lg px-2.5 py-1.5 text-center font-bold text-primary-600 dark:text-primary-400 text-sm bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-800 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                    />
+                    <span className="text-[11px] text-surface-500 dark:text-surface-400">
+                      {unlimitedWeeklyTolerances ? "ilimitadas" : "veces / semana (0–10)"}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-surface-500 dark:text-surface-400 mt-1.5 leading-snug">
+                    {unlimitedWeeklyTolerances
+                      ? "No se aplica tope semanal de usos de tolerancia."
+                      : maxWeeklyTolerances === 0
+                        ? "Estricto: cualquier minuto fuera de hora cuenta como Tardanza."
+                        : `Al superar ${maxWeeklyTolerances} usos en la semana (lun–dom), la siguiente cuenta como Tardanza.`}
+                  </p>
                 </div>
                 
                 {/* Ventana de Anticipación */}

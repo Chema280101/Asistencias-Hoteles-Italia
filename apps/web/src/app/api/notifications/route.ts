@@ -8,22 +8,13 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
-  const role = session.user.role;
-  const orgId = session.user.organizationId;
   const url = new URL(req.url);
   const limit = Math.min(Number.parseInt(url.searchParams.get("limit") || "20", 10), 100);
 
   try {
-    let whereClause: any = { userId: session.user.id };
-
-    // Si es ADMIN o SUPERVISOR, mostrar notificaciones de los usuarios de su organización si está definida
-    if ((role === "ADMIN" || role === "SUPER_ADMIN" || role === "SUPERVISOR") && orgId) {
-      whereClause = {
-        user: {
-          organizationId: orgId,
-        },
-      };
-    }
+    // Cada usuario (incluido ADMIN/SUPERVISOR/SUPER_ADMIN) recibe su propia copia de notificaciones.
+    // Consultar estrictamente por userId evita duplicados por organización y permite marcar todas como leídas.
+    const whereClause = { userId: session.user.id };
 
     const [notifications, unreadCount] = await Promise.all([
       prisma.notification.findMany({
@@ -68,9 +59,6 @@ export async function PATCH() {
   if (!session?.user?.id) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
-
-  const role = session.user.role;
-  const orgId = session.user.organizationId;
 
   try {
     const updated = await prisma.notification.updateMany({

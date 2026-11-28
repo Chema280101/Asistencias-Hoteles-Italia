@@ -5,6 +5,7 @@ import { signOut } from "next-auth/react";
 import { LogOut, ShieldCheck } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { PresenxaIcon } from "@/components/ui/PresenxaLogo";
+import { NotificationDropdown } from "@/components/NotificationDropdown";
 import type { UserProfile } from "./types";
 
 function getUserInitials(profile: UserProfile | null, sessionName?: string | null): string {
@@ -86,8 +87,9 @@ export function PortalHeader({
           </span>
         </div>
 
-        {/* Right: ThemeToggle, User Avatar & Sign Out */}
+        {/* Right: Notifications, ThemeToggle, User Avatar & Sign Out */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <NotificationDropdown />
           <ThemeToggle />
           <div className="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-xl border transition bg-white dark:bg-command-card border-surface-200 dark:border-white/10 shadow-sm min-h-[44px]">
             {avatarSrc ? (

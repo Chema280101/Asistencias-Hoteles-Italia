@@ -15,7 +15,7 @@ import {
   Sparkles,
   ExternalLink,
 } from "lucide-react";
-import { useToast } from "@/providers/ToastProvider";
+import { useOptionalToast } from "@/providers/ToastProvider";
 
 interface NotificationItem {
   id: string;
@@ -48,7 +48,8 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
 
 export function NotificationDropdown() {
   const router = useRouter();
-  const { toast } = useToast();
+  const toastCtx = useOptionalToast();
+  const toast = toastCtx?.toast;
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -95,14 +96,14 @@ export function NotificationDropdown() {
       setIsSubscribingPush(true);
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
-        toast.error("Permiso de notificaciones denegado en el navegador.");
+        toast?.error("Permiso de notificaciones denegado en el navegador.");
         return;
       }
 
       const keyRes = await fetch("/api/notifications/subscribe");
       const { publicKey } = await keyRes.json();
       if (!publicKey) {
-        toast.error("No se pudo obtener la clave VAPID del servidor.");
+        toast?.error("No se pudo obtener la clave VAPID del servidor.");
         return;
       }
 
@@ -123,13 +124,13 @@ export function NotificationDropdown() {
 
       if (res.ok) {
         setPushSubscribed(true);
-        toast.success("Alertas Push activadas en este navegador.");
+        toast?.success("Alertas Push activadas en este navegador.");
       } else {
-        toast.error("No se pudo registrar la suscripción Push.");
+        toast?.error("No se pudo registrar la suscripción Push.");
       }
     } catch (err) {
       console.error("Error enabling push:", err);
-      toast.error("Error al activar notificaciones Push.");
+      toast?.error("Error al activar notificaciones Push.");
     } finally {
       setIsSubscribingPush(false);
     }
@@ -388,12 +389,6 @@ export function NotificationDropdown() {
                             <span>Rechazar</span>
                           </button>
                         </div>
-                      )}
-
-                      {item.user && !isDniApproval && (
-                        <p className="text-[11px] text-primary-600 dark:text-primary-400 font-semibold">
-                          {item.user.firstName} {item.user.lastName} ({item.user.role})
-                        </p>
                       )}
 
                       {typeof item.data?.url === "string" && !isDniApproval && (

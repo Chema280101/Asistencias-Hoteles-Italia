@@ -168,7 +168,7 @@ export async function GET(req: Request) {
 
       for (const att of u.attendances) {
         totalWorkedMinutes += att.workedMinutes || 0;
-        if (att.overtimeStatus === "APPROVED") {
+        if (u.role !== "PRACTICANTE" && att.overtimeStatus === "APPROVED") {
           approvedOvertimeMinutes += att.overtimeMinutes || 0;
         }
         if (att.entryTime || att.entryTime2) {

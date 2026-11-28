@@ -97,17 +97,34 @@ export async function sendPushToUser(
 
 /**
  * Enviar notificación push a supervisores y administradores de una organización.
+ * Si se indica `locationId`, los SUPERVISOR solo la reciben si pertenecen a esa sede (principal o secundaria) o no tienen sede fija;
+ * los ADMIN y SUPER_ADMIN siempre la reciben.
  */
 export async function sendPushToSupervisors(
   organizationId: string,
-  payload: PushNotificationPayload
+  payload: PushNotificationPayload,
+  locationId?: string | null
 ): Promise<{ sent: number; failed: number }> {
   try {
     const supervisors = await prisma.user.findMany({
       where: {
         organizationId,
-        role: { in: ["ADMIN", "SUPERVISOR", "SUPER_ADMIN"] },
         isActive: true,
+        ...(locationId
+          ? {
+              OR: [
+                { role: { in: ["ADMIN", "SUPER_ADMIN"] } },
+                {
+                  role: "SUPERVISOR",
+                  OR: [
+                    { locationId: null },
+                    { locationId },
+                    { additionalLocations: { some: { locationId } } },
+                  ],
+                },
+              ],
+            }
+          : { role: { in: ["ADMIN", "SUPERVISOR", "SUPER_ADMIN"] } }),
       },
       select: { id: true },
     });

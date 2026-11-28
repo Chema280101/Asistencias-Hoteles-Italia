@@ -39,11 +39,23 @@ export async function PATCH(
         id,
         user: { organizationId: session.user.organizationId },
       },
-      select: { id: true, overtimeMinutes: true, overtimeStatus: true },
+      select: {
+        id: true,
+        overtimeMinutes: true,
+        overtimeStatus: true,
+        user: { select: { role: true } },
+      },
     });
 
     if (!existing) {
       return NextResponse.json({ error: "Registro no encontrado" }, { status: 404 });
+    }
+
+    if (parsed.data.action === "APPROVE" && existing.user.role === "PRACTICANTE") {
+      return NextResponse.json(
+        { error: "Los practicantes no acumulan horas extras según normativa" },
+        { status: 400 }
+      );
     }
 
     const newStatus =

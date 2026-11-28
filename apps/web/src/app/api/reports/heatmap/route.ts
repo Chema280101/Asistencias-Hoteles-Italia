@@ -310,6 +310,7 @@ function buildHeatmapPatterns(
 
   const roleStatsMap: Record<string, PatternAccumulator & { role: string }> = {
     EMPLEADO: { role: "Empleado", totalRecords: 0, presentCount: 0, lateCount: 0, absentCount: 0, abandonedCount: 0, daysBreakdown: createEmptyDaysBreakdown() },
+    PRACTICANTE: { role: "Practicante", totalRecords: 0, presentCount: 0, lateCount: 0, absentCount: 0, abandonedCount: 0, daysBreakdown: createEmptyDaysBreakdown() },
     SUPERVISOR: { role: "Supervisor", totalRecords: 0, presentCount: 0, lateCount: 0, absentCount: 0, abandonedCount: 0, daysBreakdown: createEmptyDaysBreakdown() },
     ADMIN: { role: "Administrador", totalRecords: 0, presentCount: 0, lateCount: 0, absentCount: 0, abandonedCount: 0, daysBreakdown: createEmptyDaysBreakdown() },
   };

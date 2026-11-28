@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   const userRole = (session.user as any).role;
   const supervisorLocationId = (session.user as any).locationId;
 
-  if (userRole === "EMPLEADO") {
+  if (userRole === "EMPLEADO" || userRole === "PRACTICANTE") {
     return NextResponse.json(
       { error: "No tienes permiso para importar colaboradores" },
       { status: 403 }
@@ -156,11 +156,12 @@ export async function POST(req: Request) {
       }
 
       // Jerarquía de roles:
-      // - SUPERVISOR solo puede importar EMPLEADO
-      // - ADMIN no puede importar SUPER_ADMIN (se degrada a ADMIN o rechaza)
+      // - SUPERVISOR solo puede importar EMPLEADO o PRACTICANTE
+      // - ADMIN no puede importar SUPER_ADMIN (se rechaza)
       let targetRole = item.role;
       if (userRole === "SUPERVISOR") {
-        targetRole = UserRole.EMPLEADO;
+        targetRole =
+          item.role === UserRole.PRACTICANTE ? UserRole.PRACTICANTE : UserRole.EMPLEADO;
       } else if (userRole === "ADMIN" && item.role === UserRole.SUPER_ADMIN) {
         errors.push({
           row: rowNum,
@@ -210,6 +211,7 @@ export async function POST(req: Request) {
               documentId: item.documentId?.trim() || null,
               phone: item.phone?.trim() || null,
               role: targetRole,
+              vacationDaysPerYear: targetRole === UserRole.PRACTICANTE ? 0 : 30,
               locationId: targetLocationId || null,
               passwordHash,
               qrToken,

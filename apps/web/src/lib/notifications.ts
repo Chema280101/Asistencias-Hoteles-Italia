@@ -6,6 +6,7 @@ const SUPERVISOR_ROLES = ["ADMIN", "SUPERVISOR", "SUPER_ADMIN"] as const;
 
 export interface OrgNotificationInput {
   organizationId: string;
+  locationId?: string | null;
   type: NotificationType;
   title: string;
   body: string;
@@ -33,8 +34,22 @@ export async function notifySupervisorsInOrg(input: OrgNotificationInput): Promi
     const supervisors = await prisma.user.findMany({
       where: {
         organizationId: input.organizationId,
-        role: { in: [...SUPERVISOR_ROLES] },
         isActive: true,
+        ...(input.locationId
+          ? {
+              OR: [
+                { role: { in: ["ADMIN", "SUPER_ADMIN"] } },
+                {
+                  role: "SUPERVISOR",
+                  OR: [
+                    { locationId: null },
+                    { locationId: input.locationId },
+                    { additionalLocations: { some: { locationId: input.locationId } } },
+                  ],
+                },
+              ],
+            }
+          : { role: { in: [...SUPERVISOR_ROLES] } }),
       },
       select: { id: true },
     });
@@ -56,13 +71,17 @@ export async function notifySupervisorsInOrg(input: OrgNotificationInput): Promi
       });
     }
 
-    await sendPushToSupervisors(input.organizationId, {
-      title: input.title,
-      body: input.body,
-      url: input.url || "/asistencias",
-      tag: input.tag,
-      data: mergedData,
-    });
+    await sendPushToSupervisors(
+      input.organizationId,
+      {
+        title: input.title,
+        body: input.body,
+        url: input.url || "/asistencias",
+        tag: input.tag,
+        data: mergedData,
+      },
+      input.locationId
+    );
   } catch (err) {
     console.error("[Notifications] Error notificando a supervisores:", err);
   }

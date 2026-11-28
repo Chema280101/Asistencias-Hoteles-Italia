@@ -33,6 +33,7 @@ interface BulkEditModalProps {
 
 const ROLE_OPTIONS: CustomSelectOption[] = [
   { value: UserRole.EMPLEADO, label: "Empleado / Colaborador", icon: ShieldCheck },
+  { value: UserRole.PRACTICANTE, label: "Practicante", icon: ShieldCheck },
   { value: UserRole.SUPERVISOR, label: "Supervisor de Sede", icon: ShieldCheck },
 ];
 

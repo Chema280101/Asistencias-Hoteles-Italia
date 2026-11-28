@@ -302,7 +302,7 @@ function UsersPageContent() {
   const stats = usersData?.metrics || {
     total: users.length,
     active: users.filter((u) => u.isActive).length,
-    employees: users.filter((u) => u.role === UserRole.EMPLEADO).length,
+    employees: users.filter((u) => u.role === UserRole.EMPLEADO || u.role === UserRole.PRACTICANTE).length,
     supervisors: users.filter((u) => u.role === UserRole.ADMIN || u.role === UserRole.SUPERVISOR || u.role === UserRole.SUPER_ADMIN).length,
     activeQrTokens: users.filter((u) => u.isActive).length,
   };
@@ -607,6 +607,7 @@ function UsersPageContent() {
             options: [
               { value: "ALL", label: "Todos los roles" },
               { value: UserRole.EMPLEADO, label: "Empleados" },
+              { value: UserRole.PRACTICANTE, label: "Practicantes" },
               { value: UserRole.SUPERVISOR, label: "Supervisores" },
               { value: UserRole.ADMIN, label: "Administradores" },
             ]
@@ -928,7 +929,7 @@ function UsersPageContent() {
                       <RoleBadge role={user.role} size="sm" />
                       <div className="flex items-center gap-1 mt-0.5 max-w-[165px]">
                         <p className="text-[11px] text-surface-500 dark:text-surface-400 truncate font-medium" title={user.department?.name || "Sin departamento"}>
-                          {user.department?.name || (user.role === UserRole.EMPLEADO ? "Sin departamento" : "General")}
+                          {user.department?.name || (user.role === UserRole.EMPLEADO || user.role === UserRole.PRACTICANTE ? "Sin departamento" : "General")}
                         </p>
                         {Boolean(user.additionalDepartments?.length) && (
                           <span

@@ -261,7 +261,10 @@ export async function runDailyCloser(targetDate?: Date): Promise<EodResult> {
 
         const finalExitDate = att.exitTime2 || att.exitTime;
         const overtime =
-          !isMissingSplitSecondBlock && att.overtimeStatus === "NONE" && finalExitDate
+          att.user.role !== "PRACTICANTE" &&
+          !isMissingSplitSecondBlock &&
+          att.overtimeStatus === "NONE" &&
+          finalExitDate
             ? computeOvertime(finalExitDate, schedule, DEFAULT_TIMEZONE, 15, att.entryTime, dateStr)
             : null;
 

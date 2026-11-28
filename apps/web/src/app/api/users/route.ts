@@ -117,7 +117,7 @@ export async function GET(req: Request) {
   const userRole = (session.user as any).role;
   const supervisorLocationId = (session.user as any).locationId;
 
-  if (userRole === "EMPLEADO") {
+  if (userRole === "EMPLEADO" || userRole === "PRACTICANTE") {
     return NextResponse.json(
       { error: "No tienes permiso para consultar el directorio de usuarios" },
       { status: 403 }
@@ -244,7 +244,12 @@ export async function GET(req: Request) {
           ? prisma.user.count({ where: { ...baseOrgWhere, isActive: true } })
           : Promise.resolve(0),
         hasPagination
-          ? prisma.user.count({ where: { ...baseOrgWhere, role: UserRole.EMPLEADO } })
+          ? prisma.user.count({
+              where: {
+                ...baseOrgWhere,
+                role: { in: [UserRole.EMPLEADO, UserRole.PRACTICANTE] },
+              },
+            })
           : Promise.resolve(0),
         hasPagination
           ? prisma.user.count({
@@ -390,6 +395,7 @@ export async function POST(req: Request) {
           documentId: data.documentId || null,
           birthDate: data.birthDate && data.birthDate.trim() !== "" ? new Date(data.birthDate) : null,
           role: data.role,
+          vacationDaysPerYear: data.role === UserRole.PRACTICANTE ? 0 : 30,
           locationId: targetLocationId || null,
           departmentId: data.departmentId || null,
           passwordHash,
