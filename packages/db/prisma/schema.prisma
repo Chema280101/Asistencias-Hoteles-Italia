@@ -104,6 +104,11 @@ model Location {
   address        String?
   timezone       String       @default("America/Lima")
 
+  // Geocerca para marcación móvil con GPS
+  latitude             Float?
+  longitude            Float?
+  geofenceRadiusMeters Int    @default(100)
+
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -156,6 +161,11 @@ model User {
   passwordHash String?
   isActive     Boolean   @default(true)
   lastLoginAt  DateTime?
+
+  // ── Vinculación de dispositivo móvil (Device Binding) ──────
+  trustedDeviceId    String?
+  trustedDeviceLabel String?
+  deviceBoundAt      DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -217,6 +227,7 @@ enum PunchMethod {
   PIN
   MANUAL
   BIOMETRICO
+  MOBILE_GPS
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -386,6 +397,17 @@ model Attendance {
   // Control de tolerancias
   usedTolerance     Boolean @default(false)
   exceededTolerance Boolean @default(false)
+
+  // Trazabilidad móvil (Device Binding + GPS)
+  deviceId            String?
+  entryLat            Float?
+  entryLng            Float?
+  entryAccuracyMeters Float?
+  entryDistanceMeters Float?
+  exitLat             Float?
+  exitLng             Float?
+  exitAccuracyMeters  Float?
+  exitDistanceMeters  Float?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

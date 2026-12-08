@@ -200,6 +200,9 @@ export async function GET(req: Request) {
             qrToken: true,
             qrGeneratedAt: true,
             nfcCardUid: true,
+            trustedDeviceId: true,
+            trustedDeviceLabel: true,
+            deviceBoundAt: true,
             locationId: true,
             location: {
               select: { id: true, name: true },

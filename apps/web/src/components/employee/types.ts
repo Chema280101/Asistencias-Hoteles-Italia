@@ -7,6 +7,9 @@ export interface UserProfile {
   documentId?: string | null;
   photoUrl?: string | null;
   role: string;
+  trustedDeviceId?: string | null;
+  trustedDeviceLabel?: string | null;
+  deviceBoundAt?: string | null;
   qrToken?: string | null;
   signedQrPayload?: string | null;
   qrGeneratedAt?: string | null;
@@ -19,6 +22,9 @@ export interface UserProfile {
     id: string;
     name: string;
     address: string;
+    latitude?: number | null;
+    longitude?: number | null;
+    geofenceRadiusMeters?: number;
   } | null;
   schedule?: {
     id: string;
@@ -44,6 +50,8 @@ export interface TodayAttendance {
   lateMinutes: number | null;
   lateMinutes2?: number | null;
   workedMinutes: number | null;
+  requiresManagerApproval?: boolean;
+  approvalReason?: string | null;
   notes?: string | null;
 }
 

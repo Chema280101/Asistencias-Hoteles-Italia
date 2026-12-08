@@ -13,6 +13,9 @@ const LocationSchema = z.object({
     .string()
     .refine(isValidIanaTimezone, "Zona horaria IANA inválida")
     .default("America/Lima"),
+  latitude: z.number().min(-90).max(90).optional().nullable(),
+  longitude: z.number().min(-180).max(180).optional().nullable(),
+  geofenceRadiusMeters: z.number().int().min(10).max(10_000).optional().default(100),
 });
 
 // GET /api/locations
@@ -104,6 +107,9 @@ export async function POST(req: Request) {
         name: data.name,
         address: data.address || null,
         timezone: data.timezone,
+        latitude: data.latitude ?? null,
+        longitude: data.longitude ?? null,
+        geofenceRadiusMeters: data.geofenceRadiusMeters ?? 100,
         isActive: true,
       },
     });

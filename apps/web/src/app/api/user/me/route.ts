@@ -27,6 +27,9 @@ export async function GET() {
             id: true,
             name: true,
             address: true,
+            latitude: true,
+            longitude: true,
+            geofenceRadiusMeters: true,
           },
         },
         userSchedules: {
@@ -71,6 +74,9 @@ export async function GET() {
         documentId: user.documentId,
         photoUrl: user.photoUrl,
         role: user.role,
+        trustedDeviceId: user.trustedDeviceId,
+        trustedDeviceLabel: user.trustedDeviceLabel,
+        deviceBoundAt: user.deviceBoundAt,
         qrToken: isQrRevoked ? null : user.qrToken,
         signedQrPayload,
         qrGeneratedAt: user.qrGeneratedAt,
@@ -123,6 +129,8 @@ export async function GET() {
             lateMinutes: todayAttendance.lateMinutes,
             lateMinutes2: todayAttendance.lateMinutes2,
             workedMinutes: todayAttendance.workedMinutes,
+            requiresManagerApproval: todayAttendance.requiresManagerApproval,
+            approvalReason: todayAttendance.approvalReason,
             notes: todayAttendance.notes,
           }
         : null,

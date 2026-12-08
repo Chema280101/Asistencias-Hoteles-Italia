@@ -12,6 +12,9 @@ const UpdateLocationSchema = z.object({
     .string()
     .refine(isValidIanaTimezone, "Zona horaria IANA inválida")
     .optional(),
+  latitude: z.number().min(-90).max(90).optional().nullable(),
+  longitude: z.number().min(-180).max(180).optional().nullable(),
+  geofenceRadiusMeters: z.number().int().min(10).max(10_000).optional(),
   isActive: z.boolean().optional(),
 });
 

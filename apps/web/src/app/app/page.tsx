@@ -19,6 +19,7 @@ import { TimeOffRequestModal } from "@/components/employee/TimeOffRequestModal";
 import { JustificationCertificateModal } from "@/components/attendance/JustificationCertificateModal";
 import { PortalHeader } from "@/components/employee/PortalHeader";
 import { WorkdayStatusCard } from "@/components/employee/WorkdayStatusCard";
+import { MobilePunchCard } from "@/components/employee/MobilePunchCard";
 import { QrCredentialCard } from "@/components/employee/QrCredentialCard";
 import { MonthlyMetricsGrid } from "@/components/employee/MonthlyMetricsGrid";
 import { AttendanceHistoryCard } from "@/components/employee/AttendanceHistoryCard";
@@ -576,6 +577,18 @@ export default function EmployeeAppPage() {
                 profile={profile}
                 todayAttendance={todayAttendance}
                 isLoading={isLoadingProfile}
+              />
+
+              <MobilePunchCard
+                profile={profile}
+                todayAttendance={todayAttendance}
+                isLoading={isLoadingProfile}
+                onSuccess={(msg) => {
+                  showToast("success", msg, 5500);
+                  void mutateMe();
+                  void mutateHistory();
+                }}
+                onError={(msg) => showToast("error", msg, 5500)}
               />
 
               <QrCredentialCard

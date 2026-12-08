@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { MapPin, Building, Globe, Check, Plus } from "lucide-react";
+import { MapPin, Building, Globe, Check, Plus, Crosshair } from "lucide-react";
 import { ModalShell } from "@/components/ui/ModalShell";
 import { FormField, getFormInputClass } from "@/components/ui/FormField";
 import { Button } from "@/components/ui/Button";
@@ -21,6 +21,9 @@ export interface LocationFormData {
   name: string;
   address?: string;
   timezone: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  geofenceRadiusMeters?: number;
   isActive?: boolean;
 }
 
@@ -43,12 +46,16 @@ export function LocationFormModal({
     name: "",
     address: "",
     timezone: "America/Lima",
+    latitude: null,
+    longitude: null,
+    geofenceRadiusMeters: 100,
     isActive: true,
   });
 
   const [nameError, setNameError] = useState("");
   const [serverError, setServerError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
 
   useEffect(() => {
     if (initialData) {
@@ -57,6 +64,9 @@ export function LocationFormModal({
         name: initialData.name || "",
         address: initialData.address || "",
         timezone: initialData.timezone || "America/Lima",
+        latitude: initialData.latitude ?? null,
+        longitude: initialData.longitude ?? null,
+        geofenceRadiusMeters: initialData.geofenceRadiusMeters ?? 100,
         isActive: initialData.isActive !== undefined ? initialData.isActive : true,
       });
     } else {
@@ -64,6 +74,9 @@ export function LocationFormModal({
         name: "",
         address: "",
         timezone: "America/Lima",
+        latitude: null,
+        longitude: null,
+        geofenceRadiusMeters: 100,
         isActive: true,
       });
     }
@@ -76,6 +89,30 @@ export function LocationFormModal({
   const validateName = (value: string) => {
     if (!value.trim()) return "El nombre de la sede es obligatorio.";
     return "";
+  };
+
+  const handleUseCurrentLocation = () => {
+    if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
+      setServerError("Tu navegador no soporta geolocalización.");
+      return;
+    }
+    setIsLocating(true);
+    setServerError("");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setFormData((prev) => ({
+          ...prev,
+          latitude: Number(pos.coords.latitude.toFixed(6)),
+          longitude: Number(pos.coords.longitude.toFixed(6)),
+        }));
+        setIsLocating(false);
+      },
+      () => {
+        setServerError("No se pudo obtener tu ubicación actual. Verifica los permisos.");
+        setIsLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10_000 }
+    );
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -185,6 +222,78 @@ export function LocationFormModal({
               hasLeftIcon
             />
           </FormField>
+
+          <div className="rounded-2xl border border-surface-200 dark:border-white/10 p-4 space-y-3 bg-surface-50/50 dark:bg-white/[0.02]">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold text-surface-900 dark:text-white">
+                  Geocerca para Marcación Móvil (Opcional)
+                </p>
+                <p className="text-[11px] text-surface-500 dark:text-surface-400">
+                  Define coordenadas y radio permitido en metros.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleUseCurrentLocation}
+                disabled={isLocating}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-primary-500/10 text-primary-600 dark:text-primary-400 hover:bg-primary-500/20 disabled:opacity-50"
+              >
+                <Crosshair className="w-3.5 h-3.5" />
+                {isLocating ? "Ubicando..." : "Usar mi ubicación"}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <FormField label="Latitud" optional>
+                <input
+                  type="number"
+                  step="0.000001"
+                  placeholder="-12.046374"
+                  value={formData.latitude ?? ""}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      latitude: e.target.value === "" ? null : Number(e.target.value),
+                    })
+                  }
+                  className={getFormInputClass({})}
+                />
+              </FormField>
+              <FormField label="Longitud" optional>
+                <input
+                  type="number"
+                  step="0.000001"
+                  placeholder="-77.042793"
+                  value={formData.longitude ?? ""}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      longitude: e.target.value === "" ? null : Number(e.target.value),
+                    })
+                  }
+                  className={getFormInputClass({})}
+                />
+              </FormField>
+              <FormField label="Radio (m)" optional>
+                <input
+                  type="number"
+                  min={10}
+                  max={10000}
+                  placeholder="100"
+                  value={formData.geofenceRadiusMeters ?? 100}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      geofenceRadiusMeters:
+                        e.target.value === "" ? 100 : Math.max(10, Number(e.target.value)),
+                    })
+                  }
+                  className={getFormInputClass({})}
+                />
+              </FormField>
+            </div>
+          </div>
         </div>
       </form>
     </ModalShell>

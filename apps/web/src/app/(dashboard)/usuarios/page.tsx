@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import QRCode from "qrcode";
-import { Users, UserPlus, QrCode, Edit2, CheckCircle2, Building, Layers, Shield, Clock, RefreshCw, UserCheck, UserX, Calendar, MapPin, Printer, KeyRound, Copy, FileSpreadsheet, SearchX } from "lucide-react";
+import { Users, UserPlus, QrCode, Edit2, CheckCircle2, Building, Layers, Shield, Clock, RefreshCw, UserCheck, UserX, Calendar, MapPin, Printer, KeyRound, Copy, FileSpreadsheet, SearchX, Smartphone } from "lucide-react";
 import { UserRole } from "@asistencias/db";
 import { ModalShell } from "@/components/ui/ModalShell";
 import { QrModal } from "@/components/users/QrModal";
@@ -53,6 +53,9 @@ interface UserItem {
   qrGeneratedAt: string;
   signedQrPayload?: string | null;
   nfcCardUid?: string | null;
+  trustedDeviceId?: string | null;
+  trustedDeviceLabel?: string | null;
+  deviceBoundAt?: string | null;
   locationId?: string | null;
   location?: { id: string; name: string } | null;
   departmentId?: string | null;
@@ -462,6 +465,25 @@ function UsersPageContent() {
     }
   };
 
+  const handleUnbindDevice = async (user: UserItem) => {
+    const ok = await confirm({
+      title: "¿Desvincular teléfono?",
+      description: `Se desvinculará el dispositivo (${user.trustedDeviceLabel || "Móvil"}) de ${user.firstName} ${user.lastName}. En su próxima marcación podrá vincular un nuevo teléfono.`,
+      confirmText: "Desvincular",
+      variant: "danger",
+    });
+    if (!ok) return;
+    try {
+      const res = await fetch(`/api/users/${user.id}/unbind-device`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Error al desvincular dispositivo");
+      toast.success(data.message || "Dispositivo desvinculado");
+      await fetchUsers();
+    } catch (err: any) {
+      toast.error(err?.message || "No se pudo desvincular el dispositivo");
+    }
+  };
+
   // Handle Toggle Active/Inactive
   const handleToggleStatus = async (user: UserItem) => {
     const actionName = user.isActive ? "desactivar" : "activar";
@@ -786,6 +808,18 @@ function UsersPageContent() {
                               handleToggleStatus(user);
                             }}
                           />
+                          {user.trustedDeviceId && (
+                            <ActionButton
+                              size="sm"
+                              variant="warning"
+                              icon={<Smartphone className="w-3.5 h-3.5" />}
+                              title={`Desvincular dispositivo (${user.trustedDeviceLabel || "Móvil"})`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                void handleUnbindDevice(user);
+                              }}
+                            />
+                          )}
                         </div>
                       </div>
 
@@ -1054,6 +1088,18 @@ function UsersPageContent() {
                             handleToggleStatus(user);
                           }}
                         />
+                        {user.trustedDeviceId && (
+                          <ActionButton
+                            size="sm"
+                            variant="warning"
+                            icon={<Smartphone className="w-3.5 h-3.5" />}
+                            title={`Desvincular dispositivo (${user.trustedDeviceLabel || "Móvil"})`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void handleUnbindDevice(user);
+                            }}
+                          />
+                        )}
                       </ActionButtonGroup>
                     </DataTableCell>
                   </DataTableRow>
