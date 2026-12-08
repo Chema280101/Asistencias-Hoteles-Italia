@@ -36,8 +36,9 @@ model Organization {
   schedules       Schedule[]
   auditLogs       AuditLog[]
   departments     Department[]
-  timeOffRequests TimeOffRequest[]
-  holidays        Holiday[]
+  timeOffRequests      TimeOffRequest[]
+  holidays             Holiday[]
+  integrationEndpoints IntegrationEndpoint[]
 
   @@map("organizations")
 }
@@ -563,4 +564,35 @@ enum AuditAction {
   ENTITY_CREATED
   ENTITY_UPDATED
   ENTITY_DELETED
+}
+
+// ─────────────────────────────────────────────────────────────
+//  INTEGRACIONES API & WEBHOOKS (MULTI-SISTEMA)
+// ─────────────────────────────────────────────────────────────
+
+enum IntegrationPreset {
+  CUSTOM
+  GRADIA
+}
+
+model IntegrationEndpoint {
+  id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId  String            @db.Uuid
+  name            String
+  preset          IntegrationPreset @default(CUSTOM)
+  apiKey          String            @unique
+  webhookUrl      String?
+  webhookSecret   String?
+  events          String[]          @default(["ATTENDANCE_SCAN"])
+  isActive        Boolean           @default(true)
+  lastStatusCode  Int?
+  lastError       String?
+  lastDeliveredAt DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@map("integration_endpoints")
 }

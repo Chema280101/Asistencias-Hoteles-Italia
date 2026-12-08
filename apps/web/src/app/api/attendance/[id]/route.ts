@@ -1,9 +1,11 @@
+import crypto from "node:crypto";
 import { auth } from "@/auth";
 import { prisma, AttendanceStatus, AuditAction } from "@asistencias/db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { logAuditEvent } from "@/lib/audit";
 import { DEFAULT_TIMEZONE } from "@/lib/dateUtils";
+import { dispatchWebhookEvent } from "@/lib/integrations";
 import { parseShiftTimeWithOvernight } from "@/lib/scheduleResolver";
 
 import { differenceInMinutes } from "date-fns";
@@ -227,7 +229,7 @@ export async function PATCH(
       data: updateData,
       include: {
         user: {
-          select: { id: true, firstName: true, lastName: true, email: true },
+          select: { id: true, documentId: true, firstName: true, lastName: true, email: true },
         },
         location: {
           select: { id: true, name: true },
@@ -264,6 +266,20 @@ export async function PATCH(
       },
       req,
     });
+
+    if (updated.status !== existing.status) {
+      void dispatchWebhookEvent(session.user.organizationId, {
+        eventId: `evt_${crypto.randomUUID()}`,
+        eventType: "ATTENDANCE_STATUS_CHANGED",
+        organizationSlug: "",
+        attendanceId: updated.id,
+        date: updated.date.toISOString().slice(0, 10),
+        previousStatus: existing.status,
+        newStatus: updated.status,
+        notes: updated.notes,
+        user: updated.user,
+      });
+    }
 
     return NextResponse.json({ attendance: updated });
   } catch (error: any) {

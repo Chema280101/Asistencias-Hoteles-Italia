@@ -24,6 +24,7 @@ import { generateMicroInteraction } from "@/lib/microInteractions";
 import { checkToleranceWeeklyLimit } from "@/lib/toleranceChecker";
 import { sendPushToSupervisors } from "@/lib/webPush";
 import { notifySupervisorsInOrg, notifyUserWithPush } from "@/lib/notifications";
+import { dispatchAttendanceWebhook } from "@/lib/integrations";
 
 const ScanSchema = z.object({
   qrToken: z.string().min(1, "El token QR o documento es requerido"),
@@ -1254,11 +1255,39 @@ export async function POST(req: Request) {
       isSplit,
     });
 
+    const methodLabel = resolveScanMethodLabel(isNfcScan, isSigned, isDniScan);
+
+    void dispatchAttendanceWebhook(kiosk.location.organizationId, {
+      eventId: `${attendance.id}-${scanType}-${now.getTime()}`,
+      eventType: "ATTENDANCE_SCAN",
+      organizationSlug: kiosk.location.organization?.slug || "",
+      attendanceId: attendance.id,
+      scanType,
+      date: getLocalDateString(now, timezone),
+      status: attendance.status,
+      entryTime: attendance.entryTime?.toISOString() ?? null,
+      exitTime: attendance.exitTime?.toISOString() ?? null,
+      entryTime2: attendance.entryTime2?.toISOString() ?? null,
+      exitTime2: attendance.exitTime2?.toISOString() ?? null,
+      lateMinutes: attendance.lateMinutes ?? null,
+      workedMinutes: attendance.workedMinutes ?? null,
+      overtimeMinutes: attendance.overtimeMinutes ?? null,
+      method: methodLabel,
+      locationName: kiosk.location.name,
+      user: {
+        id: user.id,
+        documentId: user.documentId,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+      },
+    });
+
     return NextResponse.json({
       success: true,
       scanType,
       message,
-      method: resolveScanMethodLabel(isNfcScan, isSigned, isDniScan),
+      method: methodLabel,
       requiresVerification: isDniScan,
       time: formatLocalTime(now, "HH:mm:ss", timezone),
       date: getLocalDateString(now, timezone),

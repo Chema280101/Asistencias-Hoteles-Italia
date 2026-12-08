@@ -8,6 +8,7 @@ import { generateSignedQrPayload } from "@/lib/qrCrypto";
 import { logAuditEvent } from "@/lib/audit";
 import { canAssignRole, verifyOrgForeignKeys } from "@/lib/authGuards";
 import { getLocalTodayDate, DEFAULT_TIMEZONE } from "@/lib/dateUtils";
+import { dispatchWebhookEvent } from "@/lib/integrations";
 
 import { PASSWORD_MIN_LENGTH, validatePasswordStrength } from "@/lib/passwordPolicy";
 
@@ -478,6 +479,22 @@ export async function POST(req: Request) {
         createdBy: session.user.email,
       },
       req,
+    });
+
+    void dispatchWebhookEvent(session.user.organizationId, {
+      eventId: `evt_${crypto.randomUUID()}`,
+      eventType: "EMPLOYEE_UPDATED",
+      action: "CREATED",
+      organizationSlug: "",
+      user: {
+        id: newUser.id,
+        documentId: newUser.documentId,
+        firstName: newUser.firstName,
+        lastName: newUser.lastName,
+        email: newUser.email,
+        role: newUser.role,
+        isActive: newUser.isActive,
+      },
     });
 
     const { passwordHash: _, ...safeUser } = newUser;

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { auth } from "@/auth";
 import { prisma, UserRole, AuditAction } from "@asistencias/db";
 import { NextResponse } from "next/server";
@@ -5,6 +6,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { logAuditEvent } from "@/lib/audit";
 import { getLocalTodayDate, DEFAULT_TIMEZONE } from "@/lib/dateUtils";
+import { dispatchWebhookEvent } from "@/lib/integrations";
 import { canAssignRole, canManageTargetRole, verifyOrgForeignKeys } from "@/lib/authGuards";
 
 const optionalUuidOrNull = z
@@ -352,6 +354,22 @@ export async function PUT(
         updatedBy: session.user.email,
       },
       req,
+    });
+
+    void dispatchWebhookEvent(session.user.organizationId, {
+      eventId: `evt_${crypto.randomUUID()}`,
+      eventType: "EMPLOYEE_UPDATED",
+      action: "UPDATED",
+      organizationSlug: "",
+      user: {
+        id: updatedUser.id,
+        documentId: updatedUser.documentId,
+        firstName: updatedUser.firstName,
+        lastName: updatedUser.lastName,
+        email: updatedUser.email,
+        role: updatedUser.role,
+        isActive: updatedUser.isActive,
+      },
     });
 
     const { passwordHash: _p, ...safeUpdatedUser } = updatedUser;

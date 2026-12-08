@@ -24,6 +24,7 @@ const PUBLIC_API_ROUTES = [
   "/api/notifications/send",
   "/api/notifications/subscribe",
   "/api/webhooks/qstash",
+  "/api/integrations",
   "/api/health",
 ];
 

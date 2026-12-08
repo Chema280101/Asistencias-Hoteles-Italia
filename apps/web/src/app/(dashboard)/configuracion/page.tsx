@@ -25,6 +25,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { AdminManualButton } from "@/components/ui/AdminManualButton";
 import { AdminWhatsAppSupportButton } from "@/components/ui/AdminWhatsAppSupportButton";
+import { IntegrationsSection } from "@/components/settings/IntegrationsSection";
 
 interface OrganizationData {
   id: string;
@@ -960,6 +961,9 @@ export default function ConfiguracionPage() {
             <AdminWhatsAppSupportButton variant="card" organizationName={name.trim() || "Mi Organización"} />
           </div>
         </form>
+
+        {/* INTEGRACIONES API & WEBHOOKS (MULTI-SISTEMA) */}
+        <IntegrationsSection orgSlug={org?.slug} />
     </div>
   );
 }
