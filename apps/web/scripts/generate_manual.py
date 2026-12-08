@@ -1437,6 +1437,7 @@ HTML_CONTENT = f"""<!DOCTYPE html>
         <div class="card-title">Restablecer clave y Excepción por 1 día</div>
         <ul>
           <li><strong>Restablecer Contraseña (ícono llave):</strong> genera una contraseña temporal segura para el colaborador y muéstrala en pantalla con botón para copiarla y enviársela.</li>
+          <li><strong>Desvincular Dispositivo Móvil (ícono teléfono):</strong> si el colaborador cambió o formateó su celular, libera su vinculación para que registre el nuevo equipo en su próxima marcación móvil.</li>
           <li><strong>Excepción de Horario / Sede (ícono calendario celeste):</strong> asigna un turno distinto, otra sede o un <strong>Día Libre / Descanso</strong> para una fecha específica sin cambiar su horario habitual.</li>
           <li><strong>Activar / Desactivar:</strong> dar de baja a un trabajador bloquea su acceso pero <strong>conserva intacto su historial</strong> de asistencias.</li>
         </ul>
@@ -1531,6 +1532,7 @@ HTML_CONTENT = f"""<!DOCTYPE html>
         <ul>
           <li><strong>Indicadores superiores:</strong> Total de Sedes, Sedes Operativas, Colaboradores Asignados y Kiosks Emparejados.</li>
           <li><strong>Crear o editar sede:</strong> registra el nombre comercial de la sede (ej. <em>Hotel Italia — Sede Principal</em>), dirección física y zona horaria oficial (<code>America/Lima</code>).</li>
+          <li><strong>Geocerca móvil (Opcional):</strong> define latitud, longitud (o pulsa <strong>Usar mi ubicación</strong>) y el radio permitido en metros (100 m por defecto) para validar marcaciones desde el teléfono.</li>
           <li><strong>Activar o desactivar:</strong> cambia el estado operativo de una sede mediante confirmación.</li>
         </ul>
       </div>
@@ -1859,6 +1861,7 @@ HTML_CONTENT = f"""<!DOCTYPE html>
           <li><strong>QR Dinámico (anti-captura):</strong> el código QR se actualiza solo cada <strong>30 segundos</strong>; una captura de pantalla antigua es rechazada automáticamente por el Kiosco.</li>
           <li><strong>Pantalla completa y Regeneración:</strong> toca el QR para ampliarlo al máximo brillo frente al Kiosco, o pulsa <strong>Regenerar código QR seguro</strong> si sospechas uso indebido.</li>
           <li><strong>Estado de Jornada en Vivo:</strong> muestra tu turno de hoy, sede, horas marcadas (incluyendo tramos de turno partido) y un <strong>saludo especial en tu cumpleaños</strong>.</li>
+          <li><strong>Marcación desde tu Teléfono (GPS + Device Binding):</strong> permite marcar entrada y salida directo desde <code>/app</code>. Al primer marcaje vinculas tu teléfono único; si usas otro equipo, estás fuera de la geocerca o compartes teléfono, se activa el <strong>Modo Contingencia</strong> (selfie en vivo + aprobación del supervisor).</li>
         </ul>
       </div>
       <div class="card">
@@ -2112,6 +2115,11 @@ HTML_CONTENT = f"""<!DOCTYPE html>
           <td class="td-bold">Un recepcionista de turno noche (23:00–07:00) aún figura "En turno" a las 00:30 AM</td>
           <td>Comportamiento normal de operación hotelera 24/7.</td>
           <td>No es un error: los turnos que cruzan la medianoche permanecen abiertos en su fecha de inicio hasta que marque su salida a las 07:00 AM (el cierre EOD corre recién a las 10:00 AM).</td>
+        </tr>
+        <tr>
+          <td class="td-bold">El colaborador cambió de celular o la marcación móvil le pide selfie de contingencia</td>
+          <td>El teléfono actual no coincide con el dispositivo vinculado, otro usuario marcó con ese equipo en las últimas 12h o el GPS está fuera de geocerca.</td>
+          <td>1. El colaborador puede completar la marcación tomando la <strong>selfie en vivo</strong> (no pierde su hora de llegada).<br>2. El Admin/Supervisor revisa en <strong>Asistencias</strong> y, si cambió de equipo, pulsa <strong>Desvincular dispositivo</strong> en <strong>Colaboradores</strong>.</td>
         </tr>
       </tbody>
     </table>
