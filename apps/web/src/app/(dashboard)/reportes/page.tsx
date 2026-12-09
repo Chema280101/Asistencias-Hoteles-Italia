@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { BarChart3, Calendar, TrendingUp, Clock, AlertTriangle, RefreshCw, Award, User, Printer, FileText, FolderTree, X, ChevronRight, Inbox } from "lucide-react";
+import { BarChart3, Calendar, TrendingUp, Clock, AlertTriangle, RefreshCw, Award, User, Printer, FileText, FolderTree, X, ChevronRight, Inbox, TableProperties } from "lucide-react";
 import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth } from "date-fns";
 import { StatCard } from "@/components/ui/StatCard";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -9,6 +9,7 @@ import { FilterToolbar } from "@/components/ui/FilterToolbar";
 import { Button } from "@/components/ui/Button";
 import { PdfReportModal } from "@/components/reports/PdfReportModal";
 import { NominalBreakdownModal, StatusFilter } from "@/components/reports/NominalBreakdownModal";
+import { PayrollPreviewModal, PayrollPreviewData } from "@/components/reports/PayrollPreviewModal";
 import { Skeleton, SkeletonStatCard } from "@/components/ui/Skeleton";
 import { AttendanceHeatmap } from "@/components/reports/AttendanceHeatmap";
 import { ExportReportDropdown } from "@/components/reports/ExportReportDropdown";
@@ -97,6 +98,11 @@ export default function ReportsPage() {
   const [isNominalModalOpen, setIsNominalModalOpen] = useState(false);
   const [nominalStatusFilter, setNominalStatusFilter] = useState<StatusFilter>("ALL");
   const [isLoadingNominal, setIsLoadingNominal] = useState(false);
+
+  // Payroll preview modal state
+  const [isPayrollModalOpen, setIsPayrollModalOpen] = useState(false);
+  const [payrollData, setPayrollData] = useState<PayrollPreviewData | null>(null);
+  const [isLoadingPayroll, setIsLoadingPayroll] = useState(false);
 
   // Cascading worker list based on location, department, and role
   const cascadingUsersList = useMemo(() => {
@@ -390,25 +396,44 @@ export default function ReportsPage() {
     window.open(buildExportUrl("csv"), "_blank");
   };
 
-  const handleExportPayroll = async () => {
+  const fetchPayrollReportData = async (): Promise<PayrollPreviewData | null> => {
     if (isCustomRangeInvalid) {
       toast.error("La fecha de inicio no puede ser mayor a la fecha de fin");
-      return;
+      return null;
     }
+    const { startDate, endDate } = getResolvedDateRange();
+    const params = new URLSearchParams({ startDate, endDate });
+    if (selectedLocation !== "ALL") params.append("locationId", selectedLocation);
+    if (selectedDepartment !== "ALL") params.append("departmentId", selectedDepartment);
+    if (selectedRole !== "ALL") params.append("role", selectedRole);
+    if (selectedUser !== "ALL") params.append("userId", selectedUser);
+
+    const res = await fetch(`/api/reports/payroll?${params.toString()}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Error al generar tareo");
+    return data as PayrollPreviewData;
+  };
+
+  const handleOpenPayrollPreview = async () => {
+    setIsLoadingPayroll(true);
     try {
-      const { startDate, endDate } = getResolvedDateRange();
+      const data = await fetchPayrollReportData();
+      if (!data) return;
+      setPayrollData(data);
+      setIsPayrollModalOpen(true);
+    } catch (err: any) {
+      console.error("Error cargando vista previa de pre-planilla:", err);
+      toast.error(err?.message || "No se pudo cargar la pre-planilla");
+    } finally {
+      setIsLoadingPayroll(false);
+    }
+  };
 
-      const params = new URLSearchParams({ startDate, endDate });
-      if (selectedLocation !== "ALL") params.append("locationId", selectedLocation);
-      if (selectedDepartment !== "ALL") params.append("departmentId", selectedDepartment);
-      if (selectedRole !== "ALL") params.append("role", selectedRole);
-      if (selectedUser !== "ALL") params.append("userId", selectedUser);
-
-      const res = await fetch(`/api/reports/payroll?${params.toString()}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Error al generar tareo");
-
-      await exportPayrollToExcel(data.rows || [], startDate, endDate, {
+  const handleExportPayroll = async () => {
+    try {
+      const data = await fetchPayrollReportData();
+      if (!data) return;
+      await exportPayrollToExcel(data.rows || [], data.period.startDate, data.period.endDate, {
         companyName: data.organizationName,
         ruc: data.ruc,
         workedHolidaysDetail: data.workedHolidaysDetail || [],
@@ -438,6 +463,13 @@ export default function ReportsPage() {
         initialStatusFilter={nominalStatusFilter}
       />
 
+      {/* Pre-Payroll Preview Modal */}
+      <PayrollPreviewModal
+        isOpen={isPayrollModalOpen}
+        onClose={() => setIsPayrollModalOpen(false)}
+        data={payrollData}
+      />
+
       {/* BEGIN: PageHeaderSection */}
       <PageHeader
         title="Centro de Reportes & Exportación"
@@ -446,6 +478,14 @@ export default function ReportsPage() {
         iconVariant="emerald"
         actionButtons={
           <>
+            <Button
+              variant="secondary"
+              onClick={handleOpenPayrollPreview}
+              isLoading={isLoadingPayroll}
+              icon={<TableProperties className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
+            >
+              Pre-Planilla
+            </Button>
             <ExportReportDropdown
               onExportExcel={handleExportExcel}
               onExportPayroll={handleExportPayroll}

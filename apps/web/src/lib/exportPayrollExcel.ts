@@ -377,3 +377,126 @@ export async function exportPayrollToExcel(
     `Tareo_PrePlanilla_${sanitizedOrg}_${startDate}_${endDate}.xlsx`
   );
 }
+
+const FLAT_PAYROLL_HEADERS = [
+  "DNI_DOC",
+  "COLABORADOR",
+  "CORREO",
+  "SEDE",
+  "DEPARTAMENTO",
+  "ROL",
+  "DIAS_EFECTIVOS",
+  "FERIADOS_DESC",
+  "FERIADOS_TRAB",
+  "HORAS_FERIADO",
+  "VACACIONES",
+  "DESC_MEDICO",
+  "PERMISOS",
+  "FALTAS_INJUST",
+  "INCOMPLETOS",
+  "TARDANZAS_CANT",
+  "MIN_TARDANZA",
+  "HORAS_TRABAJADAS",
+  "HORAS_EXTRAS_APROB",
+] as const;
+
+function buildFlatPayrollValues(r: PayrollRow): Array<string | number> {
+  return [
+    r.documentId === "—" ? "" : r.documentId,
+    r.fullName,
+    r.email || "",
+    r.locationName,
+    r.departmentName,
+    formatUserRole(r.role),
+    r.effectiveDays,
+    r.holidayDays,
+    r.workedHolidayDays || 0,
+    Number((r.workedHolidayHours || 0).toFixed(2)),
+    r.vacationDays,
+    r.medicalLeaveDays,
+    r.permitDays,
+    r.unexcusedAbsences,
+    r.incompleteDays || 0,
+    r.lateCount,
+    r.totalLateMinutes,
+    Number((r.totalWorkedHours || 0).toFixed(2)),
+    Number((r.approvedOvertimeHours || 0).toFixed(2)),
+  ];
+}
+
+function escapeCsvCell(value: string | number, delimiter: string): string {
+  const str = String(value ?? "");
+  if (str.includes(delimiter) || str.includes('"') || str.includes("\n") || str.includes("\r")) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+/**
+ * Exporta el tareo en formato CSV plano (UTF-8 con BOM, sin encabezados decorativos ni totales)
+ * para importación directa en software contable o planillas (CONCAR, StarSoft, Siscont, Buk, etc.).
+ */
+export function exportPayrollFlatCsv(
+  rows: PayrollRow[],
+  startDate: string,
+  endDate: string,
+  delimiter = ";"
+) {
+  const lines = [
+    FLAT_PAYROLL_HEADERS.join(delimiter),
+    ...rows.map((r) =>
+      buildFlatPayrollValues(r)
+        .map((val) => escapeCsvCell(val, delimiter))
+        .join(delimiter)
+    ),
+  ];
+
+  const csvContent = "\uFEFF" + lines.join("\r\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `Tareo_Contable_Plano_${startDate}_${endDate}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+/**
+ * Exporta el tareo en Excel (.xlsx) plano: fila 1 con encabezados estándar y 1 fila por colaborador,
+ * sin títulos combinados ni filas de totales, ideal para importación contable o cruces con fórmulas.
+ */
+export async function exportPayrollFlatExcel(
+  rows: PayrollRow[],
+  startDate: string,
+  endDate: string
+) {
+  const workbook = createPresenxaWorkbook(`Tareo Plano ${startDate} al ${endDate}`);
+  const sheet = workbook.addWorksheet("Tareo_Plano");
+
+  sheet.addRow([...FLAT_PAYROLL_HEADERS]);
+  const headerRow = sheet.getRow(1);
+  headerRow.font = { name: "Segoe UI", size: 10, bold: true };
+  headerRow.eachCell((cell) => {
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: EXCEL_PALETTE.SLATE_CARD } };
+    cell.border = { bottom: { style: "thin", color: { argb: EXCEL_PALETTE.SLATE_DARK_BORDER } } };
+  });
+
+  rows.forEach((r) => {
+    const dataRow = sheet.addRow(buildFlatPayrollValues(r));
+    dataRow.getCell(1).numFmt = "@";
+    [10, 18, 19].forEach((colIdx) => {
+      dataRow.getCell(colIdx).numFmt = "0.00";
+    });
+  });
+
+  sheet.columns.forEach((col, idx) => {
+    col.width = idx === 1 || idx === 2 ? 26 : 16;
+  });
+
+  await downloadExcelWorkbook(
+    workbook,
+    `Tareo_Contable_Plano_${startDate}_${endDate}.xlsx`
+  );
+}
