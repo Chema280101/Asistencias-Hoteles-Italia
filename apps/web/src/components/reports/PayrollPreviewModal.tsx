@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
 import {
   FileSpreadsheet,
   FileCode,
@@ -10,7 +11,9 @@ import {
   Users,
   CalendarCheck,
   Sparkles,
+  Printer,
 } from "lucide-react";
+import { format } from "date-fns";
 import { clsx } from "clsx";
 import { ModalShell } from "@/components/ui/ModalShell";
 import { Button } from "@/components/ui/Button";
@@ -50,9 +53,14 @@ export function PayrollPreviewModal({
   data,
 }: Readonly<PayrollPreviewModalProps>) {
   const { toast } = useToast();
+  const [mounted, setMounted] = useState(false);
   const [search, setSearch] = useState("");
   const [quickFilter, setQuickFilter] = useState<QuickFilter>("ALL");
   const [exportingType, setExportingType] = useState<"exec" | "flatXlsx" | "flatCsv" | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -145,7 +153,12 @@ export function PayrollPreviewModal({
     ? `Período: ${data.period.startDate} al ${data.period.endDate} · ${data.organizationName}`
     : "Cargando período...";
 
+  const handlePrintPdf = () => {
+    window.print();
+  };
+
   return (
+    <>
     <ModalShell
       isOpen={isOpen}
       onClose={onClose}
@@ -161,6 +174,15 @@ export function PayrollPreviewModal({
             <span className="font-semibold text-surface-800 dark:text-surface-200">{rows.length}</span> colaboradores
           </p>
           <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handlePrintPdf}
+              disabled={rows.length === 0}
+              icon={<Printer className="w-4 h-4 text-rose-600 dark:text-rose-400" />}
+            >
+              PDF / Imprimir
+            </Button>
             <Button
               variant="secondary"
               size="sm"
@@ -413,5 +435,133 @@ export function PayrollPreviewModal({
         </div>
       </div>
     </ModalShell>
+
+      {mounted &&
+        isOpen &&
+        data &&
+        createPortal(
+          <div id="printable-report-portal" className="hidden print:block w-full bg-white text-slate-900 p-4">
+            <div className="space-y-4 text-xs">
+              {/* Header */}
+              <div className="flex items-start justify-between border-b-2 border-slate-800 pb-3">
+                <div>
+                  <h1 className="text-lg font-bold text-slate-900 uppercase tracking-tight">
+                    Tareo / Pre-Planilla Contable
+                  </h1>
+                  <p className="text-xs font-semibold text-slate-700 mt-0.5">
+                    {data.organizationName}
+                    {data.ruc ? ` · RUC: ${data.ruc}` : ""}
+                  </p>
+                </div>
+                <div className="text-right text-[11px] text-slate-600">
+                  <p>
+                    <strong>Período:</strong> {data.period.startDate} al {data.period.endDate}
+                  </p>
+                  <p>
+                    <strong>Emisión:</strong> {format(new Date(), "dd/MM/yyyy HH:mm")}
+                  </p>
+                  <p>
+                    <strong>Colaboradores:</strong> {filteredRows.length}
+                  </p>
+                </div>
+              </div>
+
+              {/* Resumen KPI */}
+              <div className="grid grid-cols-4 gap-2 text-[11px]">
+                <div className="border border-slate-300 rounded px-2.5 py-1.5">
+                  <span className="text-slate-500 block">Colaboradores</span>
+                  <strong className="text-sm text-slate-900">{summary.totalEmployees}</strong>
+                </div>
+                <div className="border border-slate-300 rounded px-2.5 py-1.5">
+                  <span className="text-slate-500 block">Días Efectivos (Total)</span>
+                  <strong className="text-sm text-slate-900">{summary.totalEffectiveDays}</strong>
+                </div>
+                <div className="border border-slate-300 rounded px-2.5 py-1.5">
+                  <span className="text-slate-500 block">Horas / Extras Aprob.</span>
+                  <strong className="text-sm text-slate-900">
+                    {summary.totalWorkedHours.toFixed(1)}h (+{summary.totalOvertimeHours.toFixed(1)}h)
+                  </strong>
+                </div>
+                <div className="border border-slate-300 rounded px-2.5 py-1.5">
+                  <span className="text-slate-500 block">Con Faltas / Incomp.</span>
+                  <strong className="text-sm text-slate-900">{summary.alertEmployees}</strong>
+                </div>
+              </div>
+
+              {/* Tabla */}
+              <table className="w-full border-collapse text-[10px]">
+                <thead>
+                  <tr className="bg-slate-100 border-y border-slate-400 text-slate-800">
+                    <th className="py-1.5 px-2 text-left">DNI</th>
+                    <th className="py-1.5 px-2 text-left">Colaborador</th>
+                    <th className="py-1.5 px-2 text-left">Sede / Área</th>
+                    <th className="py-1.5 px-1.5 text-center">D.Efec</th>
+                    <th className="py-1.5 px-1.5 text-center">Fer(D/T)</th>
+                    <th className="py-1.5 px-1.5 text-center">Lic(V/M/P)</th>
+                    <th className="py-1.5 px-1.5 text-center">Faltas</th>
+                    <th className="py-1.5 px-1.5 text-center">Incomp</th>
+                    <th className="py-1.5 px-1.5 text-center">Tard.</th>
+                    <th className="py-1.5 px-2 text-right">H.Trab</th>
+                    <th className="py-1.5 px-2 text-right">H.Ext</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {filteredRows.map((r) => (
+                    <tr key={`print-${r.documentId}-${r.email}-${r.fullName}`}>
+                      <td className="py-1.5 px-2 font-mono">{r.documentId}</td>
+                      <td className="py-1.5 px-2 font-semibold">{r.fullName}</td>
+                      <td className="py-1.5 px-2">
+                        {r.locationName} · {r.departmentName}
+                      </td>
+                      <td className="py-1.5 px-1.5 text-center font-bold">{r.effectiveDays}</td>
+                      <td className="py-1.5 px-1.5 text-center">
+                        {r.holidayDays}/{r.workedHolidayDays || 0}
+                      </td>
+                      <td className="py-1.5 px-1.5 text-center">
+                        {r.vacationDays}/{r.medicalLeaveDays}/{r.permitDays}
+                      </td>
+                      <td className="py-1.5 px-1.5 text-center">{r.unexcusedAbsences}</td>
+                      <td className="py-1.5 px-1.5 text-center">{r.incompleteDays || 0}</td>
+                      <td className="py-1.5 px-1.5 text-center">
+                        {r.lateCount > 0 ? `${r.lateCount} (${r.totalLateMinutes}m)` : "0"}
+                      </td>
+                      <td className="py-1.5 px-2 text-right font-mono">
+                        {r.totalWorkedHours.toFixed(2)}h
+                      </td>
+                      <td className="py-1.5 px-2 text-right font-mono">
+                        {r.approvedOvertimeHours.toFixed(2)}h
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              {/* Firmas */}
+              <div className="pt-8 grid grid-cols-2 gap-12 text-center text-slate-600 print-avoid-break">
+                <div className="space-y-1">
+                  <div className="border-t border-slate-400 w-3/4 mx-auto pt-1.5" />
+                  <p className="font-bold text-[11px] text-slate-800">Responsable de RRHH / Administración</p>
+                  <p className="text-[10px] text-slate-500">Firma y Sello</p>
+                </div>
+                <div className="space-y-1">
+                  <div className="border-t border-slate-400 w-3/4 mx-auto pt-1.5" />
+                  <p className="font-bold text-[11px] text-slate-800">Contabilidad / Gerencia</p>
+                  <p className="text-[10px] text-slate-500">V°B° Pre-Planilla</p>
+                </div>
+              </div>
+            </div>
+
+            <style jsx global>{`
+              @media print {
+                @page {
+                  size: A4 landscape;
+                  margin: 8mm 10mm;
+                }
+              }
+            `}</style>
+          </div>,
+          document.body
+        )}
+    </>
   );
 }
