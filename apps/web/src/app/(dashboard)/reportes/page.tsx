@@ -13,7 +13,6 @@ import { PayrollPreviewModal, PayrollPreviewData } from "@/components/reports/Pa
 import { Skeleton, SkeletonStatCard } from "@/components/ui/Skeleton";
 import { AttendanceHeatmap } from "@/components/reports/AttendanceHeatmap";
 import { ExportReportDropdown } from "@/components/reports/ExportReportDropdown";
-import { exportPayrollToExcel } from "@/lib/exportPayrollExcel";
 import { useToast } from "@/providers/ToastProvider";
 
 interface DailyRecord {
@@ -429,22 +428,6 @@ export default function ReportsPage() {
     }
   };
 
-  const handleExportPayroll = async () => {
-    try {
-      const data = await fetchPayrollReportData();
-      if (!data) return;
-      await exportPayrollToExcel(data.rows || [], data.period.startDate, data.period.endDate, {
-        companyName: data.organizationName,
-        ruc: data.ruc,
-        workedHolidaysDetail: data.workedHolidaysDetail || [],
-      });
-      toast.success("Tareo de planilla exportado correctamente");
-    } catch (err: any) {
-      console.error("Error exportando tareo:", err);
-      toast.error(err?.message || "No se pudo exportar el tareo de planilla");
-    }
-  };
-
   return (
     <div className="space-y-6 animate-fade-in-up pb-12">
       {/* PDF Modal */}
@@ -488,8 +471,6 @@ export default function ReportsPage() {
             </Button>
             <ExportReportDropdown
               onExportExcel={handleExportExcel}
-              onExportPayroll={handleExportPayroll}
-              onExportPdf={handleOpenPdfModal}
               onExportCsv={handleExportCsv}
               periodLabel={
                 selectedUserObj
@@ -498,7 +479,6 @@ export default function ReportsPage() {
                   ? selectedMonth
                   : undefined
               }
-              isLoadingPdf={isGeneratingPdf}
             />
             <Button
               variant="primary"
